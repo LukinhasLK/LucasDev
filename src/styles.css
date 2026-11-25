@@ -509,6 +509,10 @@ main > section {
   flex: none;
   margin-block: -20px;
 }
+/* Clareia o fundo cinza que vem na animação dos cubos. */
+.proj-ilu canvas {
+  filter: brightness(1.07) saturate(1.1);
+}
 .proj-tabs {
   grid-column: 2;
   grid-row: 2;
@@ -1177,10 +1181,10 @@ main > section {
 }
 .hero-dev {
   position: absolute;
-  left: -9%;
-  bottom: 2%;
-  width: 47%;
-  aspect-ratio: 937 / 580;
+  left: -6%;
+  bottom: 0;
+  width: 40%;
+  aspect-ratio: 1006 / 846;
   pointer-events: none;
 }
 .layer li {

@@ -75,7 +75,7 @@ export default function Projetos() {
         <div className="proj-side">
           <div className="proj-head">
             <h2 className="section-title">Projetos</h2>
-            <Animacao src="/lottie/plano.lottie" rotulo="Pessoa marcando itens de uma lista de planejamento" className="proj-ilu" />
+            <Animacao src="/lottie/cubos.lottie" rotulo="Cubos coloridos rolando numa grade" className="proj-ilu" />
           </div>
           <ul className="proj-tabs">
             {projetos.map((proj, i) => (

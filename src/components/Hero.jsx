@@ -86,8 +86,8 @@ export default function Hero({ pronto }) {
           rotulo="Diagrama de um back-end: cliente, API, fila, cache e banco de dados"
         />
         <Animacao
-          src="/lottie/escritorio.lottie"
-          rotulo="Pessoa trabalhando no notebook num escritório"
+          src="/lottie/celular.lottie"
+          rotulo="Mão segurando um celular com ícones de aplicativos ao redor"
           className="hero-dev"
           entrada={false}
         />
