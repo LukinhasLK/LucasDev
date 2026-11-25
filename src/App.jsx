@@ -3,6 +3,7 @@ import { ScrollSmoother, ScrollTrigger, reduzMovimento, useGSAP } from './lib/gs
 import Intro from './components/Intro'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
+import Especialidades from './components/Especialidades'
 import Projetos from './components/Projetos'
 import Tour from './components/Tour'
 import Stack from './components/Stack'
@@ -73,6 +74,7 @@ export default function App() {
         <div id="smooth-content">
           <main>
             <Hero pronto={pronto} />
+            <Especialidades />
             <Projetos />
             <Tour />
             <Stack />

@@ -248,3 +248,24 @@ export const tourParkFlash = {
     },
   ],
 }
+
+// Especialidades: a lista simples logo após a primeira tela.
+export const especialidades = [
+  { titulo: 'APIs REST', detalhe: 'Spring Boot, Quarkus, Spring Data JPA' },
+  { titulo: 'Mensageria', detalhe: 'Kafka, RabbitMQ' },
+  { titulo: 'Bancos de dados', detalhe: 'PostgreSQL, Flyway' },
+  { titulo: 'Autenticação', detalhe: 'JWT, Argon2id' },
+  { titulo: 'Containers', detalhe: 'Docker' },
+]
+
+// Linhas do log simulado no painel da primeira tela (rotas reais dos projetos).
+export const logHero = [
+  ['GET', '/api/v1/saude', 200],
+  ['POST', '/usuarios/login', 200],
+  ['GET', '/mesa/list', 200],
+  ['POST', '/usuarios/cadastro', 201],
+  ['GET', '/usuarios/list', 200],
+  ['PATCH', '/usuarios/desativar/7', 200],
+  ['GET', '/api/v1/saude', 200],
+  ['POST', '/usuarios/login', 401],
+]
