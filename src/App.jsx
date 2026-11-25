@@ -4,6 +4,7 @@ import Intro from './components/Intro'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Projetos from './components/Projetos'
+import Tour from './components/Tour'
 import Stack from './components/Stack'
 import Trajetoria from './components/Trajetoria'
 import Certificados from './components/Certificados'
@@ -45,6 +46,7 @@ export default function App() {
           <main>
             <Hero pronto={pronto} />
             <Projetos />
+            <Tour />
             <Stack />
             <Trajetoria />
             <Certificados />

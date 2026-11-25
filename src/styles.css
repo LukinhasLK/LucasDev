@@ -932,3 +932,211 @@ main > section {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ───────────── Tour do Park Flash ───────────── */
+.tour-stage {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  padding-top: calc(var(--nav-h) + 24px);
+  padding-bottom: 32px;
+}
+.tour-text .section-lead {
+  margin-top: 18px;
+}
+.tour-steps {
+  margin-top: 40px;
+  display: grid;
+  gap: 6px;
+}
+.tour-steps button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 0 14px 22px;
+  position: relative;
+}
+.tour-steps button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  background: var(--line);
+}
+.tour-steps button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.tour-steps li.is-active button::after {
+  transform: scaleY(1);
+}
+.tour-step-title {
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+.tour-step-text {
+  color: var(--ink-2);
+  max-width: 44ch;
+  display: block;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.5s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.4s;
+  overflow: hidden;
+}
+.tour-steps li.is-active .tour-step-title {
+  color: var(--ink);
+}
+.tour-steps li.is-active .tour-step-text {
+  max-height: 9em;
+  opacity: 1;
+}
+
+.tour-devices {
+  position: relative;
+  aspect-ratio: 1.22;
+  width: min(100%, calc((100svh - var(--nav-h) - 80px) * 1.22));
+  justify-self: center;
+  transform-style: preserve-3d;
+}
+.tour-browser {
+  position: absolute;
+  left: 0;
+  top: 6%;
+  width: 86%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow: 0 40px 80px -30px rgba(21, 23, 28, 0.28), 0 12px 24px -12px rgba(21, 23, 28, 0.12);
+}
+.tour-browser-bar {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.tour-browser-bar span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d5d8de;
+}
+.tour-browser-bar p {
+  margin: 0 auto;
+  padding: 2px 14px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 6px;
+  transform: translateX(-14px);
+}
+.tour-browser-screen {
+  position: relative;
+  aspect-ratio: 2560 / 1600;
+  overflow: hidden;
+  background: var(--surface);
+}
+.tour-browser-screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.tour-phone-wrap {
+  position: absolute;
+  right: 1%;
+  bottom: 0;
+  width: 31%;
+  z-index: 2;
+}
+.tour-phone {
+  position: relative;
+  padding: 7px;
+  border-radius: 34px;
+  background: var(--ink);
+  box-shadow: 0 50px 90px -30px rgba(21, 23, 28, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+.tour-phone-screen {
+  position: relative;
+  aspect-ratio: 780 / 1600;
+  border-radius: 27px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.tour-phone-screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  will-change: transform;
+}
+.tour-phone-island {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  width: 28%;
+  height: 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+@media (max-width: 900px) {
+  .tour-stage {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 20px;
+    padding-top: calc(var(--nav-h) + 8px);
+  }
+  .tour-text .section-lead {
+    display: none;
+  }
+  .tour-steps {
+    margin-top: 12px;
+  }
+  .tour-steps li:not(.is-active) {
+    display: none;
+  }
+  .tour-steps button {
+    padding-block: 4px;
+  }
+  .tour-devices {
+    aspect-ratio: auto;
+    display: flex;
+    justify-content: center;
+  }
+  .tour-browser {
+    display: none;
+  }
+  .tour-phone-wrap {
+    position: relative;
+    right: auto;
+    /* Cabe na altura da tela junto com o texto acima. */
+    width: min(52vw, 240px, calc((100svh - var(--nav-h) - 290px) / 2.1));
+  }
+}

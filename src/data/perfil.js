@@ -213,3 +213,38 @@ export const cursos = [
     verificar: 'https://app.rocketseat.com.br/certificates/1baa56a5-93cc-4d30-803f-0cbdba448ef9',
   },
 ]
+
+// Tour do Park Flash: o celular troca de tela conforme a rolagem.
+// Cada passo pode trocar a tela do celular e, se quiser, a do computador.
+export const tourParkFlash = {
+  titulo: 'Park Flash por dentro',
+  lead: 'Do turno ao fechamento do caixa, no celular de quem opera e no computador de quem gerencia.',
+  url: 'hitmanpark.com',
+  passos: [
+    {
+      titulo: 'Fichas por turno',
+      texto:
+        'Cada turno vira uma ficha com tickets, cancelamentos, recebimentos e equipe. Os totais do mês ficam no topo.',
+      celular: '/telas/parkflash/celular-lista.webp',
+      celularAlt: 'Lista de fichas no celular com totais de carros e faturamento',
+      desktop: '/telas/parkflash/fichas.webp',
+      desktopAlt: 'Painel de fichas do Park Flash no computador',
+    },
+    {
+      titulo: 'Caixa conferido',
+      texto:
+        'Dinheiro, cartão, Pix, taxas e custo da equipe: o saldo final sai calculado e a ficha segue para conferência.',
+      celular: '/telas/parkflash/celular-ficha.webp',
+      celularAlt: 'Detalhe de uma ficha com caixa e saldo final',
+      desktop: '/telas/parkflash/ficha-detalhe.webp',
+      desktopAlt: 'Ficha aberta no computador com tickets, caixa e saldo final',
+    },
+    {
+      titulo: 'Eventos e escalas',
+      texto:
+        'O calendário mostra os eventos de cada dia para planejar a equipe, e tudo aparece também no Google Calendar.',
+      celular: '/telas/parkflash/celular-calendario.webp',
+      celularAlt: 'Calendário de eventos do mês no celular',
+    },
+  ],
+}
