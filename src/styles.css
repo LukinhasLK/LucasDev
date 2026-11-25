@@ -1169,9 +1169,10 @@ main > section {
 }
 .hero-dev {
   position: absolute;
-  left: -4%;
-  bottom: 4%;
-  width: 42%;
+  left: -9%;
+  bottom: 2%;
+  width: 47%;
+  aspect-ratio: 937 / 580;
   pointer-events: none;
 }
 .layer li {
@@ -1235,7 +1236,7 @@ main > section {
     max-width: 240px;
   }
   .hero-dev {
-    width: 38%;
+    width: 50%;
     left: -2%;
   }
 }
