@@ -1,75 +1,67 @@
-import { useRef } from 'react'
+import { useId, useRef } from 'react'
 import { gsap, useGSAP } from '../lib/gsap'
 
-// Monograma "LR" desenhado como um pequeno grafo: traços são ligações, pontos são nós.
-const L = 'M8 6 V50 H30'
-const R = 'M42 50 V6 H58 C68 6 72 12 72 20 C72 28 68 34 58 34 H42 M58 34 L74 50'
-// Rota contínua que o "pacote" percorre ao passar o mouse.
-const ROTA = 'M8 6 V50 H30 M42 50 V6 H58 C68 6 72 12 72 20 C72 28 68 34 58 34 L74 50'
-const NOS = [
-  [8, 6],
-  [8, 50],
-  [30, 50],
-  [42, 50],
-  [42, 6],
-  [74, 50],
-]
-
+// Logo: quadrado escuro com "LR" e um ponto azul de "online".
+// Ao passar o mouse, as letras viram "</>" por um instante.
 export default function Logo({ svgRef, className = '', interativo = true, titulo = 'Lucas Rodrigues' }) {
   const local = useRef(null)
   const ref = svgRef || local
+  const clipId = useId().replace(/:/g, '')
   const { contextSafe } = useGSAP({ scope: ref })
 
-  const aoEntrar = contextSafe(() => {
+  const entrar = contextSafe(() => {
     if (!interativo) return
     const svg = ref.current
-    const pacote = svg.querySelector('.logo-packet')
-    const rota = svg.querySelector('.logo-route')
-    gsap.killTweensOf(pacote)
-    gsap.set(pacote, { opacity: 1 })
-    gsap.to(pacote, {
-      duration: 1.1,
-      ease: 'power2.inOut',
-      motionPath: { path: rota, align: rota, alignOrigin: [0.5, 0.5] },
-      onComplete: () => gsap.to(pacote, { opacity: 0, duration: 0.2 }),
+    gsap.to(svg.querySelector('.logo-txt'), {
+      duration: 0.45,
+      scrambleText: { text: '</>', chars: '{}<>/_;', speed: 0.8 },
+      overwrite: true,
     })
     gsap.fromTo(
-      svg.querySelectorAll('.logo-dot'),
-      { scale: 1 },
-      {
-        scale: 1.7,
-        transformOrigin: '50% 50%',
-        stagger: 0.12,
-        yoyo: true,
-        repeat: 1,
-        duration: 0.16,
-        ease: 'power2.out',
-      },
+      svg.querySelector('.logo-bg'),
+      { rotation: 0 },
+      { rotation: -12, svgOrigin: '28 28', duration: 0.5, ease: 'back.out(2.5)' },
     )
+    gsap.fromTo(
+      svg.querySelector('.logo-dot-end'),
+      { scale: 1 },
+      { scale: 1.45, svgOrigin: '46 46', yoyo: true, repeat: 1, duration: 0.18 },
+    )
+  })
+
+  const sair = contextSafe(() => {
+    if (!interativo) return
+    const svg = ref.current
+    gsap.to(svg.querySelector('.logo-txt'), {
+      duration: 0.45,
+      scrambleText: { text: 'LR', chars: '{}<>/_;', speed: 0.8 },
+      overwrite: true,
+    })
+    gsap.to(svg.querySelector('.logo-bg'), { rotation: 0, svgOrigin: '28 28', duration: 0.6, ease: 'back.out(1.8)' })
   })
 
   return (
     <svg
       ref={ref}
       className={`logo ${className}`}
-      viewBox="0 0 82 56"
+      viewBox="0 0 56 56"
       role="img"
       aria-label={titulo}
-      onMouseEnter={aoEntrar}
+      onMouseEnter={entrar}
+      onMouseLeave={sair}
     >
-      <path className="logo-route" d={ROTA} fill="none" stroke="none" />
-      <path className="logo-stroke" d={L} />
-      <path className="logo-stroke" d={R} />
-      {NOS.map(([x, y], i) => (
-        <circle
-          key={`${x}-${y}`}
-          className={`logo-dot ${i === NOS.length - 1 ? 'logo-dot-end' : ''}`}
-          cx={x}
-          cy={y}
-          r="3.6"
-        />
-      ))}
-      <circle className="logo-packet" r="3.2" cx="0" cy="0" opacity="0" />
+      <defs>
+        <clipPath id={clipId}>
+          <rect x="3" y="3" width="50" height="50" rx="15" />
+        </clipPath>
+      </defs>
+      <rect className="logo-bg" x="3" y="3" width="50" height="50" rx="15" />
+      <g clipPath={`url(#${clipId})`}>
+        <text className="logo-txt" x="28" y="29.5" textAnchor="middle" dominantBaseline="central">
+          LR
+        </text>
+      </g>
+      <circle className="logo-dot-end" cx="46" cy="46" r="5.5" />
     </svg>
   )
 }

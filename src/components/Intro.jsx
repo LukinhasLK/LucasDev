@@ -13,16 +13,18 @@ export default function Intro({ navLogoRef, onDone }) {
       const svg = logo.current
       const tl = gsap.timeline({ delay: 0.25, onComplete: onDone })
 
-      tl.from(svg.querySelectorAll('.logo-stroke'), {
-        drawSVG: '0%',
-        duration: 1.1,
-        stagger: 0.3,
-        ease: 'power2.inOut',
+      tl.from(svg.querySelector('.logo-bg'), {
+        scale: 0,
+        rotation: -120,
+        svgOrigin: '28 28',
+        duration: 0.9,
+        ease: 'back.out(1.5)',
       })
+        .from(svg.querySelector('.logo-txt'), { y: 32, duration: 0.7, ease: 'expo.out' }, '-=0.35')
         .from(
-          svg.querySelectorAll('.logo-dot'),
-          { scale: 0, transformOrigin: '50% 50%', stagger: 0.06, duration: 0.4, ease: 'back.out(3)' },
-          '-=0.8',
+          svg.querySelector('.logo-dot-end'),
+          { scale: 0, svgOrigin: '46 46', duration: 0.4, ease: 'back.out(3)' },
+          '-=0.3',
         )
         .to('.intro-bar span', { scaleX: 1, duration: 1.6, ease: 'power2.inOut' }, 0)
         .to(

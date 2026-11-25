@@ -95,24 +95,28 @@ main > section {
   display: block;
   overflow: visible;
 }
-.logo-stroke {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 4.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.logo-bg {
+  fill: var(--ink);
+  transition: fill 0.3s;
 }
-.logo-dot {
-  fill: var(--bg);
-  stroke: var(--ink);
-  stroke-width: 2.5;
+.logo:hover .logo-bg {
+  fill: var(--accent);
+}
+.logo-txt {
+  font-family: var(--font);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  fill: #fff;
 }
 .logo-dot-end {
   fill: var(--accent);
-  stroke: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 3;
+  transition: fill 0.3s;
 }
-.logo-packet {
-  fill: var(--accent);
+.logo:hover .logo-dot-end {
+  fill: var(--ok);
 }
 
 /* ───────────── Intro ───────────── */
@@ -137,7 +141,7 @@ main > section {
   gap: 28px;
 }
 .intro-logo {
-  width: min(180px, 40vw);
+  width: min(120px, 30vw);
   position: relative;
   z-index: 2;
 }
@@ -193,7 +197,30 @@ main > section {
   gap: 14px;
 }
 .nav-logo {
-  width: 44px;
+  width: 38px;
+}
+.nav-social {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.nav-social a {
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  transition: color 0.25s, transform 0.25s;
+}
+.nav-social a:hover {
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+.nav-social svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.nav-social .nav-social-cut {
+  fill: var(--bg);
 }
 .nav-logo.is-waiting {
   visibility: hidden;
@@ -752,7 +779,7 @@ main > section {
   font-size: 0.9rem;
 }
 .footer-logo {
-  width: 34px;
+  width: 30px;
 }
 .footer p:last-child {
   margin-left: auto;
@@ -1093,4 +1120,10 @@ main > section {
   .cert-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.cert-icon .cert-vapor {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }

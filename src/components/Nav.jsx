@@ -3,6 +3,7 @@ import { gsap, ScrollTrigger, irPara, useGSAP } from '../lib/gsap'
 import Logo from './Logo'
 import Magnetic from './Magnetic'
 import { perfil } from '../data/perfil'
+import { GITHUB } from './icones'
 
 const LINKS = [
   ['#projetos', 'Projetos'],
@@ -55,6 +56,24 @@ export default function Nav({ logoRef, pronto }) {
             {texto}
           </a>
         ))}
+        <span className="nav-social nav-reveal">
+          <a href={perfil.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={GITHUB} />
+            </svg>
+          </a>
+          <a href={perfil.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="21" height="21" rx="4.5" />
+              <circle className="nav-social-cut" cx="7.4" cy="7.2" r="1.75" />
+              <rect className="nav-social-cut" x="5.9" y="10" width="3" height="8.5" rx=".4" />
+              <path
+                className="nav-social-cut"
+                d="M11 10h2.85v1.25c.5-.85 1.55-1.5 3.05-1.5 2.55 0 3.3 1.65 3.3 3.95v4.8h-3v-4.2c0-1.05-.3-1.95-1.45-1.95-1.2 0-1.75.85-1.75 2.1v4.05H11Z"
+              />
+            </svg>
+          </a>
+        </span>
         <Magnetic href="#contato" className="btn btn-ink nav-reveal" onClick={(e) => clicar(e, '#contato')}>
           Contato
         </Magnetic>

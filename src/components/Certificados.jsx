@@ -8,8 +8,9 @@ function Icone({ nome }) {
   const ic = ICONES[nome] || ICONES.ia
   return (
     <span className="cert-icon" style={{ '--marca': ic.cor }}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+      <svg viewBox={ic.viewBox || '0 0 24 24'} aria-hidden="true">
         <path d={ic.path} />
+        {ic.traco && <path className="cert-vapor" d={ic.traco} style={{ stroke: ic.corTraco }} />}
       </svg>
     </span>
   )
@@ -72,6 +73,16 @@ export default function Certificados() {
       ease: 'power3.out',
     })
   })
+  const vapor = contextSafe((e) => {
+    if (reduzMovimento) return
+    const v = e.currentTarget.querySelector('.cert-vapor')
+    if (!v) return
+    gsap.fromTo(
+      v,
+      { drawSVG: '0% 0%', y: 2 },
+      { drawSVG: '0% 100%', y: -1, duration: 0.9, ease: 'power2.out', overwrite: true },
+    )
+  })
   const soltar = contextSafe((e) => {
     if (reduzMovimento) return
     gsap.to(e.currentTarget.querySelector('.cert-icon'), {
@@ -99,7 +110,7 @@ export default function Certificados() {
             .filter(Boolean)
             .join(' · ')
           return (
-            <li className="cert" key={c.nome} onMouseMove={inclinar} onMouseLeave={soltar}>
+            <li className="cert" key={c.nome} onMouseEnter={vapor} onMouseMove={inclinar} onMouseLeave={soltar}>
               <div className="cert-icon-wrap">
                 <Icone nome={c.icone} />
                 {(c.verificar || c.concluido) && (
