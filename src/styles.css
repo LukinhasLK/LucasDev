@@ -1153,15 +1153,50 @@ main > section {
   display: block;
   width: 100%;
   height: 100%;
+  /* Some com fundos quase brancos que vêm dentro de algumas animações. */
+  mix-blend-mode: multiply;
 }
-.stack-title {
-  display: flex;
+.stack-head {
   align-items: center;
-  gap: 18px;
+}
+.stack-head .section-lead {
+  margin-top: 16px;
 }
 .stack-ilu {
-  width: clamp(64px, 7vw, 96px);
+  width: 100%;
+  max-width: 340px;
+  justify-self: end;
+}
+.hero-dev {
+  position: absolute;
+  left: -4%;
+  bottom: 4%;
+  width: 42%;
+  pointer-events: none;
+}
+.layer li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tec-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--marca) 10%, white);
   flex: none;
+}
+.tec-logo svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--marca);
+}
+.tec-logo .tec-traco {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 .contato-email {
   position: relative;
@@ -1194,5 +1229,13 @@ main > section {
   .traj-ilu {
     position: static;
     max-width: 260px;
+  }
+  .stack-ilu {
+    justify-self: start;
+    max-width: 240px;
+  }
+  .hero-dev {
+    width: 38%;
+    left: -2%;
   }
 }

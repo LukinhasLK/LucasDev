@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { gsap, SplitText, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
 import SystemDiagram from './SystemDiagram'
 import Magnetic from './Magnetic'
+import Animacao from './Animacao'
 import { perfil, arquiteturaHero } from '../data/perfil'
 
 export default function Hero({ pronto }) {
@@ -27,6 +28,7 @@ export default function Hero({ pronto }) {
           0.45,
         )
         .add(diagrama.current.intro(), 0.35)
+        .from('.hero-dev', { scale: 0.5, y: 40, autoAlpha: 0, duration: 0.9, ease: 'back.out(1.7)' }, 1.1)
 
       // O diagrama se afasta levemente ao rolar.
       gsap.to('.hero-diagram', {
@@ -82,6 +84,12 @@ export default function Hero({ pronto }) {
           layout={arquiteturaHero}
           escondido={!reduzMovimento}
           rotulo="Diagrama de um back-end: cliente, API, fila, cache e banco de dados"
+        />
+        <Animacao
+          src="/lottie/dev.lottie"
+          rotulo="Desenvolvedor pensando em frente ao notebook"
+          className="hero-dev"
+          entrada={false}
         />
         <figcaption>Passe o mouse nos blocos para ver as ligações.</figcaption>
       </figure>

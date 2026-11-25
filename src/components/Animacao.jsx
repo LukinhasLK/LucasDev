@@ -8,7 +8,7 @@ setWasmUrl('/lottie/dotlottie-player.wasm')
 
 // Animação do LottieFiles (licença Lottie Simple License).
 // Entra com um salto quando aparece e só toca enquanto está visível.
-export default function Animacao({ src, rotulo, className = '', aoCarregar }) {
+export default function Animacao({ src, rotulo, className = '', aoCarregar, entrada = true }) {
   const root = useRef(null)
   const player = useRef(null)
   const visivel = useRef(false)
@@ -16,7 +16,7 @@ export default function Animacao({ src, rotulo, className = '', aoCarregar }) {
   useGSAP(
     () => {
       if (reduzMovimento) return
-      gsap.from(root.current, {
+      if (entrada) gsap.from(root.current, {
         scale: 0.7,
         rotation: -6,
         autoAlpha: 0,
