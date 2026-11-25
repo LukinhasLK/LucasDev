@@ -44,7 +44,7 @@ export default function Stack() {
           <h2 className="section-title">Stack</h2>
           <p className="section-lead">O que uso para levar uma ideia do primeiro endpoint até produção.</p>
         </div>
-        <Animacao src="/lottie/servidor.lottie" rotulo="Pessoa sentada num servidor com uma nuvem" className="stack-ilu" />
+        <Animacao src="/lottie/producao.lottie" rotulo="Pessoa trabalhando no notebook com gráficos ao redor" className="stack-ilu" />
       </header>
       <div className="layers">
         {skills.map((s) => (
