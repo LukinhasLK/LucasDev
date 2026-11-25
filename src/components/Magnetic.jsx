@@ -1,0 +1,28 @@
+import { useRef } from 'react'
+import { gsap, useGSAP } from '../lib/gsap'
+
+// Botão que é "puxado" pelo cursor.
+export default function Magnetic({ as: Tag = 'a', className = '', children, ...props }) {
+  const ref = useRef(null)
+  const { contextSafe } = useGSAP({ scope: ref })
+
+  const mover = contextSafe((e) => {
+    const el = ref.current
+    const r = el.getBoundingClientRect()
+    const x = e.clientX - (r.left + r.width / 2)
+    const y = e.clientY - (r.top + r.height / 2)
+    gsap.to(el, { x: x * 0.3, y: y * 0.4, duration: 0.4, ease: 'power3.out' })
+    gsap.to(el.querySelector('.mag-inner'), { x: x * 0.12, y: y * 0.16, duration: 0.4, ease: 'power3.out' })
+  })
+
+  const sair = contextSafe(() => {
+    const el = ref.current
+    gsap.to([el, el.querySelector('.mag-inner')], { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' })
+  })
+
+  return (
+    <Tag ref={ref} className={`mag ${className}`} onMouseMove={mover} onMouseLeave={sair} {...props}>
+      <span className="mag-inner">{children}</span>
+    </Tag>
+  )
+}

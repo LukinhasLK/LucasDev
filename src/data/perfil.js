@@ -1,0 +1,215 @@
+// ─────────────────────────────────────────────────────────────
+// TODO O CONTEÚDO DO SITE FICA AQUI.
+// Para atualizar o portfólio, edite só este arquivo.
+// Trechos marcados com "A CONFIRMAR" ainda precisam da sua revisão.
+// ─────────────────────────────────────────────────────────────
+
+export const perfil = {
+  nome: 'Lucas Rodrigues',
+  cargo: 'Desenvolvedor Back-end',
+  frase: 'Tudo é possível com um back-end bem feito.',
+  sobre:
+    'Construo APIs em Java e Spring Boot, com PostgreSQL, Docker e mensageria. Estudante de ADS na UNASP, em São Paulo.',
+  local: 'São Paulo, SP',
+  disponivel: true,
+  email: 'lucasrodrigues.10@icloud.com',
+  github: 'https://github.com/LukinhasLK',
+  linkedin: 'https://www.linkedin.com/in/lucas-rodrigues-alves7/',
+}
+
+// Diagrama da primeira tela, com a sua stack. Coordenadas no espaço 640 × 440.
+export const arquiteturaHero = {
+  nodes: [
+    { kind: 'client', label: 'Cliente', x: 96, y: 110 },
+    { kind: 'service', label: 'Spring Boot', x: 320, y: 110 },
+    { kind: 'queue', label: 'Kafka', x: 544, y: 110 },
+    { kind: 'db', label: 'PostgreSQL', x: 320, y: 330 },
+    { kind: 'service', label: 'Quarkus', x: 544, y: 330 },
+  ],
+  edges: [
+    [0, 1],
+    [1, 2],
+    [1, 3],
+    [2, 4],
+  ],
+}
+
+// Projetos. Cada um tem o próprio diagrama: até 5 blocos e 6 ligações.
+// Nomes de bloco com até ~11 letras cabem melhor.
+export const projetos = [
+  {
+    nome: 'Park Flash',
+    selo: 'Em produção',
+    resumo:
+      'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
+    stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'React'],
+    metricas: [
+      { valor: '3', legenda: 'perfis de acesso' },
+      { valor: 'PDF e Excel', legenda: 'relatórios mensais' },
+    ],
+    link: 'https://hitmanpark.com/conheca',
+    linkTexto: 'Conhecer o produto',
+    arquitetura: {
+      nodes: [
+        { kind: 'client', label: 'App (PWA)', x: 90, y: 220 },
+        { kind: 'service', label: 'API Spring', x: 310, y: 220 },
+        { kind: 'db', label: 'PostgreSQL', x: 540, y: 220 },
+        { kind: 'service', label: 'Relatórios', x: 310, y: 50 },
+        { kind: 'client', label: 'Calendar', x: 310, y: 390 },
+      ],
+      edges: [
+        [0, 1],
+        [1, 2],
+        [1, 3],
+        [1, 4],
+      ],
+    },
+  },
+  {
+    nome: 'Comanda Digital',
+    selo: 'Full stack',
+    resumo:
+      'Gestão completa de restaurante, da comanda do cliente até o caixa, estoque e relatórios, com tela de cozinha (KDS) que acompanha os pedidos.',
+    stack: ['Spring Boot', 'PostgreSQL', 'Flyway', 'JWT', 'Angular'],
+    metricas: [
+      { valor: '4', legenda: 'perfis de acesso' },
+      { valor: 'KDS', legenda: 'pedidos na cozinha' },
+    ],
+    link: 'https://github.com/LukinhasLK/Delivery---fullstack',
+    linkTexto: 'Ver código no GitHub',
+    arquitetura: {
+      nodes: [
+        { kind: 'client', label: 'Cliente', x: 90, y: 90 },
+        { kind: 'client', label: 'Cozinha KDS', x: 90, y: 350 },
+        { kind: 'service', label: 'Filtro JWT', x: 300, y: 220 },
+        { kind: 'service', label: 'API Spring', x: 520, y: 220 },
+        { kind: 'db', label: 'PostgreSQL', x: 520, y: 390 },
+      ],
+      edges: [
+        [0, 2],
+        [1, 2],
+        [2, 3],
+        [3, 4],
+      ],
+    },
+  },
+  {
+    nome: 'Sobra',
+    selo: 'Faculdade · em grupo',
+    resumo:
+      'API REST do app Android de finanças pessoais, feita a partir de uma especificação: banco de dados, contrato da API e regras de negócio cobertas por testes.',
+    stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Docker'],
+    metricas: [
+      { valor: '22', legenda: 'operações da API' },
+      { valor: '10', legenda: 'tabelas no banco' },
+    ],
+    link: 'https://github.com/LukinhasLK/Sobra-back-end',
+    linkTexto: 'Ver código no GitHub',
+    arquitetura: {
+      nodes: [
+        { kind: 'client', label: 'App Android', x: 100, y: 220 },
+        { kind: 'service', label: 'API /v1', x: 320, y: 220 },
+        { kind: 'service', label: 'Argon2id', x: 320, y: 50 },
+        { kind: 'db', label: 'PostgreSQL', x: 540, y: 220 },
+        { kind: 'service', label: 'Flyway', x: 540, y: 390 },
+      ],
+      edges: [
+        [0, 1],
+        [1, 2],
+        [1, 3],
+        [4, 3],
+      ],
+    },
+  },
+]
+
+export const skills = [
+  { camada: 'Linguagens', itens: ['Java', 'Python'] },
+  { camada: 'Frameworks', itens: ['Spring Boot', 'Quarkus', 'Spring Data JPA'] },
+  { camada: 'Dados', itens: ['PostgreSQL', 'Flyway'] },
+  { camada: 'Mensageria', itens: ['Kafka', 'RabbitMQ'] },
+  { camada: 'Infra e ferramentas', itens: ['Docker', 'Git', 'GitHub'] },
+  { camada: 'Segurança', itens: ['JWT', 'Argon2id'] },
+]
+
+// Da mais recente para a mais antiga. Deixe "periodo" vazio para não mostrar.
+export const trajetoria = [
+  {
+    tipo: 'Formação',
+    periodo: '2024 — 2026',
+    titulo: 'Análise e Desenvolvimento de Sistemas',
+    lugar: 'UNASP',
+    descricao: 'Projetos de back-end e mobile, como a API do app Sobra.',
+  },
+  {
+    tipo: 'Experiência',
+    periodo: '2024 — 2025',
+    titulo: 'Monitor de algoritmos',
+    lugar: 'Monitoria',
+    descricao: 'Aulas de reforço de lógica de programação e algoritmos para outros alunos.',
+  },
+]
+
+// Cursos e certificados. "sigla" vai no centro do selo.
+// "verificar" é o link público do certificado (deixe vazio se não tiver).
+// "concluido: true" marca o curso como feito mesmo sem link.
+export const cursos = [
+  {
+    nome: 'Spring Boot Expert: JPA, REST, JWT, OAuth2 com Docker e AWS',
+    curto: 'Spring Boot Expert',
+    onde: 'Udemy',
+    instrutor: 'Dougllas Sousa',
+    sigla: 'SB',
+    horas: null,
+    data: '',
+    verificar: '',
+    concluido: true,
+  },
+  {
+    nome: 'Java COMPLETO: Programação Orientada a Objetos + Projetos',
+    curto: 'Java COMPLETO',
+    onde: 'Udemy',
+    instrutor: 'Nelio Alves',
+    sigla: 'JV',
+    horas: 54,
+    data: 'jan 2026',
+    verificar: 'https://ude.my/UC-42440c10-0691-4e39-959d-a6b2e27783ef',
+  },
+  {
+    nome: 'Fundamentos do Spring Boot',
+    curto: 'Fundamentos do Spring Boot',
+    onde: 'Rocketseat',
+    sigla: 'SB',
+    horas: 2,
+    data: 'fev 2026',
+    verificar: 'https://app.rocketseat.com.br/certificates/eccd25a9-a77a-4a63-bc9e-6252a8e4bc7b',
+  },
+  {
+    nome: 'Fundamentos de Java',
+    curto: 'Fundamentos de Java',
+    onde: 'Rocketseat',
+    sigla: 'JV',
+    horas: 11,
+    data: 'jan 2026',
+    verificar: 'https://app.rocketseat.com.br/certificates/d5867dad-c9ed-45f5-bd59-0348aaf01c93',
+  },
+  {
+    nome: 'Desenvolvimento de Aplicativos Android usando Kotlin',
+    curto: 'Android com Kotlin',
+    onde: 'Udemy',
+    instrutor: 'Gabriel Ferrari',
+    sigla: 'KT',
+    horas: 38.5,
+    data: 'ago 2026',
+    verificar: 'https://ude.my/UC-32dffb83-16ac-4513-915b-e7326a690dad',
+  },
+  {
+    nome: 'Engenharia de Prompt',
+    curto: 'Engenharia de Prompt',
+    onde: 'Rocketseat',
+    sigla: 'IA',
+    horas: 2,
+    data: 'mar 2026',
+    verificar: 'https://app.rocketseat.com.br/certificates/1baa56a5-93cc-4d30-803f-0cbdba448ef9',
+  },
+]
