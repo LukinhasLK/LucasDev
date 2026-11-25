@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { gsap, ScrollTrigger, reduzMovimento, useGSAP } from '../lib/gsap'
 import { trajetoria } from '../data/perfil'
+import { Megafone } from './Ilustracoes'
 
 export default function Trajetoria() {
   const root = useRef(null)
@@ -45,6 +46,9 @@ export default function Trajetoria() {
       </header>
 
       <div className="traj-grid">
+        <div className="traj-ilu">
+          <Megafone />
+        </div>
         <div className="tl">
           <span className="tl-line" aria-hidden="true">
             <span />

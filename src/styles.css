@@ -10,7 +10,7 @@
   --accent-soft: #e9ecff;
   --ok: #14a44d;
 
-  --font: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font: 'Bricolage Grotesque', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --gutter: clamp(16px, 4vw, 48px);
@@ -1126,4 +1126,55 @@ main > section {
   fill: none;
   stroke-width: 1.6;
   stroke-linecap: round;
+}
+
+/* ───────────── Ilustrações ───────────── */
+.ilu {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.contato-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.contato-ilu {
+  max-width: 340px;
+  justify-self: end;
+}
+.contato-email {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.contato-aviao {
+  width: 44px;
+  height: auto;
+  overflow: visible;
+}
+.traj-ilu {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: 300px;
+  position: sticky;
+  top: calc(var(--nav-h) + 40px);
+}
+
+@media (max-width: 900px) {
+  .contato-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contato-ilu {
+    order: -1;
+    justify-self: start;
+    max-width: 200px;
+  }
+  .traj-ilu {
+    position: static;
+    max-width: 180px;
+  }
 }
