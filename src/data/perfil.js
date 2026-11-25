@@ -269,3 +269,30 @@ export const logHero = [
   ['GET', '/api/v1/saude', 200],
   ['POST', '/usuarios/login', 401],
 ]
+
+// Outros projetos públicos do GitHub (lista abaixo dos destaques).
+export const outrosProjetos = [
+  {
+    nome: 'Mercado Financeiro',
+    papel: 'Líder e arquiteto de dados, em grupo',
+    resumo:
+      'Banco em SQL Server que cruza dados da B3, do Banco Central e da CVM para responder perguntas sobre o mercado.',
+    stack: ['SQL Server', 'ETL', 'Views', 'Stored procedures', 'Triggers'],
+    link: 'https://github.com/LukinhasLK/Mercado-Financeiro',
+  },
+  {
+    nome: 'Gestão de Restaurante',
+    papel: 'API REST',
+    resumo: 'Mesas, produtos, pedidos, pagamentos e relatórios, com login JWT e perfis de administrador e atendente.',
+    stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'JWT'],
+    link: 'https://github.com/LukinhasLK/Back-end-restaurant',
+  },
+  {
+    nome: 'Impressora Elgin',
+    papel: 'Sistema de caixa (PDV)',
+    resumo:
+      'Controle de impressora de caixa a partir do Java: texto, QR Code, código de barras, XML SAT e abertura de gaveta.',
+    stack: ['Java', 'JNA'],
+    link: 'https://github.com/LukinhasLK/Impressora-',
+  },
+]

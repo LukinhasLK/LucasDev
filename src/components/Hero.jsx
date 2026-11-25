@@ -3,10 +3,10 @@ import { gsap, SplitText, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
 import SystemDiagram from './SystemDiagram'
 import Magnetic from './Magnetic'
 import Logo from './Logo'
-import { perfil, arquiteturaHero, logHero, projetos, skills, cursos } from '../data/perfil'
+import { perfil, arquiteturaHero, logHero, projetos, outrosProjetos, skills, cursos } from '../data/perfil'
 
 const NUMEROS = [
-  { legenda: 'Projetos', valor: projetos.length },
+  { legenda: 'Projetos', valor: projetos.length + outrosProjetos.length },
   { legenda: 'Tecnologias', valor: skills.reduce((t, s) => t + s.itens.length, 0) },
   { legenda: 'Certificados', valor: cursos.length },
   { legenda: 'Horas de estudo', valor: Math.floor(cursos.reduce((t, c) => t + (c.horas || 0), 0)) },

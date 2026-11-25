@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { ScrollTrigger, reduzMovimento, useGSAP } from '../lib/gsap'
 import { useRevela } from '../lib/revela'
 import SystemDiagram from './SystemDiagram'
-import { projetos } from '../data/perfil'
+import { projetos, outrosProjetos } from '../data/perfil'
 
 // Cartão de projeto: a arquitetura num painel com moldura, e o texto abaixo.
 function Cartao({ p }) {
@@ -69,6 +69,25 @@ export default function Projetos() {
         {projetos.map((p) => (
           <Cartao key={p.nome} p={p} />
         ))}
+      </div>
+
+      <div className="outros">
+        <h3 className="rotulo revela">Outros projetos</h3>
+        <ul className="lista outros-lista">
+          {outrosProjetos.map((p) => (
+            <li key={p.nome} className="revela">
+              <span className="quando">{p.papel}</span>
+              <span className="oque">
+                <strong>{p.nome}</strong>
+                <span>{p.resumo}</span>
+              </span>
+              <span className="onde mono">{p.stack.join(', ')}</span>
+              <a className="acao" href={p.link} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
