@@ -497,9 +497,17 @@ main > section {
   column-gap: 24px;
   align-content: center;
 }
-.proj-side > .section-title {
+.proj-head {
   grid-column: 1 / -1;
-  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.proj-ilu {
+  width: clamp(90px, 9vw, 130px);
+  flex: none;
+  margin-block: -20px;
 }
 .proj-tabs {
   grid-column: 2;
@@ -818,7 +826,7 @@ main > section {
     order: -1;
     max-width: 460px;
   }
-  .proj-side > .section-title {
+  .proj-head {
     display: none;
   }
   .proj-tabs,

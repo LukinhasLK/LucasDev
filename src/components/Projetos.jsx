@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { gsap, ScrollTrigger, ScrollSmoother, reduzMovimento, useGSAP } from '../lib/gsap'
 import SystemDiagram from './SystemDiagram'
+import Animacao from './Animacao'
 import { projetos } from '../data/perfil'
 
 // Seção fixa na tela: ao rolar, o diagrama se transforma na arquitetura de cada projeto.
@@ -72,7 +73,10 @@ export default function Projetos() {
     <section className="projetos" id="projetos" ref={root}>
       <div className="proj-stage">
         <div className="proj-side">
-          <h2 className="section-title">Projetos</h2>
+          <div className="proj-head">
+            <h2 className="section-title">Projetos</h2>
+            <Animacao src="/lottie/plano.lottie" rotulo="Pessoa marcando itens de uma lista de planejamento" className="proj-ilu" />
+          </div>
           <ul className="proj-tabs">
             {projetos.map((proj, i) => (
               <li key={proj.nome}>

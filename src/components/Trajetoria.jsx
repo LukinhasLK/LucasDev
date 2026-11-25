@@ -47,7 +47,7 @@ export default function Trajetoria() {
 
       <div className="traj-grid">
         <div className="traj-ilu">
-          <Animacao src="/lottie/aula.lottie" rotulo="Professor dando aula online para uma aluna" />
+          <Animacao src="/lottie/estudo.lottie" rotulo="Duas pessoas estudando juntas numa mesa" />
         </div>
         <div className="tl">
           <span className="tl-line" aria-hidden="true">

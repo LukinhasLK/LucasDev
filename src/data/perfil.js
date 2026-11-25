@@ -11,7 +11,7 @@ export const perfil = {
   sobre:
     'Construo APIs em Java e Spring Boot, com PostgreSQL, Docker e mensageria. Estudante de ADS na UNASP, em São Paulo.',
   local: 'São Paulo, SP',
-  disponivel: true,
+  disponivel: false, // true mostra "Disponível para novos projetos" na primeira tela
   email: 'lucasrodrigues.10@icloud.com',
   github: 'https://github.com/LukinhasLK',
   linkedin: 'https://www.linkedin.com/in/lucas-rodrigues-alves7/',
