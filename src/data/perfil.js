@@ -7,14 +7,16 @@
 export const perfil = {
   nome: 'Lucas Rodrigues',
   cargo: 'Desenvolvedor Back-end',
-  frase: 'Tudo é possível com um back-end bem feito.',
+  frase: 'Construo APIs em Java e Spring Boot. Uma delas já roda em produção.',
   sobre:
-    'Construo APIs em Java e Spring Boot, com PostgreSQL, Docker e mensageria. Estudante de ADS na UNASP, em São Paulo.',
+    'Estudante de ADS na UNASP, em São Paulo. Trabalho com PostgreSQL, Docker e mensageria com Kafka e RabbitMQ, e busco estágio ou vaga júnior em back-end.',
   local: 'São Paulo, SP',
   disponivel: false, // true mostra "Disponível para novos projetos" na primeira tela
   email: 'lucasrodrigues.10@icloud.com',
   github: 'https://github.com/LukinhasLK',
   linkedin: 'https://www.linkedin.com/in/lucas-rodrigues-alves7/',
+  // Currículo em PDF (versão sem telefone). Deixe vazio para esconder o botão.
+  curriculo: '/curriculo-lucas-rodrigues.pdf',
 }
 
 // Diagrama da primeira tela, com a sua stack. Coordenadas no espaço 640 × 440.

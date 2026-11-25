@@ -114,6 +114,11 @@ export default function Hero({ pronto }) {
         >
           Ver projetos
         </a>
+        {perfil.curriculo && (
+          <a className="link hero-cv" href={perfil.curriculo} download>
+            Baixar currículo (PDF)
+          </a>
+        )}
       </div>
 
       <div className="hero-produto moldura hero-anim">

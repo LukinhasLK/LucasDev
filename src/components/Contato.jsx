@@ -37,6 +37,11 @@ export default function Contato() {
         <a className="link" href={perfil.linkedin} target="_blank" rel="noreferrer">
           LinkedIn
         </a>
+        {perfil.curriculo && (
+          <a className="link" href={perfil.curriculo} download>
+            Currículo (PDF)
+          </a>
+        )}
       </div>
       <p className="contato-hint" aria-live="polite">
         {copiado ? 'Cole no seu e-mail e me escreva.' : 'Clique no e-mail para copiar.'}

@@ -371,7 +371,7 @@ main > section {
   padding-bottom: clamp(64px, 10vw, 120px);
 }
 .hero-title {
-  max-width: 15ch;
+  max-width: 19ch;
 }
 .hero-title .linha {
   display: block;
@@ -387,6 +387,13 @@ main > section {
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 36px;
+}
+.hero-cv {
+  margin-left: 10px;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--line-2);
 }
 .hero-produto {
   margin-top: clamp(56px, 8vw, 96px);
