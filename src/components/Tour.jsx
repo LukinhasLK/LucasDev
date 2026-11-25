@@ -2,18 +2,10 @@ import { useRef, useState } from 'react'
 import { gsap, ScrollSmoother, reduzMovimento, useGSAP } from '../lib/gsap'
 import { tourParkFlash as tour } from '../data/perfil'
 
-// Seção fixa: ao rolar, o celular desce e as telas trocam dentro dele.
+// Seção fixa no estilo Sofi: celular no centro, telas trocando por dentro
+// e o texto de cada passo entrando alternadamente à esquerda e à direita.
 const passos = tour.passos
 const n = passos.length
-
-// Telas de computador sem repetir; cada passo aponta para a última definida.
-const desktops = []
-const desktopDoPasso = passos.map((p) => {
-  if (p.desktop && !desktops.some((d) => d.src === p.desktop)) {
-    desktops.push({ src: p.desktop, alt: p.desktopAlt })
-  }
-  return Math.max(0, desktops.length - 1)
-})
 
 export default function Tour() {
   const root = useRef(null)
@@ -25,18 +17,19 @@ export default function Tour() {
     () => {
       if (reduzMovimento) return
       const fones = gsap.utils.toArray('.tour-phone img')
-      const telas = gsap.utils.toArray('.tour-browser-screen img')
+      const textos = gsap.utils.toArray('.tour-copy')
       // Zera deslocamentos e filtros antes de montar a animação.
       gsap.set(fones, { y: 0, yPercent: 0, scale: 1, filter: 'brightness(1)' })
       gsap.set(fones.slice(1), { yPercent: 100 })
-      gsap.set(telas.slice(1), { autoAlpha: 0 })
+      gsap.set(textos, { autoAlpha: 0, y: 0, x: 0 })
+      gsap.set(textos[0], { autoAlpha: 1 })
 
       const tl = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
         scrollTrigger: {
           trigger: '.tour-stage',
           start: 'top top',
-          end: `+=${n * 90}%`,
+          end: `+=${n * 100}%`,
           pin: true,
           scrub: 0.8,
           onUpdate: () => {
@@ -51,54 +44,59 @@ export default function Tour() {
       linha.current = tl
 
       // O celular desce devagar enquanto a seção está fixa.
-      tl.fromTo('.tour-phone', { y: -24 }, { y: 24, ease: 'none', duration: n - 0.25 }, 0)
+      tl.fromTo('.tour-phone', { y: -20 }, { y: 20, ease: 'none', duration: n - 0.25 }, 0)
 
       for (let i = 1; i < n; i++) {
         const t = i - 0.25
-        // A tela atual sobe e escurece; a próxima entra por baixo, como um app de verdade.
+        // Tela atual recua e escurece; a próxima sobe por dentro do celular.
         tl.to(fones[i - 1], { yPercent: -26, scale: 0.94, filter: 'brightness(0.7)', duration: 0.5 }, t)
         tl.fromTo(fones[i], { yPercent: 100 }, { yPercent: 0, duration: 0.5 }, t)
-        const de = desktopDoPasso[i - 1]
-        const para = desktopDoPasso[i]
-        if (de !== para) {
-          tl.to(telas[de], { autoAlpha: 0, duration: 0.5 }, t)
-          tl.fromTo(telas[para], { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: 0.5 }, t)
-        }
+        // O texto sai para cima e o próximo entra do lado dele.
+        const lado = i % 2 === 0 ? -1 : 1
+        tl.to(textos[i - 1], { autoAlpha: 0, y: -40, duration: 0.35, ease: 'power2.in' }, t)
+        tl.fromTo(
+          textos[i],
+          { autoAlpha: 0, x: 60 * lado, y: 20 },
+          { autoAlpha: 1, x: 0, y: 0, duration: 0.45, ease: 'power3.out' },
+          t + 0.15,
+        )
       }
 
-      // Entrada: o celular desce do alto até o lugar, o computador sobe.
+      // Entrada: o celular desce do alto até o centro, girando de leve.
       gsap.from('.tour-phone-wrap', {
-        yPercent: -55,
-        rotation: -7,
+        yPercent: -60,
+        rotation: -8,
         ease: 'none',
         scrollTrigger: { trigger: '.tour', start: 'top bottom', end: 'top top', scrub: 1 },
       })
-      gsap.from('.tour-browser', {
-        y: 90,
+      gsap.from('.tour-head > *', {
         autoAlpha: 0,
+        y: 24,
+        stagger: 0.08,
         ease: 'none',
-        scrollTrigger: { trigger: '.tour', start: 'top 85%', end: 'top 15%', scrub: 1 },
+        scrollTrigger: { trigger: '.tour', start: 'top 80%', end: 'top 20%', scrub: 1 },
       })
 
-      // Inclinação 3D leve seguindo o mouse.
-      const devices = root.current.querySelector('.tour-devices')
-      const rx = gsap.quickTo(devices, 'rotationX', { duration: 0.6, ease: 'power3.out' })
-      const ry = gsap.quickTo(devices, 'rotationY', { duration: 0.6, ease: 'power3.out' })
-      gsap.set(devices, { transformPerspective: 1400 })
+      // Inclinação 3D leve do celular seguindo o mouse.
+      const fone = root.current.querySelector('.tour-phone')
+      const rx = gsap.quickTo(fone, 'rotationX', { duration: 0.6, ease: 'power3.out' })
+      const ry = gsap.quickTo(fone, 'rotationY', { duration: 0.6, ease: 'power3.out' })
+      gsap.set(fone, { transformPerspective: 1200 })
+      const palco = root.current.querySelector('.tour-stage')
       const mover = (e) => {
-        const r = devices.getBoundingClientRect()
-        ry(((e.clientX - r.left) / r.width - 0.5) * 8)
-        rx(-((e.clientY - r.top) / r.height - 0.5) * 6)
+        const r = palco.getBoundingClientRect()
+        ry(((e.clientX - r.left) / r.width - 0.5) * 14)
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 8)
       }
       const sair = () => {
         rx(0)
         ry(0)
       }
-      devices.addEventListener('mousemove', mover)
-      devices.addEventListener('mouseleave', sair)
+      palco.addEventListener('mousemove', mover)
+      palco.addEventListener('mouseleave', sair)
       return () => {
-        devices.removeEventListener('mousemove', mover)
-        devices.removeEventListener('mouseleave', sair)
+        palco.removeEventListener('mousemove', mover)
+        palco.removeEventListener('mouseleave', sair)
       }
     },
     { scope: root },
@@ -115,37 +113,24 @@ export default function Tour() {
   }
 
   return (
-    <section className="tour" id="park-flash" ref={root}>
+    <section className={`tour ${reduzMovimento ? 'is-static' : ''}`} id="park-flash" ref={root}>
       <div className="tour-stage">
-        <div className="tour-text">
+        <header className="tour-head">
           <h2 className="section-title">{tour.titulo}</h2>
           <p className="section-lead">{tour.lead}</p>
-          <ol className="tour-steps">
-            {passos.map((p, i) => (
-              <li key={p.titulo} className={i === atual ? 'is-active' : ''}>
-                <button type="button" onClick={() => irParaPasso(i)} aria-current={i === atual}>
-                  <span className="tour-step-title">{p.titulo}</span>
-                  <span className="tour-step-text">{p.texto}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
+        </header>
 
-        <div className="tour-devices">
-          <div className="tour-browser" aria-hidden="true">
-            <div className="tour-browser-bar">
-              <span />
-              <span />
-              <span />
-              <p>{tour.url}</p>
-            </div>
-            <div className="tour-browser-screen">
-              {desktops.map((d) => (
-                <img key={d.src} src={d.src} alt={d.alt} loading="eager" decoding="async" />
-              ))}
-            </div>
-          </div>
+        <div className="tour-body">
+          {passos.map((p, i) => (
+            <article
+              key={p.titulo}
+              className={`tour-copy ${i % 2 === 0 ? 'is-left' : 'is-right'}`}
+              aria-hidden={!reduzMovimento && i !== atual}
+            >
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+            </article>
+          ))}
 
           <div className="tour-phone-wrap">
             <div className="tour-phone">
@@ -165,6 +150,19 @@ export default function Tour() {
             </div>
           </div>
         </div>
+
+        <nav className="tour-dots" aria-label="Passos do Park Flash">
+          {passos.map((p, i) => (
+            <button
+              key={p.titulo}
+              type="button"
+              className={i === atual ? 'is-active' : ''}
+              aria-current={i === atual}
+              aria-label={p.titulo}
+              onClick={() => irParaPasso(i)}
+            />
+          ))}
+        </nav>
       </div>
     </section>
   )

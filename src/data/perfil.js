@@ -218,7 +218,7 @@ export const cursos = [
 // Cada passo pode trocar a tela do celular e, se quiser, a do computador.
 export const tourParkFlash = {
   titulo: 'Park Flash por dentro',
-  lead: 'Do turno ao fechamento do caixa, no celular de quem opera e no computador de quem gerencia.',
+  lead: 'Do turno ao fechamento do caixa, direto do celular de quem opera.',
   url: 'hitmanpark.com',
   passos: [
     {
