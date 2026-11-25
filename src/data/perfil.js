@@ -39,7 +39,7 @@ export const arquiteturaHero = {
 export const projetos = [
   {
     nome: 'Park Flash',
-    selo: 'Em produção',
+    selo: 'Projeto Integrador, em produção',
     resumo:
       'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
     stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'React'],
