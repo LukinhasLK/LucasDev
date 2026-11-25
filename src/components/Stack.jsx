@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { gsap, reduzMovimento, useGSAP } from '../lib/gsap'
 import { skills } from '../data/perfil'
+import Animacao from './Animacao'
 
 // Habilidades organizadas como camadas de um sistema.
 export default function Stack() {
@@ -23,7 +24,10 @@ export default function Stack() {
   return (
     <section className="stack section" id="stack" ref={root}>
       <header className="section-head">
-        <h2 className="section-title">Stack</h2>
+        <div className="stack-title">
+          <Animacao src="/lottie/backend.lottie" rotulo="Terminal com engrenagem girando" className="stack-ilu" />
+          <h2 className="section-title">Stack</h2>
+        </div>
         <p className="section-lead">O que uso para levar uma ideia do primeiro endpoint até produção.</p>
       </header>
       <div className="layers">

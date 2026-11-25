@@ -2,13 +2,13 @@ import { useRef, useState } from 'react'
 import { gsap, SplitText, reduzMovimento, useGSAP } from '../lib/gsap'
 import Magnetic from './Magnetic'
 import Logo from './Logo'
-import { Acenando, Aviao } from './Ilustracoes'
+import Animacao from './Animacao'
 import { perfil } from '../data/perfil'
 
 export default function Contato() {
   const root = useRef(null)
   const [copiado, setCopiado] = useState(false)
-  const [voos, setVoos] = useState(0)
+  const aviao = useRef(null)
 
   useGSAP(
     () => {
@@ -33,7 +33,12 @@ export default function Contato() {
     try {
       await navigator.clipboard.writeText(perfil.email)
       setCopiado(true)
-      setVoos((v) => v + 1)
+      // O avião acelera por um instante quando o e-mail é copiado.
+      const dl = aviao.current
+      if (dl && !reduzMovimento) {
+        dl.setSpeed(2.6)
+        setTimeout(() => dl.setSpeed(1), 1400)
+      }
       setTimeout(() => setCopiado(false), 2200)
     } catch {
       window.location.href = `mailto:${perfil.email}`
@@ -47,12 +52,9 @@ export default function Contato() {
       <h2 className="contato-title">Tem um sistema para construir ou escalar? Vamos conversar.</h2>
 
       <div className="contato-actions">
-        <span className="contato-email">
-          <Magnetic as="button" type="button" className="btn btn-accent btn-lg" onClick={copiar}>
-            {copiado ? 'E-mail copiado' : perfil.email}
-          </Magnetic>
-          <Aviao voar={voos} className="contato-aviao" />
-        </span>
+        <Magnetic as="button" type="button" className="btn btn-accent btn-lg" onClick={copiar}>
+          {copiado ? 'E-mail copiado' : perfil.email}
+        </Magnetic>
         <a className="link" href={perfil.github} target="_blank" rel="noreferrer">
           GitHub
         </a>
@@ -64,7 +66,12 @@ export default function Contato() {
         {copiado ? 'Cole no seu e-mail e me escreva.' : 'Clique no e-mail para copiar.'}
       </p>
         </div>
-        <Acenando className="contato-ilu" />
+        <Animacao
+          src="/lottie/aviao.lottie"
+          rotulo="Pessoa voando num avião de papel"
+          className="contato-ilu"
+          aoCarregar={(dl) => (aviao.current = dl)}
+        />
       </div>
 
       <footer className="footer">
