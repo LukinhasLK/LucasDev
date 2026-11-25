@@ -150,7 +150,7 @@ export const trajetoria = [
   },
 ]
 
-// Cursos e certificados. "sigla" vai no centro do selo.
+// Cursos e certificados. "icone": java, spring, kotlin ou ia.
 // "verificar" é o link público do certificado (deixe vazio se não tiver).
 // "concluido: true" marca o curso como feito mesmo sem link.
 export const cursos = [
@@ -159,7 +159,7 @@ export const cursos = [
     curto: 'Spring Boot Expert',
     onde: 'Udemy',
     instrutor: 'Dougllas Sousa',
-    sigla: 'SB',
+    icone: 'spring',
     horas: null,
     data: '',
     verificar: '',
@@ -170,7 +170,7 @@ export const cursos = [
     curto: 'Java COMPLETO',
     onde: 'Udemy',
     instrutor: 'Nelio Alves',
-    sigla: 'JV',
+    icone: 'java',
     horas: 54,
     data: 'jan 2026',
     verificar: 'https://ude.my/UC-42440c10-0691-4e39-959d-a6b2e27783ef',
@@ -179,7 +179,7 @@ export const cursos = [
     nome: 'Fundamentos do Spring Boot',
     curto: 'Fundamentos do Spring Boot',
     onde: 'Rocketseat',
-    sigla: 'SB',
+    icone: 'spring',
     horas: 2,
     data: 'fev 2026',
     verificar: 'https://app.rocketseat.com.br/certificates/eccd25a9-a77a-4a63-bc9e-6252a8e4bc7b',
@@ -188,7 +188,7 @@ export const cursos = [
     nome: 'Fundamentos de Java',
     curto: 'Fundamentos de Java',
     onde: 'Rocketseat',
-    sigla: 'JV',
+    icone: 'java',
     horas: 11,
     data: 'jan 2026',
     verificar: 'https://app.rocketseat.com.br/certificates/d5867dad-c9ed-45f5-bd59-0348aaf01c93',
@@ -198,7 +198,7 @@ export const cursos = [
     curto: 'Android com Kotlin',
     onde: 'Udemy',
     instrutor: 'Gabriel Ferrari',
-    sigla: 'KT',
+    icone: 'kotlin',
     horas: 38.5,
     data: 'ago 2026',
     verificar: 'https://ude.my/UC-32dffb83-16ac-4513-915b-e7326a690dad',
@@ -207,7 +207,7 @@ export const cursos = [
     nome: 'Engenharia de Prompt',
     curto: 'Engenharia de Prompt',
     onde: 'Rocketseat',
-    sigla: 'IA',
+    icone: 'ia',
     horas: 2,
     data: 'mar 2026',
     verificar: 'https://app.rocketseat.com.br/certificates/1baa56a5-93cc-4d30-803f-0cbdba448ef9',
