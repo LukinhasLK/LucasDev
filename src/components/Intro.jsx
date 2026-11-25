@@ -1,65 +1,60 @@
-import { useRef } from 'react'
-import { gsap, Flip, useGSAP } from '../lib/gsap'
-import Logo from './Logo'
+import { useEffect, useRef } from 'react'
+import { gsap, useGSAP } from '../lib/gsap'
 import { perfil } from '../data/perfil'
 
-// Abertura: o logo se desenha, o nome aparece e o logo voa até o menu.
-export default function Intro({ navLogoRef, onDone }) {
+// Abertura em "cortina" (~1,2 s): o nome sobe em letras grandes, uma faixa
+// azul passa e a cortina sobe revelando o site, que já começa a se montar.
+// Clicar, rolar ou apertar uma tecla pula a abertura.
+export default function Intro({ onRevelar, onFim }) {
   const root = useRef(null)
-  const logo = useRef(null)
+  const linha = useRef(null)
+  const [primeiro, ...resto] = perfil.nome.split(' ')
 
   useGSAP(
     () => {
-      const svg = logo.current
-      const tl = gsap.timeline({ delay: 0.25, onComplete: onDone })
+      const tl = gsap.timeline({ onComplete: onFim })
+      linha.current = tl
 
-      tl.from(svg.querySelector('.logo-bg'), {
-        scale: 0,
-        rotation: -120,
-        svgOrigin: '28 28',
-        duration: 0.9,
-        ease: 'back.out(1.5)',
+      tl.from('.cortina-linha span', {
+        yPercent: 110,
+        duration: 0.6,
+        stagger: 0.08,
+        ease: 'expo.out',
       })
-        .from(svg.querySelector('.logo-txt'), { y: 32, duration: 0.7, ease: 'expo.out' }, '-=0.35')
-        .from(
-          svg.querySelector('.logo-dot-end'),
-          { scale: 0, svgOrigin: '46 46', duration: 0.4, ease: 'back.out(3)' },
-          '-=0.3',
-        )
-        .to('.intro-bar span', { scaleX: 1, duration: 1.6, ease: 'power2.inOut' }, 0)
-        .to(
-          '.intro-name',
-          { duration: 1, scrambleText: { text: perfil.nome, chars: 'lowerCase', speed: 0.5 } },
-          0.5,
-        )
-        .to(
-          '.intro-role',
-          { duration: 0.8, scrambleText: { text: perfil.cargo, chars: '01', speed: 0.6 } },
-          0.9,
-        )
-        .to(['.intro-text', '.intro-bar'], { autoAlpha: 0, y: -8, duration: 0.35 }, '+=0.35')
-        .add('voo')
-        .to('.intro-bg', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, 'voo')
-
-      if (navLogoRef.current) {
-        tl.add(Flip.fit(svg, navLogoRef.current, { duration: 1, ease: 'expo.inOut' }), 'voo')
-      }
+        .from('.cortina-cargo', { autoAlpha: 0, y: 12, duration: 0.4, ease: 'power3.out' }, 0.25)
+        .from('.cortina-faixa', { scaleX: 0, duration: 0.5, ease: 'expo.inOut' }, 0.2)
+        .addLabel('sair', 0.85)
+        .add(() => onRevelar(), 'sair')
+        .to('.cortina-linha span', { yPercent: -110, duration: 0.4, stagger: 0.05, ease: 'power3.in' }, 'sair')
+        .to('.cortina-cargo', { autoAlpha: 0, duration: 0.2 }, 'sair')
+        .to('.cortina-faixa', { scaleX: 0, transformOrigin: 'right center', duration: 0.4, ease: 'expo.in' }, 'sair')
+        .to(root.current, { yPercent: -100, duration: 0.75, ease: 'expo.inOut' }, 'sair+=0.15')
     },
     { scope: root },
   )
 
+  // Qualquer interação pula direto para a saída da cortina.
+  useEffect(() => {
+    const pular = () => {
+      const tl = linha.current
+      if (tl && tl.time() < tl.labels.sair) tl.seek('sair')
+    }
+    const eventos = ['pointerdown', 'wheel', 'touchstart', 'keydown']
+    eventos.forEach((ev) => window.addEventListener(ev, pular, { once: true, passive: true }))
+    return () => eventos.forEach((ev) => window.removeEventListener(ev, pular))
+  }, [])
+
   return (
-    <div className="intro" ref={root} aria-hidden="true">
-      <div className="intro-bg" />
-      <div className="intro-center">
-        <Logo svgRef={logo} className="intro-logo" interativo={false} />
-        <div className="intro-text">
-          <p className="intro-name">&nbsp;</p>
-          <p className="intro-role">&nbsp;</p>
-        </div>
-        <div className="intro-bar">
-          <span />
-        </div>
+    <div className="cortina" ref={root} aria-hidden="true">
+      <div className="cortina-nome">
+        <p className="cortina-linha">
+          <span>{primeiro}</span>
+        </p>
+        <p className="cortina-linha">
+          <span>{resto.join(' ')}</span>
+        </p>
+        <span className="cortina-faixa" />
+        <p className="cortina-cargo">{perfil.cargo}</p>
       </div>
     </div>
   )

@@ -119,60 +119,44 @@ main > section {
   fill: var(--ok);
 }
 
-/* ───────────── Intro ───────────── */
-.intro {
+/* ───────────── Cortina de abertura ───────────── */
+.cortina {
   position: fixed;
   inset: 0;
   z-index: 100;
-  pointer-events: none;
-}
-.intro-bg {
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-  pointer-events: auto;
-}
-.intro-center {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 28px;
-}
-.intro-logo {
-  width: min(120px, 30vw);
-  position: relative;
-  z-index: 2;
-}
-.intro-text {
-  text-align: center;
-  position: relative;
-}
-.intro-name {
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  min-height: 1.6em;
-}
-.intro-role {
-  color: var(--muted);
-  font-size: 0.95rem;
-  min-height: 1.5em;
-}
-.intro-bar {
-  width: 160px;
-  height: 2px;
-  background: var(--line);
-  overflow: hidden;
-  position: relative;
-}
-.intro-bar span {
-  display: block;
-  height: 100%;
   background: var(--ink);
-  transform: scaleX(0);
-  transform-origin: left;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+}
+.cortina-nome {
+  position: relative;
+  text-align: left;
+}
+.cortina-linha {
+  overflow: hidden;
+  font-size: clamp(3.4rem, 12vw, 10rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  padding-bottom: 0.06em;
+}
+.cortina-linha span {
+  display: inline-block;
+}
+.cortina-faixa {
+  display: block;
+  height: clamp(6px, 0.8vw, 10px);
+  margin-top: clamp(14px, 2vw, 24px);
+  background: var(--accent);
+  border-radius: 999px;
+  transform-origin: left center;
+}
+.cortina-cargo {
+  margin-top: 14px;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 /* ───────────── Nav ───────────── */
@@ -906,6 +890,10 @@ main > section {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--marca) 40%, white),
     0 18px 36px -14px color-mix(in srgb, var(--marca) 55%, transparent);
 }
+.cert-icon img {
+  width: 44px;
+  height: 44px;
+}
 .cert-icon svg {
   width: 40px;
   height: 40px;
@@ -1200,6 +1188,10 @@ main > section {
   border-radius: 9px;
   background: color-mix(in srgb, var(--marca) 10%, white);
   flex: none;
+}
+.tec-logo img {
+  width: 20px;
+  height: 20px;
 }
 .tec-logo svg {
   width: 18px;

@@ -1,11 +1,8 @@
-// Logos das tecnologias (Simple Icons, licença CC0). "java", "ia" e "Argon2id" são desenhos próprios.
+// Logos das tecnologias (Simple Icons, licença CC0). "ia" e "Argon2id" são desenhos próprios; "java" usa o logo oficial (Devicon).
 export const ICONES = {
   "java": {
-    "cor": "#5382A1",
-    "path": "M4 10.2h12v4.6a5.2 5.2 0 0 1-5.2 5.2H9.2A5.2 5.2 0 0 1 4 14.8ZM16 11h1.4a3.1 3.1 0 0 1 0 6.2h-2a5.6 5.6 0 0 0 .55-1.9h1.45a1.2 1.2 0 0 0 0-2.4H16ZM2.6 21.1h15.4a.75.75 0 0 1 0 1.5H2.6a.75.75 0 0 1 0-1.5Z",
-    "traco": "M7.4 8.2c-1-1.2 1-2.3 0-3.6M10.2 8.2c-1-1.4 1-2.8 0-4.4M13 8.2c-1-1.2 1-2.3 0-3.6",
-    "corTraco": "#E76F00",
-    "viewBox": "1.4 3 20.6 20.6"
+    "cor": "#0074BD",
+    "img": "/logos/java.svg"
   },
   "spring": {
     "cor": "#6DB33F",

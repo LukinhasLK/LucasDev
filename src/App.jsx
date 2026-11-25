@@ -13,6 +13,9 @@ import Contato from './components/Contato'
 // Criado antes de qualquer ScrollTrigger (efeitos de irmãos rodam em ordem).
 function RolagemSuave() {
   useGSAP(() => {
+    // Sempre começa no topo: o GSAP não restaura a rolagem anterior.
+    ScrollTrigger.clearScrollMemory('manual')
+    window.scrollTo(0, 0)
     if (reduzMovimento) return
     const smoother = ScrollSmoother.create({
       wrapper: '#smooth-wrapper',
@@ -21,14 +24,37 @@ function RolagemSuave() {
       effects: true,
       smoothTouch: 0.1,
     })
+    smoother.scrollTop(0)
     smoother.paused(true)
   })
   return null
 }
 
+// A cortina de abertura só aparece na primeira visita da sessão.
+const CHAVE_INTRO = 'lr-intro-vista'
+function deveMostrarIntro() {
+  if (reduzMovimento) return false
+  try {
+    return !sessionStorage.getItem(CHAVE_INTRO)
+  } catch {
+    return true
+  }
+}
+
 export default function App() {
-  const [pronto, setPronto] = useState(reduzMovimento)
+  const [mostrarIntro] = useState(deveMostrarIntro)
+  const [introAtiva, setIntroAtiva] = useState(mostrarIntro)
+  const [pronto, setPronto] = useState(!mostrarIntro)
   const navLogo = useRef(null)
+
+  const revelar = () => {
+    setPronto(true)
+    try {
+      sessionStorage.setItem(CHAVE_INTRO, '1')
+    } catch {
+      /* navegação privada: tudo bem mostrar de novo */
+    }
+  }
 
   useEffect(() => {
     if (!pronto) return
@@ -39,7 +65,7 @@ export default function App() {
   return (
     <>
       <RolagemSuave />
-      {!pronto && <Intro navLogoRef={navLogo} onDone={() => setPronto(true)} />}
+      {introAtiva && <Intro onRevelar={revelar} onFim={() => setIntroAtiva(false)} />}
       <Nav logoRef={navLogo} pronto={pronto} />
       <div id="smooth-wrapper">
         <div id="smooth-content">

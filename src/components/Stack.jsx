@@ -10,10 +10,14 @@ function LogoTec({ nome }) {
   if (ic.ref) ic = ICONES[ic.ref]
   return (
     <span className="tec-logo" style={{ '--marca': ic.cor }} aria-hidden="true">
+      {ic.img ? (
+        <img src={ic.img} alt="" />
+      ) : (
       <svg viewBox={ic.viewBox || '0 0 24 24'}>
         <path d={ic.path} />
         {ic.traco && <path className="tec-traco" d={ic.traco} style={{ stroke: ic.corTraco }} />}
       </svg>
+      )}
     </span>
   )
 }

@@ -8,10 +8,14 @@ function Icone({ nome }) {
   const ic = ICONES[nome] || ICONES.ia
   return (
     <span className="cert-icon" style={{ '--marca': ic.cor }}>
+      {ic.img ? (
+        <img src={ic.img} alt="" />
+      ) : (
       <svg viewBox={ic.viewBox || '0 0 24 24'} aria-hidden="true">
         <path d={ic.path} />
         {ic.traco && <path className="cert-vapor" d={ic.traco} style={{ stroke: ic.corTraco }} />}
       </svg>
+      )}
     </span>
   )
 }
