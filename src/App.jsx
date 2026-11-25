@@ -20,9 +20,11 @@ function RolagemSuave() {
     const smoother = ScrollSmoother.create({
       wrapper: '#smooth-wrapper',
       content: '#smooth-content',
-      smooth: 1.1,
+      // Pouca inércia: a página acompanha a rolagem quase na hora.
+      smooth: 0.55,
       effects: true,
-      smoothTouch: 0.1,
+      // No celular a rolagem é a nativa, que é a mais leve.
+      smoothTouch: false,
     })
     smoother.scrollTop(0)
     smoother.paused(true)

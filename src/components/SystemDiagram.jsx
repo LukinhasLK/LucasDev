@@ -101,7 +101,12 @@ const SystemDiagram = forwardRef(function SystemDiagram(
         gsap.set(boxes.slice(0, visiveis), { opacity: 0, scale: 0.85, transformOrigin: '50% 50%' })
         gsap.set(edges.slice(0, layout.edges.length), { drawSVG: '0%' })
       }
-      return () => pararTrafego()
+      return () => {
+        pararTrafego()
+        // Ao desmontar (ou na montagem dupla do modo de desenvolvimento),
+        // o diagrama volta a estar escondido e pode se montar de novo.
+        mostrado.current = false
+      }
     },
     { scope: root },
   )

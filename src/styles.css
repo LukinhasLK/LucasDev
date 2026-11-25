@@ -170,9 +170,8 @@ main > section {
   justify-content: space-between;
   gap: 24px;
   padding-inline: var(--gutter);
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  /* Fundo sólido em vez de desfoque: o desfoque pesa a cada quadro da rolagem. */
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid transparent;
 }
 .nav-brand {
@@ -1153,8 +1152,6 @@ main > section {
   display: block;
   width: 100%;
   height: 100%;
-  /* Some com fundos quase brancos que vêm dentro de algumas animações. */
-  mix-blend-mode: multiply;
 }
 .stack-head {
   align-items: center;

@@ -6,6 +6,13 @@ import { gsap, ScrollTrigger, reduzMovimento, useGSAP } from '../lib/gsap'
 // O arquivo é copiado para public/lottie a cada "npm run dev" e "npm run build".
 setWasmUrl('/lottie/dotlottie-player.wasm')
 
+// Resolução limitada e pausa fora da tela deixam a rolagem leve.
+const RENDER = {
+  devicePixelRatio: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1,
+  freezeOnOffscreen: true,
+  autoResize: true,
+}
+
 // Animação do LottieFiles (licença Lottie Simple License).
 // Entra com um salto quando aparece e só toca enquanto está visível.
 export default function Animacao({ src, rotulo, className = '', aoCarregar, entrada = true }) {
@@ -52,7 +59,13 @@ export default function Animacao({ src, rotulo, className = '', aoCarregar, entr
 
   return (
     <div ref={root} className={`animacao ${className}`} role="img" aria-label={rotulo}>
-      <DotLottieReact src={src} loop autoplay={!reduzMovimento} dotLottieRefCallback={pronto} />
+      <DotLottieReact
+        src={src}
+        loop
+        autoplay={!reduzMovimento}
+        renderConfig={RENDER}
+        dotLottieRefCallback={pronto}
+      />
     </div>
   )
 }
