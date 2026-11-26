@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ScrollSmoother, ScrollTrigger, reduzMovimento, useGSAP } from './lib/gsap'
+import { ScrollSmoother, ScrollTrigger, layout, reduzMovimento, useGSAP } from './lib/gsap'
 import Intro from './components/Intro'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
@@ -63,6 +63,7 @@ export default function App() {
     if (!pronto) return
     ScrollSmoother.get()?.paused(false)
     ScrollTrigger.refresh()
+    layout.sujo = false
   }, [pronto])
 
   // As alturas ainda mudam depois do primeiro cálculo (fontes, imagens que
@@ -71,8 +72,12 @@ export default function App() {
   useEffect(() => {
     let espera
     const recalcular = () => {
+      layout.sujo = true
       clearTimeout(espera)
-      espera = setTimeout(() => ScrollTrigger.refresh(), 150)
+      espera = setTimeout(() => {
+        ScrollTrigger.refresh()
+        layout.sujo = false
+      }, 150)
     }
     document.fonts?.ready.then(recalcular)
     window.addEventListener('load', recalcular)

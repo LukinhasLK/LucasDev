@@ -20,8 +20,11 @@ export const reduzMovimento =
 // Enquanto a página rola por um clique no menu, o menu não deve se esconder.
 export const navegacao = { ate: 0 }
 
+// Fica true quando a altura da página mudou e ainda não houve refresh.
+export const layout = { sujo: false }
+
 export function irPara(destino) {
-  navegacao.ate = performance.now() + 1500
+  navegacao.ate = performance.now() + 2500
   const smoother = ScrollSmoother.get()
   if (typeof destino === 'number') {
     if (smoother) smoother.scrollTo(destino, true)
@@ -31,8 +34,11 @@ export function irPara(destino) {
   const alvo = document.querySelector(destino)
   if (!alvo) return
   if (smoother) {
-    // Mede a posição na hora do clique, com as alturas atuais da página.
-    ScrollTrigger.refresh()
+    // Só remede se a altura mudou desde o último refresh; refresh trava o clique.
+    if (layout.sujo) {
+      ScrollTrigger.refresh()
+      layout.sujo = false
+    }
     smoother.scrollTo(alvo, true, 'top 72px')
   }
   else alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' })

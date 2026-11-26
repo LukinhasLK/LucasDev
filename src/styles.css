@@ -819,6 +819,7 @@ li {
   font-size: 0.95rem;
   color: var(--muted);
   text-align: right;
+  white-space: nowrap;
 }
 .lista a.acao {
   color: var(--azul-texto);
@@ -828,6 +829,7 @@ li {
   justify-content: flex-end;
   min-height: 40px;
   margin-block: -10px;
+  justify-self: end;
 }
 .lista a.acao:hover {
   text-decoration: underline;
