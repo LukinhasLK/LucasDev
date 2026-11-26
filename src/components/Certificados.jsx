@@ -23,7 +23,7 @@ export default function Certificados() {
   )
 
   return (
-    <section className="capitulo certificados" id="certificados" ref={root}>
+    <section className="capitulo capitulo-cinza certificados" id="certificados" ref={root}>
       <h2 className="titulo revela">Certificados.</h2>
       <p className="titulo-lead revela">
         <span className="cert-horas">{totalHoras}</span> horas de estudo certificado.

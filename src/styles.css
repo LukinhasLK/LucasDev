@@ -610,6 +610,25 @@ li {
   display: none;
 }
 
+/* ───────────── Park Flash no computador ───────────── */
+.pf-janelas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 32px);
+  max-width: 1240px;
+  margin-top: clamp(40px, 6vw, 64px);
+}
+.pf-janelas figcaption {
+  margin-top: 16px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+@media (max-width: 760px) {
+  .pf-janelas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ───────────── Arquitetura ───────────── */
 .arq-cartao {
   margin-top: clamp(40px, 6vw, 64px);

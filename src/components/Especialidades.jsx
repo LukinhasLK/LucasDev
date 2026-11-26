@@ -25,7 +25,7 @@ export default function Especialidades() {
   )
 
   return (
-    <section className="capitulo arquitetura" id="arquitetura" ref={root}>
+    <section className="capitulo capitulo-cinza arquitetura" id="arquitetura" ref={root}>
       <h2 className="titulo revela">Por baixo, uma API em Spring Boot.</h2>
       <p className="titulo-lead revela">
         Filas, bancos de dados e serviços que mantêm o produto de pé quando o movimento chega.

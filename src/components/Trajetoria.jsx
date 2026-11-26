@@ -7,7 +7,7 @@ export default function Trajetoria() {
   useRevela(root)
 
   return (
-    <section className="capitulo capitulo-cinza trajetoria" id="trajetoria" ref={root}>
+    <section className="capitulo trajetoria" id="trajetoria" ref={root}>
       <h2 className="titulo revela">Trajetória.</h2>
       <p className="titulo-lead revela">Onde estudo e onde já ensinei.</p>
       <ul className="lista lista-bloco">

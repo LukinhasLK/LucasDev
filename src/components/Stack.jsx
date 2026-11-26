@@ -43,7 +43,7 @@ export default function Stack() {
   )
 
   return (
-    <section className="capitulo stack" id="stack" ref={root}>
+    <section className="capitulo capitulo-cinza stack" id="stack" ref={root}>
       <h2 className="titulo revela">Stack.</h2>
       <p className="titulo-lead revela">O que uso todos os dias.</p>
       <ul className="stack-grid" translate="no">

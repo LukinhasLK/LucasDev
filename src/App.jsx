@@ -6,6 +6,7 @@ import Hero from './components/Hero'
 import Especialidades from './components/Especialidades'
 import Projetos from './components/Projetos'
 import Tour from './components/Tour'
+import ParkFlashComputador from './components/ParkFlashComputador'
 import Stack from './components/Stack'
 import Trajetoria from './components/Trajetoria'
 import Certificados from './components/Certificados'
@@ -78,6 +79,7 @@ export default function App() {
           <main id="conteudo" tabIndex={-1}>
             <Hero pronto={pronto} />
             <Tour />
+            <ParkFlashComputador />
             <Especialidades />
             <Projetos />
             <Stack />

@@ -54,7 +54,7 @@ export default function Projetos() {
   useRevela(root)
 
   return (
-    <section className="capitulo capitulo-cinza projetos" id="projetos" ref={root}>
+    <section className="capitulo projetos" id="projetos" ref={root}>
       <h2 className="titulo revela">Mais projetos.</h2>
       <p className="titulo-lead revela">Do primeiro endpoint ao sistema completo.</p>
       <div className="proj-grade">
