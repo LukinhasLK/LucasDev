@@ -17,7 +17,11 @@ export const reduzMovimento =
 
 // Rola até um seletor (e leva o foco junto, para quem usa teclado)
 // ou até uma posição em pixels.
+// Enquanto a página rola por um clique no menu, o menu não deve se esconder.
+export const navegacao = { ate: 0 }
+
 export function irPara(destino) {
+  navegacao.ate = performance.now() + 1500
   const smoother = ScrollSmoother.get()
   if (typeof destino === 'number') {
     if (smoother) smoother.scrollTo(destino, true)
@@ -26,7 +30,11 @@ export function irPara(destino) {
   }
   const alvo = document.querySelector(destino)
   if (!alvo) return
-  if (smoother) smoother.scrollTo(alvo, true, 'top 72px')
+  if (smoother) {
+    // Mede a posição na hora do clique, com as alturas atuais da página.
+    ScrollTrigger.refresh()
+    smoother.scrollTo(alvo, true, 'top 72px')
+  }
   else alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' })
   if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1')
   alvo.focus({ preventScroll: true })

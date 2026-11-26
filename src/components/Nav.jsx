@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { gsap, ScrollTrigger, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
+import { gsap, ScrollTrigger, irPara, navegacao, reduzMovimento, useGSAP } from '../lib/gsap'
 import Logo from './Logo'
 import Magnetic from './Magnetic'
 import { perfil } from '../data/perfil'
@@ -30,7 +30,11 @@ export default function Nav({ logoRef, pronto }) {
         end: 'max',
         onUpdate: (self) => {
           // Não esconde enquanto alguém navega pelo menu com o teclado.
-          const esconder = self.direction === 1 && !root.current.contains(document.activeElement)
+          // Nem durante a rolagem disparada por um clique no menu.
+          const esconder =
+            self.direction === 1 &&
+            performance.now() > navegacao.ate &&
+            !root.current.contains(document.activeElement)
           if (esconder === escondido) return
           escondido = esconder
           gsap.to(root.current, { yPercent: esconder ? -110 : 0, duration: dur(esconder ? 0.35 : 0.4), ease: 'power3.out' })

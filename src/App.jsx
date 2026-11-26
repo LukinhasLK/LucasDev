@@ -65,6 +65,27 @@ export default function App() {
     ScrollTrigger.refresh()
   }, [pronto])
 
+  // As alturas ainda mudam depois do primeiro cálculo (fontes, imagens que
+  // carregam depois). Recalcula as posições quando isso acontece, para o menu
+  // sempre levar ao lugar certo.
+  useEffect(() => {
+    let espera
+    const recalcular = () => {
+      clearTimeout(espera)
+      espera = setTimeout(() => ScrollTrigger.refresh(), 150)
+    }
+    document.fonts?.ready.then(recalcular)
+    window.addEventListener('load', recalcular)
+    const conteudo = document.getElementById('conteudo')
+    const observador = conteudo && 'ResizeObserver' in window ? new ResizeObserver(recalcular) : null
+    observador?.observe(conteudo)
+    return () => {
+      clearTimeout(espera)
+      window.removeEventListener('load', recalcular)
+      observador?.disconnect()
+    }
+  }, [])
+
   return (
     <>
       <RolagemSuave />

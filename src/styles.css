@@ -785,7 +785,7 @@ li {
 /* ───────────── Listas ───────────── */
 .lista li {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 3fr) auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 3fr) 6rem;
   gap: 20px;
   align-items: baseline;
   padding: 20px 0;
@@ -822,6 +822,12 @@ li {
 }
 .lista a.acao {
   color: var(--azul-texto);
+  /* área de toque maior sem mudar o visual */
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 40px;
+  margin-block: -10px;
 }
 .lista a.acao:hover {
   text-decoration: underline;
