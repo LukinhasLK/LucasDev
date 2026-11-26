@@ -622,102 +622,55 @@ li {
   }
 }
 
-/* ───────────── Arquitetura ───────────── */
-.arq-cartao {
-  margin-top: clamp(40px, 6vw, 64px);
-  padding: clamp(16px, 4vw, 48px);
-  border-radius: 28px;
-  background: var(--superficie);
-}
-.arq-cartao .sd {
-  max-width: 620px;
-  margin-inline: auto;
-}
+/* ───────────── O que eu faço ───────────── */
 .esp-grade {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(40px, 6vw, 64px);
   text-align: left;
 }
 .esp-grade li {
-  padding: 20px;
-  border-radius: 18px;
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(22px, 2.6vw, 30px);
+  border-radius: 24px;
   background: var(--superficie);
 }
-.esp-grade strong {
-  display: block;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.esp-grade li:nth-child(4),
+.esp-grade li:nth-child(5) {
+  grid-column: span 3;
 }
-.esp-grade span {
-  display: block;
-  margin-top: 4px;
+.esp-num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--azul);
+  color: #fff;
   font-size: 0.9rem;
-  color: var(--muted);
-}
-
-/* ───────────── Diagrama (claro) ───────────── */
-.sd {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-.sd-grid-dot {
-  fill: #e5e5ea;
-}
-.sd-edge {
-  fill: none;
-  stroke: #c7c7cc;
-  stroke-width: 1.5;
-  transition: stroke 150ms ease;
-}
-.sd-edge.is-hot {
-  stroke: var(--azul);
-}
-.sd-packet {
-  fill: var(--azul);
-}
-.sd-node rect {
-  fill: var(--bg);
-  stroke: var(--line-2);
-  stroke-width: 1.2;
-  transition:
-    stroke 150ms ease,
-    fill 150ms ease;
-}
-.sd-node.is-hot rect {
-  stroke: var(--azul);
-  fill: #f0f6ff;
-}
-.sd-dot {
-  fill: var(--muted);
-}
-.sd-dot[data-kind='service'] {
-  fill: var(--azul);
-}
-.sd-dot[data-kind='queue'] {
-  fill: #bf5af2;
-}
-.sd-dot[data-kind='db'] {
-  fill: var(--ok);
-}
-.sd-dot[data-kind='client'] {
-  fill: none;
-  stroke: var(--ink-2);
-  stroke-width: 1.5;
-}
-.sd-kind {
-  font-family: var(--mono);
-  font-size: 11px;
-  fill: var(--muted);
-}
-.sd-label {
-  font-family: var(--font);
-  font-size: 15px;
   font-weight: 600;
-  fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.esp-grade h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.esp-grade p {
+  color: var(--ink-2);
+}
+.esp-grade .esp-com {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
 /* ───────────── Projetos ───────────── */
@@ -736,11 +689,30 @@ li {
   border-radius: 28px;
   background: var(--superficie);
 }
-.proj-card .proj-diagrama {
-  padding: 12px;
-  margin-bottom: 8px;
+.proj-numeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.proj-numeros div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 20px;
   border-radius: 18px;
   background: var(--superficie-2);
+}
+.proj-numeros dd {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.proj-numeros dt {
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 .proj-card h3 {
   font-size: clamp(1.4rem, 2.4vw, 1.8rem);
@@ -921,7 +893,11 @@ li {
   .esp-grade {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .esp-grade li:last-child {
+  .esp-grade li,
+  .esp-grade li:nth-child(4) {
+    grid-column: span 1;
+  }
+  .esp-grade li:nth-child(5) {
     grid-column: 1 / -1;
   }
   .stack-grid {
@@ -946,6 +922,13 @@ li {
 }
 
 @media (max-width: 640px) {
+  .esp-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .esp-grade li,
+  .esp-grade li:nth-child(n) {
+    grid-column: auto;
+  }
   .nav-link,
   .nav-name {
     display: none;

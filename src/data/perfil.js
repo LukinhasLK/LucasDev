@@ -75,7 +75,7 @@ export const projetos = [
     stack: ['Spring Boot', 'PostgreSQL', 'Flyway', 'JWT', 'Angular'],
     metricas: [
       { valor: '4', legenda: 'perfis de acesso' },
-      { valor: 'KDS', legenda: 'pedidos na cozinha' },
+      { valor: 'Cozinha', legenda: 'tela que acompanha os pedidos' },
     ],
     link: 'https://github.com/LukinhasLK/Delivery---fullstack',
     linkTexto: 'Ver código no GitHub',
@@ -102,7 +102,7 @@ export const projetos = [
       'API REST do app Android de finanças pessoais, feita a partir de uma especificação: banco de dados, contrato da API e regras de negócio cobertas por testes.',
     stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Docker'],
     metricas: [
-      { valor: '22', legenda: 'operações da API' },
+      { valor: '22', legenda: 'ações que o app pode fazer' },
       { valor: '10', legenda: 'tabelas no banco' },
     ],
     link: 'https://github.com/LukinhasLK/Sobra-back-end',
@@ -252,12 +252,33 @@ export const tourParkFlash = {
 }
 
 // Especialidades: a lista simples logo após a primeira tela.
+// O que eu faço, explicado para quem não é da área.
 export const especialidades = [
-  { titulo: 'APIs REST', detalhe: 'Spring Boot, Quarkus, Spring Data JPA' },
-  { titulo: 'Mensageria', detalhe: 'Kafka, RabbitMQ' },
-  { titulo: 'Bancos de dados', detalhe: 'PostgreSQL, Flyway' },
-  { titulo: 'Autenticação', detalhe: 'JWT, Argon2id' },
-  { titulo: 'Containers', detalhe: 'Docker' },
+  {
+    titulo: 'Faço o app conversar com o servidor',
+    texto: 'Quando alguém toca num botão, é o back-end que recebe o pedido, faz as contas e devolve a resposta.',
+    com: 'Spring Boot, Quarkus',
+  },
+  {
+    titulo: 'Guardo os dados em ordem',
+    texto: 'Fichas, pedidos e pagamentos ficam salvos num banco de dados organizado, sem nada se perder.',
+    com: 'PostgreSQL, Flyway',
+  },
+  {
+    titulo: 'Cuido de quem pode ver o quê',
+    texto: 'Login com senha protegida e cada pessoa vendo só o que o cargo dela permite.',
+    com: 'JWT, Argon2id',
+  },
+  {
+    titulo: 'Organizo tarefas em fila',
+    texto: 'Quando chega muita coisa ao mesmo tempo, as tarefas entram numa fila e são feitas uma a uma.',
+    com: 'Kafka, RabbitMQ',
+  },
+  {
+    titulo: 'Deixo pronto para publicar',
+    texto: 'O sistema vai empacotado do mesmo jeito para qualquer servidor, sem o famoso “na minha máquina funciona”.',
+    com: 'Docker',
+  },
 ]
 
 // Linhas do log simulado no painel da primeira tela (rotas reais dos projetos).

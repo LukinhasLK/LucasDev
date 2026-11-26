@@ -1,39 +1,21 @@
 import { useRef } from 'react'
-import { ScrollTrigger, reduzMovimento, useGSAP } from '../lib/gsap'
 import { useRevela } from '../lib/revela'
-import SystemDiagram from './SystemDiagram'
 import { projetos, outrosProjetos } from '../data/perfil'
 
 // O Park Flash já aparece no topo; aqui ficam os outros projetos principais.
 const destaques = projetos.filter((p) => !/park flash/i.test(p.nome))
 
 function Cartao({ p }) {
-  const root = useRef(null)
-  const diagrama = useRef(null)
-
-  useGSAP(
-    () => {
-      if (reduzMovimento) return
-      ScrollTrigger.create({
-        trigger: root.current,
-        start: 'top 80%',
-        once: true,
-        onEnter: () => diagrama.current?.intro(),
-      })
-    },
-    { scope: root },
-  )
-
   return (
-    <article className="proj-card revela" ref={root}>
-      <div className="proj-diagrama">
-        <SystemDiagram
-          ref={diagrama}
-          layout={p.arquitetura}
-          escondido={!reduzMovimento}
-          rotulo={`Arquitetura do projeto ${p.nome}`}
-        />
-      </div>
+    <article className="proj-card revela">
+      <dl className="proj-numeros">
+        {p.metricas.map((m) => (
+          <div key={m.legenda}>
+            <dt>{m.legenda}</dt>
+            <dd>{m.valor}</dd>
+          </div>
+        ))}
+      </dl>
       <h3>{p.nome}</h3>
       <p className="proj-selo">{p.selo}</p>
       <p>{p.resumo}</p>
