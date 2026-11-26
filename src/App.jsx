@@ -77,9 +77,9 @@ export default function App() {
         <div id="smooth-content">
           <main id="conteudo" tabIndex={-1}>
             <Hero pronto={pronto} />
+            <Tour />
             <Especialidades />
             <Projetos />
-            <Tour />
             <Stack />
             <Trajetoria />
             <Certificados />

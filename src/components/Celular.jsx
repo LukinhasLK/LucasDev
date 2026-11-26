@@ -1,0 +1,30 @@
+// Celular Android: barra de status, câmera em furinho e telas empilhadas.
+// As telas ficam umas sobre as outras para poderem ser trocadas com GSAP.
+export default function Celular({ telas, className = '' }) {
+  return (
+    <div className={`celular ${className}`}>
+      <div className="celular-tela">
+        <div className="celular-status" aria-hidden="true">
+          <span>12:30</span>
+          <span className="celular-icones">
+            <i className="sinal" />
+            <i className="bateria" />
+          </span>
+        </div>
+        {telas.map((t, i) => (
+          <img
+            key={t.src}
+            src={t.src}
+            alt={t.alt}
+            width="780"
+            height="1600"
+            loading="eager"
+            decoding="async"
+            style={{ zIndex: i + 1 }}
+          />
+        ))}
+      </div>
+      <span className="celular-camera" aria-hidden="true" />
+    </div>
+  )
+}
