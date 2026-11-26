@@ -7,10 +7,9 @@ import { perfil, projetos, tourParkFlash } from '../data/perfil'
 const parkFlash = projetos.find((p) => /park flash/i.test(p.nome))
 
 const telaCelular = [{ src: tourParkFlash.passos[0].celular, alt: tourParkFlash.passos[0].celularAlt }]
-const telaDesktop = tourParkFlash.passos.find((p) => p.desktop)
 
 // Primeira tela no jeito de página de produto: nome, frase e o Park Flash grande.
-// Ao rolar, o conjunto (janela + celular) se endireita e cresce.
+// Ao rolar, o celular se endireita e cresce.
 export default function Hero({ pronto }) {
   const root = useRef(null)
 
@@ -37,15 +36,6 @@ export default function Hero({ pronto }) {
           scale: 1,
           y: 0,
           rotationX: 0,
-          ease: 'none',
-          scrollTrigger: { trigger: '.hero-palco', start: 'top 85%', end: 'top 20%', scrub: 0.6 },
-        },
-      )
-      gsap.fromTo(
-        '.hero-celular',
-        { yPercent: 18 },
-        {
-          yPercent: 0,
           ease: 'none',
           scrollTrigger: { trigger: '.hero-palco', start: 'top 85%', end: 'top 20%', scrub: 0.6 },
         },
@@ -79,15 +69,6 @@ export default function Hero({ pronto }) {
 
       <figure className="hero-palco hero-anim">
         <div className="hero-palco-3d">
-          <div className="janela">
-            <div className="janela-barra" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <p translate="no">{tourParkFlash.url}</p>
-            </div>
-            <img src={telaDesktop.desktop} alt={telaDesktop.desktopAlt} width="2560" height="1600" decoding="async" />
-          </div>
           <Celular telas={telaCelular} className="hero-celular" />
         </div>
         <figcaption className="hero-legenda">
