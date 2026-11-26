@@ -25,7 +25,7 @@ export default function Contato() {
   return (
     <section className="capitulo contato" id="contato" ref={root}>
       <h2 className="titulo revela">Vamos conversar.</h2>
-      <p className="titulo-lead revela">Tem um sistema para construir ou escalar?</p>
+      <p className="titulo-lead revela">Procurando estagiário ou dev júnior de back-end? Me chama.</p>
 
       <div className="contato-actions revela">
         <Magnetic
