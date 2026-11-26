@@ -10,7 +10,7 @@
   --muted: #6b6b6b;
   --ok: #3ddc84;
 
-  --font: 'Geist', system-ui, sans-serif;
+  --font: 'Geist Variable', 'Geist', system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, monospace;
 
   --gutter: clamp(16px, 4vw, 48px);
