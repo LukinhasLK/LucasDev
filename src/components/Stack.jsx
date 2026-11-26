@@ -31,10 +31,10 @@ export default function Stack() {
   useGSAP(
     () => {
       if (reduzMovimento) return
-      gsap.from('.stack-item', {
-        autoAlpha: 0,
+      gsap.fromTo('.stack-item', { autoAlpha: 0 }, {
+        autoAlpha: 1,
         duration: 0.6,
-        stagger: 0.04,
+        stagger: { amount: 0.3 },
         ease: 'power2.out',
         scrollTrigger: { trigger: '.stack-grid', start: 'top 85%', once: true },
       })

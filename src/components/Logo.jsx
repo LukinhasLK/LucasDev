@@ -20,7 +20,7 @@ export default function Logo({ svgRef, className = '', interativo = true, titulo
     gsap.fromTo(
       svg.querySelector('.logo-bg'),
       { rotation: 0 },
-      { rotation: -12, svgOrigin: '28 28', duration: 0.5, ease: 'back.out(2.5)' },
+      { rotation: -12, svgOrigin: '28 28', duration: 0.25, ease: 'power3.out' },
     )
     gsap.fromTo(
       svg.querySelector('.logo-dot-end'),

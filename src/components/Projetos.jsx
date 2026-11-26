@@ -34,8 +34,8 @@ function Cartao({ p }) {
           />
         </div>
       </div>
-      <p className="proj-selo">{p.selo}</p>
       <h3>{p.nome}</h3>
+      <p className="proj-selo">{p.selo}</p>
       <p>{p.resumo}</p>
       <ul className="proj-stack" aria-label="Tecnologias">
         {p.stack.map((s) => (

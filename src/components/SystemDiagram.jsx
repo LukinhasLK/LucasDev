@@ -100,13 +100,13 @@ const SystemDiagram = forwardRef(function SystemDiagram(
       const boxes = all('.sd-box')
       const edges = all('.sd-edge')
       boxes.forEach((b, i) => {
-        if (i >= visiveis) gsap.set(b, { opacity: 0, scale: 0.85, transformOrigin: '50% 50%' })
+        if (i >= visiveis) gsap.set(b, { opacity: 0, scale: 0.96, transformOrigin: '50% 50%' })
       })
       edges.forEach((e, i) => {
         if (i >= layout.edges.length) gsap.set(e, { opacity: 0 })
       })
       if (escondido) {
-        gsap.set(boxes.slice(0, visiveis), { opacity: 0, scale: 0.85, transformOrigin: '50% 50%' })
+        gsap.set(boxes.slice(0, visiveis), { opacity: 0, scale: 0.96, transformOrigin: '50% 50%' })
         gsap.set(edges.slice(0, layout.edges.length), { drawSVG: '0%' })
       }
       // O tráfego só anima enquanto o diagrama está na tela.
@@ -141,13 +141,13 @@ const SystemDiagram = forwardRef(function SystemDiagram(
     transicao.current = tl
     tl.fromTo(
       boxes,
-      { opacity: 0, scale: 0.85, transformOrigin: '50% 50%' },
-      { opacity: 1, scale: 1, duration: 0.7, stagger: 0.09, ease: 'back.out(1.7)' },
+      { opacity: 0, scale: 0.96, transformOrigin: '50% 50%' },
+      { opacity: 1, scale: 1, duration: 0.5, stagger: 0.06, ease: 'back.out(1.7)' },
     )
       .fromTo(
         edges,
         { drawSVG: '0%' },
-        { drawSVG: '100%', duration: 0.8, stagger: 0.14, ease: 'power2.inOut' },
+        { drawSVG: '100%', duration: 0.8, stagger: 0.075, ease: 'power2.inOut' },
         '-=0.35',
       )
       .add(iniciarTrafego)
@@ -186,7 +186,7 @@ const SystemDiagram = forwardRef(function SystemDiagram(
           tl.to(kinds[i], { duration: 0.6, scrambleText: { text: TIPO[alvo.kind], chars: 'lowerCase', speed: 0.7 } }, 0.3)
         }
       } else {
-        tl.to(boxes[i], { opacity: 0, scale: 0.85, duration: 0.3 }, 0.1)
+        tl.to(boxes[i], { opacity: 0, scale: 0.96, duration: 0.15 }, 0.1)
       }
     }
 

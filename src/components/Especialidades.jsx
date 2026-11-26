@@ -16,8 +16,7 @@ export default function Especialidades() {
           </span>
         </h2>
         <div className="esp-lista revela">
-          <span className="rotulo">Especialidades</span>
-          <ul>
+          <ul aria-label="Especialidades">
             {especialidades.map((e) => (
               <li key={e.titulo}>
                 <strong>{e.titulo}</strong>

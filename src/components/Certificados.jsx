@@ -11,8 +11,8 @@ export default function Certificados() {
   useGSAP(
     () => {
       if (reduzMovimento) return
-      gsap.from('.cert-horas', {
-        textContent: 0,
+      gsap.fromTo('.cert-horas', { textContent: 0 }, {
+        textContent: totalHoras,
         snap: { textContent: 1 },
         duration: 1.6,
         ease: 'power2.out',

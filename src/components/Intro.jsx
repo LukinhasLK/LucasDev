@@ -15,14 +15,14 @@ export default function Intro({ onRevelar, onFim }) {
       const tl = gsap.timeline({ onComplete: onFim })
       linha.current = tl
 
-      tl.from('.cortina-linha span', {
-        yPercent: 110,
+      tl.fromTo('.cortina-linha span', { yPercent: 110 }, {
+        yPercent: 0,
         duration: 0.6,
         stagger: 0.08,
         ease: 'expo.out',
       })
-        .from('.cortina-cargo', { autoAlpha: 0, y: 12, duration: 0.4, ease: 'power3.out' }, 0.25)
-        .from('.cortina-faixa', { scaleX: 0, duration: 0.5, ease: 'expo.inOut' }, 0.2)
+        .fromTo('.cortina-cargo', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.25)
+        .fromTo('.cortina-faixa', { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'expo.inOut' }, 0.2)
         .addLabel('sair', 0.85)
         .add(() => onRevelar(), 'sair')
         .to('.cortina-linha span', { yPercent: -110, duration: 0.4, stagger: 0.05, ease: 'power3.in' }, 'sair')

@@ -18,7 +18,7 @@ export default function Nav({ logoRef, pronto }) {
   useGSAP(
     () => {
       if (!pronto) return
-      gsap.from('.nav-reveal', { y: -12, autoAlpha: 0, stagger: 0.06, duration: 0.6, ease: 'power3.out' })
+      gsap.fromTo('.nav-reveal', { y: -8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out' })
       // Some ao descer, volta ao subir.
       let escondido = false
       ScrollTrigger.create({
@@ -28,11 +28,11 @@ export default function Nav({ logoRef, pronto }) {
           const esconder = self.direction === 1
           if (esconder === escondido) return
           escondido = esconder
-          gsap.to(root.current, { yPercent: esconder ? -110 : 0, duration: 0.45, ease: 'power3.out' })
+          gsap.to(root.current, { yPercent: esconder ? -110 : 0, duration: esconder ? 0.35 : 0.4, ease: 'power3.out' })
         },
         onLeaveBack: () => {
           escondido = false
-          gsap.to(root.current, { yPercent: 0, duration: 0.45 })
+          gsap.to(root.current, { yPercent: 0, duration: 0.4, ease: 'power3.out' })
         },
       })
     },

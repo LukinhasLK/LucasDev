@@ -7,7 +7,7 @@
   --line-2: #2c2c2c;
   --ink: #fafafa;
   --ink-2: #a1a1a1;
-  --muted: #6b6b6b;
+  --muted: #8b8b8b; /* 5,9:1 sobre o fundo: passa no WCAG AA */
   --ok: #3ddc84;
 
   --font: 'Geist Variable', 'Geist', system-ui, sans-serif;
@@ -28,6 +28,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: #2c2c2c var(--bg);
   /* Âncoras e foco por teclado não ficam escondidos atrás do menu fixo. */
   scroll-padding-top: calc(var(--nav-h) + 16px);
   -webkit-tap-highlight-color: transparent;
@@ -54,7 +55,7 @@ li {
   color: var(--bg);
   font-weight: 500;
   transform: translateY(-160%);
-  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .pular:focus-visible {
   transform: translateY(0);
@@ -181,7 +182,6 @@ main > section {
   font-weight: 500;
   font-size: 1rem;
   line-height: 1.2;
-  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
 }
 .btn:active,
 .link-circulo:active .circulo {
@@ -213,7 +213,7 @@ main > section {
 }
 .seta {
   display: inline-block;
-  transition: transform 0.25s;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn:hover .seta,
 .link-circulo:hover .seta {
@@ -291,12 +291,13 @@ main > section {
 }
 .cortina-nome {
   position: relative;
+  width: max-content;
 }
 .cortina-linha {
   overflow: hidden;
   font-size: clamp(3.4rem, 12vw, 10rem);
   font-weight: 400;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   line-height: 0.92;
   padding-bottom: 0.06em;
 }
@@ -333,7 +334,7 @@ main > section {
   font-family: var(--font);
   font-size: 23px;
   font-weight: 600;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
   fill: var(--bg);
 }
 .logo-dot-end {
@@ -420,7 +421,9 @@ main > section {
   padding-bottom: clamp(64px, 10vw, 120px);
 }
 .hero-title {
-  max-width: 19ch;
+  /* Frase longa: menor que os outros títulos de destaque. */
+  font-size: clamp(2.3rem, 4.8vw, 4.25rem);
+  max-width: 22ch;
 }
 .hero-title .linha {
   display: block;
@@ -660,6 +663,8 @@ main > section {
   font-size: 1.15rem;
 }
 .esp-lista span.mono {
+  font-family: var(--font);
+  font-size: 0.95rem;
   color: var(--muted);
   text-align: right;
 }
@@ -692,8 +697,8 @@ main > section {
   padding: 10px;
 }
 .proj-selo {
-  font-family: var(--mono);
-  font-size: 0.78rem;
+  margin-top: -10px;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 .proj-card h3 {
@@ -708,9 +713,8 @@ main > section {
 .proj-stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  font-family: var(--mono);
-  font-size: 0.78rem;
+  gap: 4px 14px;
+  font-size: 0.88rem;
   color: var(--muted);
 }
 .proj-card .link-circulo {
@@ -727,8 +731,9 @@ main > section {
   margin-bottom: 16px;
 }
 .outros-lista .onde {
+  font-family: var(--font);
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.88rem;
 }
 
 /* ───────────── Park Flash por dentro ───────────── */
@@ -807,7 +812,7 @@ main > section {
   max-height: 0;
   opacity: 0;
   overflow: hidden;
-  transition: max-height 0.5s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.4s, margin 0.4s;
+  transition: max-height 250ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms cubic-bezier(0.22, 1, 0.36, 1), margin 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tour-passos li.is-active .tour-passo-titulo {
   color: var(--ink);
@@ -946,8 +951,9 @@ main > section {
   font-weight: 400;
 }
 .stack-item span.mono {
+  font-family: var(--font);
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 
 /* ───────────── Listas (trajetória e certificados) ───────────── */
@@ -982,8 +988,7 @@ main > section {
   color: var(--ink-2);
 }
 .lista .acao {
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--muted);
   text-align: right;
 }

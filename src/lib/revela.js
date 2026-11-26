@@ -7,11 +7,11 @@ export function useRevela(scope) {
     () => {
       if (reduzMovimento) return
       gsap.utils.toArray('.revela', scope.current).forEach((el) => {
-        gsap.from(el, {
-          autoAlpha: 0,
-          y: 24,
-          duration: 0.9,
-          ease: 'power3.out',
+        gsap.fromTo(el, { autoAlpha: 0, y: 12 }, {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.5,
+          ease: 'power1.inOut',
           scrollTrigger: { trigger: el, start: 'top 88%', once: true },
         })
       })

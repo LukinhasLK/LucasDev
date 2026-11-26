@@ -49,9 +49,9 @@ export default function Tour() {
       tl.to({}, { duration: 0.25 })
 
       // O painel sobe quando a seção chega.
-      gsap.from('.tour .moldura', {
-        y: 60,
-        autoAlpha: 0,
+      gsap.fromTo('.tour .moldura', { y: 60, autoAlpha: 0 }, {
+        y: 0,
+        autoAlpha: 1,
         ease: 'none',
         scrollTrigger: { trigger: '.tour', start: 'top 90%', end: 'top 30%', scrub: 1 },
       })

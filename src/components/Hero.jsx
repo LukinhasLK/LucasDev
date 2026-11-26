@@ -25,7 +25,7 @@ function Log({ ativo }) {
     () => {
       if (reduzMovimento) return
       const nova = lista.current?.querySelector('.log-novo')
-      if (nova) gsap.from(nova, { autoAlpha: 0, y: -8, duration: 0.5, ease: 'power2.out' })
+      if (nova) gsap.fromTo(nova, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' })
     },
     { scope: lista, dependencies: [linhas] },
   )
@@ -72,13 +72,25 @@ export default function Hero({ pronto }) {
       const titulo = SplitText.create('.hero-title', { type: 'lines', mask: 'lines' })
       const tl = gsap.timeline()
       tl.set('.hero-anim', { autoAlpha: 1 })
-        .from(titulo.lines, { yPercent: 110, duration: 1.1, stagger: 0.08, ease: 'expo.out' })
-        .from('.hero-sobre, .hero-ctas', { autoAlpha: 0, y: 16, stagger: 0.08, duration: 0.8, ease: 'power3.out' }, 0.35)
-        .from('.hero-produto', { autoAlpha: 0, y: 60, duration: 1.2, ease: 'expo.out' }, 0.5)
+        .fromTo(titulo.lines, { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.08, ease: 'expo.out' })
+        .fromTo(
+          '.hero-sobre, .hero-ctas',
+          { autoAlpha: 0, y: 16 },
+          { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' },
+          0.35,
+        )
+        .fromTo('.hero-produto', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out' }, 0.5)
         .add(diagrama.current.intro(), 0.9)
-        .from(
+        .fromTo(
           '.painel-numeros dd',
-          { textContent: 0, snap: { textContent: 1 }, duration: 1.6, stagger: 0.1, ease: 'power2.out' },
+          { textContent: 0 },
+          {
+            textContent: (i, el) => Number(el.dataset.valor),
+            snap: { textContent: 1 },
+            duration: 1.6,
+            stagger: 0.1,
+            ease: 'power2.out',
+          },
           1,
         )
     },
@@ -177,7 +189,7 @@ export default function Hero({ pronto }) {
             {NUMEROS.map((n) => (
               <div key={n.legenda}>
                 <dt>{n.legenda}</dt>
-                <dd>{n.valor}</dd>
+                <dd data-valor={n.valor}>{n.valor}</dd>
               </div>
             ))}
           </dl>
