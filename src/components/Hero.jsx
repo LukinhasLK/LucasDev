@@ -43,7 +43,7 @@ function Log({ ativo }) {
   }, [ativo])
 
   return (
-    <ul className="log" aria-hidden="true" ref={lista}>
+    <ul className="log" aria-hidden="true" translate="no" ref={lista}>
       {linhas.map(({ id, l: [metodo, rota, status], ms }, k) => (
         <li key={id} className={k === 0 && id >= 6 ? 'log-novo' : ''}>
           <span>{metodo}</span>
@@ -59,6 +59,7 @@ function Log({ ativo }) {
 export default function Hero({ pronto }) {
   const root = useRef(null)
   const diagrama = useRef(null)
+  const [pausado, setPausado] = useState(false)
   const [primeiro, ...resto] = perfil.nome.split(' ')
 
   useGSAP(
@@ -128,9 +129,34 @@ export default function Hero({ pronto }) {
               <Logo className="painel-logo" interativo={false} />
               <span className="painel-nome">{perfil.nome}</span>
             </span>
-            <span className="painel-status">
-              <span className="ponto-online" aria-hidden="true" />
-              {perfil.local}
+            <span className="painel-acoes">
+              <span className="painel-status">
+                <span className="ponto-online" aria-hidden="true" />
+                {perfil.local}
+              </span>
+              {!reduzMovimento && (
+                <button
+                  type="button"
+                  className="painel-pausa"
+                  aria-label={pausado ? 'Retomar animação' : 'Pausar animação'}
+                  aria-pressed={pausado}
+                  onClick={() => {
+                    const p = !pausado
+                    setPausado(p)
+                    diagrama.current?.pausar(p)
+                  }}
+                >
+                  {pausado ? (
+                    <svg viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M3 1.5v11l9-5.5Z" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M3 1.5h2.8v11H3zM8.2 1.5H11v11H8.2z" />
+                    </svg>
+                  )}
+                </button>
+              )}
             </span>
           </div>
           <div className="painel-corpo">
@@ -143,8 +169,8 @@ export default function Hero({ pronto }) {
               />
             </div>
             <div className="painel-log">
-              <h3>requisições (simulação)</h3>
-              <Log ativo={pronto} />
+              <p className="painel-log-titulo">requisições (simulação)</p>
+              <Log ativo={pronto && !pausado} />
             </div>
           </div>
           <dl className="painel-numeros">

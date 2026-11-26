@@ -28,6 +28,36 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Âncoras e foco por teclado não ficam escondidos atrás do menu fixo. */
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+.pular {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  transform: translateY(-160%);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pular:focus-visible {
+  transform: translateY(0);
 }
 
 body {
@@ -153,6 +183,16 @@ main > section {
   line-height: 1.2;
   transition: background-color 0.25s, color 0.25s, border-color 0.25s;
 }
+.btn:active,
+.link-circulo:active .circulo {
+  scale: 0.97 !important;
+}
+.btn,
+.link-circulo .circulo {
+  transition-property: background-color, color, border-color, scale;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
 .btn-claro {
   background: var(--ink);
   color: var(--bg);
@@ -208,9 +248,12 @@ main > section {
 
 /* ───────────── Moldura prateada (painel do produto) ───────────── */
 .moldura {
+  /* Raios concêntricos: raio interno = raio externo − espaçamento. */
+  --r: clamp(18px, 2.8vw, 34px);
+  --p: clamp(10px, 2.2vw, 26px);
   position: relative;
-  padding: clamp(10px, 2.2vw, 28px);
-  border-radius: clamp(16px, 2vw, 24px);
+  padding: var(--p);
+  border-radius: var(--r);
   background: linear-gradient(205deg, #cfcfcf 0%, #7a7a7a 18%, #2f2f2f 42%, #1b1b1b 70%, #242424 100%);
   isolation: isolate;
 }
@@ -228,8 +271,11 @@ main > section {
   position: relative;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: clamp(12px, 1.6vw, 18px);
+  border-radius: 12px;
   overflow: hidden;
+}
+.moldura > .painel {
+  border-radius: max(6px, calc(var(--r) - var(--p)));
 }
 
 /* ───────────── Cortina de abertura ───────────── */
@@ -341,11 +387,14 @@ main > section {
 .nav-social {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 2px;
 }
 .nav-social a {
   display: grid;
   place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   color: var(--ink-2);
   transition: color 0.2s;
 }
@@ -423,6 +472,29 @@ main > section {
   font-family: var(--mono);
   font-size: 0.8rem;
 }
+.painel-acoes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.painel-pausa {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.painel-pausa:hover {
+  color: var(--ink);
+  background: var(--panel-2);
+}
+.painel-pausa svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
 .ponto-online {
   width: 7px;
   height: 7px;
@@ -443,7 +515,7 @@ main > section {
   display: flex;
   flex-direction: column;
 }
-.painel-log h3 {
+.painel-log-titulo {
   font-size: 0.85rem;
   font-weight: 400;
   color: var(--muted);
@@ -451,6 +523,7 @@ main > section {
   margin-bottom: 14px;
 }
 .log {
+  font-variant-numeric: tabular-nums;
   display: grid;
   gap: 2px;
   font-family: var(--mono);
@@ -612,11 +685,10 @@ main > section {
   border-right: 0;
 }
 .proj-card .moldura {
-  padding: 8px;
-  border-radius: 14px;
+  --r: 16px;
+  --p: 7px;
 }
 .proj-card .painel {
-  border-radius: 10px;
   padding: 10px;
 }
 .proj-selo {
@@ -813,8 +885,10 @@ main > section {
   border-bottom: 1px solid var(--line);
   transition: background-color 0.25s;
 }
-.stack-item:hover {
-  background: var(--panel);
+@media (hover: hover) and (pointer: fine) {
+  .stack-item:hover {
+    background: var(--panel);
+  }
 }
 .stack-item .tec-logo {
   width: 30px;
@@ -852,6 +926,7 @@ main > section {
   border-bottom: 1px solid var(--line);
 }
 .lista .quando {
+  font-variant-numeric: tabular-nums;
   font-family: var(--mono);
   font-size: 0.85rem;
   color: var(--muted);

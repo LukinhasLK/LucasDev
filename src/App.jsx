@@ -69,10 +69,13 @@ export default function App() {
     <>
       <RolagemSuave />
       {introAtiva && <Intro onRevelar={revelar} onFim={() => setIntroAtiva(false)} />}
+      <a className="pular" href="#conteudo">
+        Pular para o conteúdo
+      </a>
       <Nav logoRef={navLogo} pronto={pronto} />
       <div id="smooth-wrapper">
         <div id="smooth-content">
-          <main>
+          <main id="conteudo" tabIndex={-1}>
             <Hero pronto={pronto} />
             <Especialidades />
             <Projetos />

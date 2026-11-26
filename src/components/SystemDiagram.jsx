@@ -1,5 +1,5 @@
 import { forwardRef, memo, useId, useImperativeHandle, useRef } from 'react'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
 
 // Diagrama de arquitetura animado.
 // - intro(): desenha blocos e ligações e começa o tráfego de "requisições".
@@ -45,6 +45,13 @@ const SystemDiagram = forwardRef(function SystemDiagram(
   const loops = useRef([])
   const transicao = useRef(null)
   const mostrado = useRef(false)
+  const pausado = useRef(false)
+  const visivel = useRef(true)
+
+  const aplicarPausa = () => {
+    const parar = pausado.current || !visivel.current
+    loops.current.forEach((t) => (parar ? t.pause() : t.resume()))
+  }
   const gridId = useId().replace(/:/g, '')
 
   const all = (sel) => Array.from(root.current.querySelectorAll(sel))
@@ -84,6 +91,7 @@ const SystemDiagram = forwardRef(function SystemDiagram(
         }),
       )
     })
+    aplicarPausa()
   }
 
   const { contextSafe } = useGSAP(
@@ -101,6 +109,16 @@ const SystemDiagram = forwardRef(function SystemDiagram(
         gsap.set(boxes.slice(0, visiveis), { opacity: 0, scale: 0.85, transformOrigin: '50% 50%' })
         gsap.set(edges.slice(0, layout.edges.length), { drawSVG: '0%' })
       }
+      // O tráfego só anima enquanto o diagrama está na tela.
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: 'top bottom',
+        end: 'bottom top',
+        onToggle: (self) => {
+          visivel.current = self.isActive
+          aplicarPausa()
+        },
+      })
       return () => {
         pararTrafego()
         // Ao desmontar (ou na montagem dupla do modo de desenvolvimento),
@@ -187,7 +205,12 @@ const SystemDiagram = forwardRef(function SystemDiagram(
     tl.add(iniciarTrafego)
   })
 
-  useImperativeHandle(ref, () => ({ intro, goTo }), [intro, goTo])
+  const pausar = (valor) => {
+    pausado.current = valor
+    aplicarPausa()
+  }
+
+  useImperativeHandle(ref, () => ({ intro, goTo, pausar }), [intro, goTo])
 
   const destacar = (i, ligado) => {
     const edges = all('.sd-edge')
@@ -205,6 +228,7 @@ const SystemDiagram = forwardRef(function SystemDiagram(
       viewBox="0 0 640 440"
       role="img"
       aria-label={rotulo}
+      translate="no"
     >
       <defs>
         <pattern id={gridId} width="20" height="20" patternUnits="userSpaceOnUse">

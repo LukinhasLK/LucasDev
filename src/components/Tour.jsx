@@ -114,6 +114,8 @@ export default function Tour() {
                         key={p.celular}
                         src={p.celular}
                         alt={p.celularAlt}
+                        width="780"
+                        height="1600"
                         loading="eager"
                         decoding="async"
                         style={{ zIndex: i + 1 }}

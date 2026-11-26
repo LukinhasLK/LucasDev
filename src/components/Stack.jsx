@@ -11,7 +11,7 @@ function LogoTec({ nome }) {
   return (
     <span className="tec-logo" aria-hidden="true">
       {ic.img ? (
-        <img src={ic.img} alt="" />
+        <img src={ic.img} alt="" width="30" height="30" />
       ) : (
         <svg viewBox={ic.viewBox || '0 0 24 24'}>
           <path d={ic.path} />
@@ -49,7 +49,7 @@ export default function Stack() {
         <br />
         <span className="cinza">O que uso todos os dias.</span>
       </h2>
-      <ul className="stack-grid">
+      <ul className="stack-grid" translate="no">
         {itens.map(({ item, camada }) => (
           <li className="stack-item" key={item}>
             <LogoTec nome={item} />
