@@ -109,6 +109,13 @@ export default function Tour() {
               <div className="tour-vitrine">
                 <div className="tour-phone">
                   <div className="tour-phone-screen">
+                    <div className="tour-status" aria-hidden="true">
+                      <span>12:30</span>
+                      <span className="tour-status-icones">
+                        <i className="sinal" />
+                        <i className="bateria" />
+                      </span>
+                    </div>
                     {passos.map((p, i) => (
                       <img
                         key={p.celular}

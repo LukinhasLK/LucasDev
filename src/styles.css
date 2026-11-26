@@ -830,36 +830,73 @@ main > section {
 .tour-phone {
   position: relative;
   width: min(26vw, 260px, calc((100svh - var(--nav-h) - 330px) / 2.1));
-  padding: 6px;
-  border-radius: 36px;
+  /* Android: bordas finas e retas, cantos menos arredondados. */
+  padding: 5px;
+  border-radius: 26px;
   background: #161616;
   border: 1px solid var(--line-2);
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
 }
 .tour-phone-screen {
   position: relative;
-  aspect-ratio: 780 / 1600;
-  border-radius: 30px;
+  aspect-ratio: 780 / 1680;
+  border-radius: 21px;
   overflow: hidden;
   background: #fff;
 }
+/* Barra de status do Android: a câmera fica sobre ela, não sobre o app. */
+.tour-status {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 24px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: #fff;
+  color: #111;
+  font-family: var(--font);
+  font-size: 9px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tour-status-icones {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tour-status .sinal {
+  width: 9px;
+  height: 8px;
+  background: #111;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.tour-status .bateria {
+  width: 12px;
+  height: 7px;
+  border-radius: 2px;
+  background: #111;
+}
 .tour-phone-screen img {
   position: absolute;
-  inset: 0;
+  inset: 24px 0 0 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - 24px);
   object-fit: cover;
   object-position: top;
   will-change: transform;
 }
+/* Câmera frontal em furinho, como nos Android. */
 .tour-phone-island {
   position: absolute;
-  top: 13px;
+  top: 12.5px;
   left: 50%;
-  width: 28%;
-  height: 12px;
-  border-radius: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
   background: #0a0a0a;
+  box-shadow: 0 0 0 1.5px #1c1c1c;
   transform: translateX(-50%);
   z-index: 10;
 }
