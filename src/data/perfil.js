@@ -69,9 +69,9 @@ export const projetos = [
   },
   {
     nome: 'Comanda Digital',
-    selo: 'Full stack',
+    selo: 'Fiz o site e o servidor',
     resumo:
-      'Gestão completa de restaurante, da comanda do cliente até o caixa, estoque e relatórios, com tela de cozinha (KDS) que acompanha os pedidos.',
+      'Sistema para restaurantes: o garçom anota o pedido, a cozinha vê numa tela o que preparar e o caixa fecha a conta. Também controla estoque e mostra relatórios.',
     stack: ['Spring Boot', 'PostgreSQL', 'Flyway', 'JWT', 'Angular'],
     metricas: [
       { valor: '4', legenda: 'perfis de acesso' },
@@ -99,7 +99,7 @@ export const projetos = [
     nome: 'Sobra',
     selo: 'Faculdade · em grupo',
     resumo:
-      'API REST do app Android de finanças pessoais, feita a partir de uma especificação: banco de dados, contrato da API e regras de negócio cobertas por testes.',
+      'App de celular para organizar o dinheiro do mês. Fiz a parte que guarda os gastos e faz as contas, com testes que conferem se tudo continua certo.',
     stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Docker'],
     metricas: [
       { valor: '22', legenda: 'ações que o app pode fazer' },
@@ -297,24 +297,24 @@ export const logHero = [
 export const outrosProjetos = [
   {
     nome: 'Mercado Financeiro',
-    papel: 'Líder e arquiteto de dados, em grupo',
+    papel: 'Liderei o grupo',
     resumo:
-      'Banco em SQL Server que cruza dados da B3, do Banco Central e da CVM para responder perguntas sobre o mercado.',
+      'Junta dados da Bolsa (B3), do Banco Central e da CVM num só lugar para responder perguntas sobre o mercado.',
     stack: ['SQL Server', 'ETL', 'Views', 'Stored procedures', 'Triggers'],
     link: 'https://github.com/LukinhasLK/Mercado-Financeiro',
   },
   {
     nome: 'Gestão de Restaurante',
-    papel: 'API REST',
-    resumo: 'Mesas, produtos, pedidos, pagamentos e relatórios, com login JWT e perfis de administrador e atendente.',
+    papel: 'Servidor do sistema',
+    resumo: 'Controla mesas, cardápio, pedidos e pagamentos, com login separado para gerente e atendente.',
     stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'JWT'],
     link: 'https://github.com/LukinhasLK/Back-end-restaurant',
   },
   {
     nome: 'Impressora Elgin',
-    papel: 'Sistema de caixa (PDV)',
+    papel: 'Sistema de caixa',
     resumo:
-      'Controle de impressora de caixa a partir do Java: texto, QR Code, código de barras, XML SAT e abertura de gaveta.',
+      'Faz a impressora de cupom da loja imprimir texto, QR Code e código de barras, emitir o cupom fiscal e abrir a gaveta do caixa.',
     stack: ['Java', 'JNA'],
     link: 'https://github.com/LukinhasLK/Impressora-',
   },
