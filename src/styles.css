@@ -18,6 +18,9 @@
   --gutter: clamp(16px, 4vw, 48px);
   --max: 1120px;
   --nav-h: 56px;
+  /* superfície dos cartões: cinza em seção branca, branca em seção cinza */
+  --superficie: var(--bg-2);
+  --superficie-2: var(--bg);
 
   color-scheme: light;
 }
@@ -130,6 +133,8 @@ li {
 }
 .capitulo-cinza {
   background: var(--bg-2);
+  --superficie: var(--bg);
+  --superficie-2: var(--bg-2);
 }
 .capitulo > * {
   max-width: var(--max);
@@ -610,11 +615,10 @@ li {
   margin-top: clamp(40px, 6vw, 64px);
   padding: clamp(16px, 4vw, 48px);
   border-radius: 28px;
-  background: var(--bg);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+  background: var(--superficie);
 }
 .arq-cartao .sd {
-  max-width: 760px;
+  max-width: 620px;
   margin-inline: auto;
 }
 .esp-grade {
@@ -627,8 +631,7 @@ li {
 .esp-grade li {
   padding: 20px;
   border-radius: 18px;
-  background: var(--bg);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+  background: var(--superficie);
 }
 .esp-grade strong {
   display: block;
@@ -719,13 +722,13 @@ li {
   gap: 12px;
   padding: clamp(20px, 3vw, 32px);
   border-radius: 28px;
-  background: var(--bg-2);
+  background: var(--superficie);
 }
 .proj-card .proj-diagrama {
   padding: 12px;
   margin-bottom: 8px;
   border-radius: 18px;
-  background: var(--bg);
+  background: var(--superficie-2);
 }
 .proj-card h3 {
   font-size: clamp(1.4rem, 2.4vw, 1.8rem);
@@ -748,7 +751,7 @@ li {
 .proj-stack li {
   padding: 4px 12px;
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--superficie-2);
   font-size: 0.85rem;
   color: var(--ink-2);
 }
@@ -829,8 +832,7 @@ li {
   gap: 12px;
   padding: 22px 10px 18px;
   border-radius: 18px;
-  background: var(--bg);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+  background: var(--superficie);
 }
 .stack-item .tec-logo {
   width: 32px;
@@ -852,6 +854,15 @@ li {
   font-size: 0.9rem;
   line-height: 1.25;
 }
+.stack-camada {
+  margin-top: -8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.hero-legenda .link-azul {
+  margin-left: 6px;
+  font-size: inherit;
+}
 
 /* ───────────── Contato ───────────── */
 .contato .titulo {
@@ -864,6 +875,12 @@ li {
   flex-wrap: wrap;
   gap: 14px 28px;
   margin-top: 36px;
+}
+.contato {
+  padding-bottom: 0;
+}
+.contato .footer {
+  margin-top: clamp(88px, 11vw, 136px);
 }
 .contato-hint {
   margin-top: 14px;

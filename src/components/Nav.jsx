@@ -74,7 +74,7 @@ export default function Nav({ logoRef, pronto }) {
             </svg>
           </a>
         </span>
-        <Magnetic href="#contato" className="btn btn-claro nav-reveal" onClick={(e) => clicar(e, '#contato')}>
+        <Magnetic href="#contato" className="btn btn-azul nav-reveal" onClick={(e) => clicar(e, '#contato')}>
           Contato
         </Magnetic>
       </nav>

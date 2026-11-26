@@ -21,7 +21,7 @@ function LogoTec({ nome }) {
   )
 }
 
-// Todas as tecnologias numa grade com linhas finas; a camada aparece em mono.
+// Todas as tecnologias em cartões claros, com o logo em tom escuro.
 const itens = skills.flatMap((s) => s.itens.map((item) => ({ item, camada: s.camada })))
 
 export default function Stack() {
@@ -43,21 +43,15 @@ export default function Stack() {
   )
 
   return (
-    <section className="section stack" id="stack" ref={root}>
-      <h2 className="duo titulo-lg sec-topo revela">
-        <span className="claro">Stack</span>
-        <br />
-        <span className="cinza">O que uso todos os dias.</span>
-      </h2>
+    <section className="capitulo stack" id="stack" ref={root}>
+      <h2 className="titulo revela">Stack.</h2>
+      <p className="titulo-lead revela">O que uso todos os dias.</p>
       <ul className="stack-grid" translate="no">
         {itens.map(({ item, camada }) => (
           <li className="stack-item" key={item}>
             <LogoTec nome={item} />
-            <div>
-              <strong>{item}</strong>
-              <br />
-              <span className="mono">{camada}</span>
-            </div>
+            <strong>{item}</strong>
+            <span className="stack-camada">{camada}</span>
           </li>
         ))}
       </ul>

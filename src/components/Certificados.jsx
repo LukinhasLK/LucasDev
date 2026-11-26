@@ -23,15 +23,12 @@ export default function Certificados() {
   )
 
   return (
-    <section className="section certificados" id="certificados" ref={root}>
-      <h2 className="duo titulo-lg sec-topo revela">
-        <span className="claro">Certificados</span>
-        <br />
-        <span className="cinza">
-          <span className="cert-horas">{totalHoras}</span> horas de estudo certificado.
-        </span>
-      </h2>
-      <ul className="lista">
+    <section className="capitulo certificados" id="certificados" ref={root}>
+      <h2 className="titulo revela">Certificados.</h2>
+      <p className="titulo-lead revela">
+        <span className="cert-horas">{totalHoras}</span> horas de estudo certificado.
+      </p>
+      <ul className="lista lista-bloco">
         {cursos.map((c) => (
           <li key={c.nome} className="revela">
             <span className="quando">{c.data || 'concluído'}</span>

@@ -7,13 +7,10 @@ export default function Trajetoria() {
   useRevela(root)
 
   return (
-    <section className="section trajetoria" id="trajetoria" ref={root}>
-      <h2 className="duo titulo-lg sec-topo revela">
-        <span className="claro">Trajetória</span>
-        <br />
-        <span className="cinza">Onde estudo e onde já ensinei.</span>
-      </h2>
-      <ul className="lista">
+    <section className="capitulo capitulo-cinza trajetoria" id="trajetoria" ref={root}>
+      <h2 className="titulo revela">Trajetória.</h2>
+      <p className="titulo-lead revela">Onde estudo e onde já ensinei.</p>
+      <ul className="lista lista-bloco">
         {trajetoria.map((t) => (
           <li key={t.titulo + t.periodo} className="revela">
             <span className="quando">{t.periodo}</span>
