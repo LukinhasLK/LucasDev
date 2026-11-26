@@ -1,6 +1,6 @@
 // Celular Android: barra de status, câmera em furinho e telas empilhadas.
 // As telas ficam umas sobre as outras para poderem ser trocadas com GSAP.
-export default function Celular({ telas, className = '' }) {
+export default function Celular({ telas, className = '', ativa, prioridade = false }) {
   return (
     <div className={`celular ${className}`}>
       <div className="celular-tela">
@@ -19,7 +19,9 @@ export default function Celular({ telas, className = '' }) {
             width="780"
             height="1600"
             loading="eager"
+            fetchPriority={prioridade && i === 0 ? 'high' : 'low'}
             decoding="async"
+            aria-hidden={ativa !== undefined && i !== ativa ? true : undefined}
             style={{ zIndex: i + 1 }}
           />
         ))}

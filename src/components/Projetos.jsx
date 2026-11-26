@@ -8,6 +8,8 @@ const destaques = projetos.filter((p) => !/park flash/i.test(p.nome))
 function Cartao({ p }) {
   return (
     <article className="proj-card revela">
+      <h3>{p.nome}</h3>
+      <p className="proj-selo">{p.selo}</p>
       <dl className="proj-numeros">
         {p.metricas.map((m) => (
           <div key={m.legenda}>
@@ -16,8 +18,6 @@ function Cartao({ p }) {
           </div>
         ))}
       </dl>
-      <h3>{p.nome}</h3>
-      <p className="proj-selo">{p.selo}</p>
       <p>{p.resumo}</p>
       <ul className="proj-stack" aria-label="Tecnologias" translate="no">
         {p.stack.map((s) => (
@@ -25,7 +25,7 @@ function Cartao({ p }) {
         ))}
       </ul>
       <a className="link-azul" href={p.link} target="_blank" rel="noreferrer">
-        {p.linkTexto || 'Ver código no GitHub'} <span className="seta">›</span>
+        {p.linkTexto || 'Ver código no GitHub'} <span className="seta" aria-hidden="true">›</span>
       </a>
     </article>
   )

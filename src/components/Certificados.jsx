@@ -31,7 +31,7 @@ export default function Certificados() {
       <ul className="lista lista-bloco">
         {cursos.map((c) => (
           <li key={c.nome} className="revela">
-            <span className="quando">{c.data || 'concluído'}</span>
+            <span className="quando">{c.data}</span>
             <span className="oque">
               <strong>{c.curto || c.nome}</strong>
               <span>

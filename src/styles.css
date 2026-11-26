@@ -9,10 +9,10 @@
   --line-2: #d2d2d7;
   --azul: #0071e3;
   --azul-hover: #0062c4;
+  --azul-texto: #0066cc; /* links em texto: 5,2:1 até no cinza claro */
   --ok: #248a3d;
 
   --font: 'Geist Variable', 'Geist', system-ui, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, monospace;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --gutter: clamp(16px, 4vw, 48px);
@@ -156,9 +156,16 @@ li {
   margin-inline: auto;
   text-wrap: balance;
 }
-.mono {
-  font-family: var(--mono);
-  font-size: 0.85em;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ───────────── Botões e links ───────────── */
@@ -197,7 +204,7 @@ li {
   padding: 0.9em 1.7em;
 }
 .link-azul {
-  color: var(--azul);
+  color: var(--azul-texto);
   font-size: 1rem;
 }
 .link-azul:hover {
@@ -579,28 +586,45 @@ li {
 }
 .tour-dots button::before {
   content: '';
-  width: 8px;
+  width: 22px;
   height: 8px;
   border-radius: 999px;
-  background: var(--line-2);
+  background: #8e8e93;
+  transform: scaleX(0.36);
   transition:
-    width 250ms var(--ease),
+    transform 250ms var(--ease),
     background-color 150ms ease;
 }
+.tour-dots button:hover::before {
+  background: var(--ink-2);
+}
 .tour-dots button.is-active::before {
-  width: 22px;
+  transform: none;
   background: var(--ink);
 }
-.tour.is-static .tour-passo article {
-  position: static;
-  opacity: 1;
-  transform: none;
+.tour-lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 48px);
+  margin-top: clamp(40px, 6vw, 64px);
 }
-.tour.is-static .tour-passo {
-  gap: 24px;
+.tour-lista .celular {
+  width: min(100%, 240px);
+  margin: 0 auto 24px;
 }
-.tour.is-static .tour-dots {
-  display: none;
+.tour-lista h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tour-lista p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .tour-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ───────────── Park Flash no computador ───────────── */
@@ -650,7 +674,7 @@ li {
   height: 32px;
   margin-bottom: 8px;
   border-radius: 50%;
-  background: var(--azul);
+  background: var(--ink);
   color: #fff;
   font-size: 0.9rem;
   font-weight: 600;
@@ -689,7 +713,11 @@ li {
   border-radius: 28px;
   background: var(--superficie);
 }
+.proj-card {
+  position: relative;
+}
 .proj-numeros {
+  order: -1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
@@ -793,7 +821,7 @@ li {
   text-align: right;
 }
 .lista a.acao {
-  color: var(--azul);
+  color: var(--azul-texto);
 }
 .lista a.acao:hover {
   text-decoration: underline;
@@ -865,6 +893,9 @@ li {
 }
 .contato .footer {
   margin-top: clamp(88px, 11vw, 136px);
+}
+.cert-horas {
+  font-variant-numeric: tabular-nums;
 }
 .contato-hint {
   margin-top: 14px;

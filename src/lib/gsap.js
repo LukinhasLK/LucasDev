@@ -1,25 +1,10 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollSmoother } from 'gsap/ScrollSmoother'
-import { SplitText } from 'gsap/SplitText'
-import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
-import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin'
-import { Flip } from 'gsap/Flip'
 import { useGSAP } from '@gsap/react'
 
-gsap.registerPlugin(
-  useGSAP,
-  ScrollTrigger,
-  ScrollSmoother,
-  SplitText,
-  DrawSVGPlugin,
-  MotionPathPlugin,
-  ScrambleTextPlugin,
-  MorphSVGPlugin,
-  Flip,
-)
+gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother, ScrambleTextPlugin)
 
 if (import.meta.env.DEV && typeof window !== 'undefined') {
   window.__gsap = { gsap, ScrollTrigger, ScrollSmoother }
@@ -30,12 +15,22 @@ export const reduzMovimento =
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function irPara(seletor) {
-  const alvo = document.querySelector(seletor)
-  if (!alvo) return
+// Rola até um seletor (e leva o foco junto, para quem usa teclado)
+// ou até uma posição em pixels.
+export function irPara(destino) {
   const smoother = ScrollSmoother.get()
+  if (typeof destino === 'number') {
+    if (smoother) smoother.scrollTo(destino, true)
+    else window.scrollTo({ top: destino, behavior: reduzMovimento ? 'auto' : 'smooth' })
+    return
+  }
+  const alvo = document.querySelector(destino)
+  if (!alvo) return
   if (smoother) smoother.scrollTo(alvo, true, 'top 72px')
   else alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' })
+  if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1')
+  alvo.focus({ preventScroll: true })
+  history.replaceState(null, '', destino)
 }
 
-export { gsap, ScrollTrigger, ScrollSmoother, SplitText, Flip, useGSAP }
+export { gsap, ScrollTrigger, ScrollSmoother, useGSAP }

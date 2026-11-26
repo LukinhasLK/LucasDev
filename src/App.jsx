@@ -24,7 +24,6 @@ function RolagemSuave() {
       content: '#smooth-content',
       // Pouca inércia: a página acompanha a rolagem quase na hora.
       smooth: 0.55,
-      effects: true,
       // No celular a rolagem é a nativa, que é a mais leve.
       smoothTouch: false,
     })

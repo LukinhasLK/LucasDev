@@ -1,11 +1,12 @@
 import { useRef } from 'react'
-import { gsap, ScrollTrigger, irPara, useGSAP } from '../lib/gsap'
+import { gsap, ScrollTrigger, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
 import Logo from './Logo'
 import Magnetic from './Magnetic'
 import { perfil } from '../data/perfil'
 import { GITHUB } from './icones'
 
 const LINKS = [
+  ['#park-flash', 'Park Flash'],
   ['#projetos', 'Projetos'],
   ['#stack', 'Stack'],
   ['#trajetoria', 'Trajetória'],
@@ -18,26 +19,33 @@ export default function Nav({ logoRef, pronto }) {
   useGSAP(
     () => {
       if (!pronto) return
-      gsap.fromTo('.nav-reveal', { y: -8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out' })
+      if (!reduzMovimento) {
+        gsap.fromTo('.nav-reveal', { y: -8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out' })
+      }
+      const dur = (d) => (reduzMovimento ? 0 : d)
       // Some ao descer, volta ao subir.
       let escondido = false
       ScrollTrigger.create({
         start: 'top -120',
         end: 'max',
         onUpdate: (self) => {
-          const esconder = self.direction === 1
+          // Não esconde enquanto alguém navega pelo menu com o teclado.
+          const esconder = self.direction === 1 && !root.current.contains(document.activeElement)
           if (esconder === escondido) return
           escondido = esconder
-          gsap.to(root.current, { yPercent: esconder ? -110 : 0, duration: esconder ? 0.35 : 0.4, ease: 'power3.out' })
+          gsap.to(root.current, { yPercent: esconder ? -110 : 0, duration: dur(esconder ? 0.35 : 0.4), ease: 'power3.out' })
         },
         onLeaveBack: () => {
           escondido = false
-          gsap.to(root.current, { yPercent: 0, duration: 0.4, ease: 'power3.out' })
+          gsap.to(root.current, { yPercent: 0, duration: dur(0.4), ease: 'power3.out' })
         },
       })
     },
     { scope: root, dependencies: [pronto] },
   )
+
+  // Quem chega ao menu pelo teclado sempre o vê.
+  const mostrar = () => gsap.to(root.current, { yPercent: 0, duration: reduzMovimento ? 0 : 0.3, ease: 'power3.out' })
 
   const clicar = (e, alvo) => {
     e.preventDefault()
@@ -45,7 +53,7 @@ export default function Nav({ logoRef, pronto }) {
   }
 
   return (
-    <header className="nav" ref={root}>
+    <header className="nav" ref={root} onFocus={mostrar}>
       <a href="#inicio" className="nav-brand" onClick={(e) => clicar(e, '#inicio')}>
         <Logo svgRef={logoRef} className={`nav-logo ${pronto ? '' : 'is-waiting'}`} />
         <span className="nav-name nav-reveal">{perfil.nome}</span>

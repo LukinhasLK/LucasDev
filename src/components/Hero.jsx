@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { gsap, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
+import { gsap, irPara, reduzMovimento, ScrollSmoother, useGSAP } from '../lib/gsap'
 import Magnetic from './Magnetic'
 import Celular from './Celular'
 import { perfil, projetos, tourParkFlash } from '../data/perfil'
@@ -37,7 +37,12 @@ export default function Hero({ pronto }) {
           y: 0,
           rotationX: 0,
           ease: 'none',
-          scrollTrigger: { trigger: '.hero-palco', start: 'top 85%', end: 'top 20%', scrub: 0.6 },
+          scrollTrigger: {
+            trigger: '.hero-palco',
+            start: 'top 85%',
+            end: 'top 20%',
+            scrub: ScrollSmoother.get() ? true : 0.3,
+          },
         },
       )
     },
@@ -62,20 +67,20 @@ export default function Hero({ pronto }) {
         </Magnetic>
         {perfil.curriculo && (
           <a className="link-azul" href={perfil.curriculo} download>
-            Baixar currículo <span className="seta">›</span>
+            Baixar currículo <span className="seta" aria-hidden="true">›</span>
           </a>
         )}
       </div>
 
       <figure className="hero-palco hero-anim">
         <div className="hero-palco-3d">
-          <Celular telas={telaCelular} className="hero-celular" />
+          <Celular telas={telaCelular} className="hero-celular" prioridade />
         </div>
         <figcaption className="hero-legenda">
           Park Flash, sistema de estacionamento que construí e que está em produção.
           {parkFlash?.link && (
             <a className="link-azul" href={parkFlash.link} target="_blank" rel="noreferrer">
-              {parkFlash.linkTexto || 'Conhecer'} <span className="seta">›</span>
+              {parkFlash.linkTexto || 'Conhecer'} <span className="seta" aria-hidden="true">›</span>
             </a>
           )}
         </figcaption>

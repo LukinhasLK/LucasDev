@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap, reduzMovimento, useGSAP } from '../lib/gsap'
 
 // Logo: quadrado escuro com "LR" e um ponto azul de "online".
 // Ao passar o mouse, as letras viram "</>" por um instante.
@@ -10,7 +10,7 @@ export default function Logo({ svgRef, className = '', interativo = true, titulo
   const { contextSafe } = useGSAP({ scope: ref })
 
   const entrar = contextSafe(() => {
-    if (!interativo) return
+    if (!interativo || reduzMovimento) return
     const svg = ref.current
     gsap.to(svg.querySelector('.logo-txt'), {
       duration: 0.45,
@@ -30,7 +30,7 @@ export default function Logo({ svgRef, className = '', interativo = true, titulo
   })
 
   const sair = contextSafe(() => {
-    if (!interativo) return
+    if (!interativo || reduzMovimento) return
     const svg = ref.current
     gsap.to(svg.querySelector('.logo-txt'), {
       duration: 0.45,

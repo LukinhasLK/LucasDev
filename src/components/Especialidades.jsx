@@ -8,7 +8,7 @@ export default function Especialidades() {
   useRevela(root)
 
   return (
-    <section className="capitulo capitulo-cinza arquitetura" id="o-que-faco" ref={root}>
+    <section className="capitulo capitulo-cinza" id="o-que-faco" ref={root}>
       <h2 className="titulo revela">O que eu faço, em palavras simples.</h2>
       <p className="titulo-lead revela">
         O back-end é a parte do sistema que ninguém vê, mas que faz tudo funcionar.

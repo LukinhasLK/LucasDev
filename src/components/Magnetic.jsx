@@ -1,5 +1,9 @@
 import { useRef } from 'react'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap, reduzMovimento, useGSAP } from '../lib/gsap'
+
+const ponteiroFino =
+  typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+const ativo = ponteiroFino && !reduzMovimento
 
 // Botão que é "puxado" pelo cursor.
 export default function Magnetic({ as: Tag = 'a', className = '', children, ...props }) {
@@ -7,6 +11,7 @@ export default function Magnetic({ as: Tag = 'a', className = '', children, ...p
   const { contextSafe } = useGSAP({ scope: ref })
 
   const mover = contextSafe((e) => {
+    if (!ativo) return
     const el = ref.current
     const r = el.getBoundingClientRect()
     const x = e.clientX - (r.left + r.width / 2)
@@ -16,6 +21,7 @@ export default function Magnetic({ as: Tag = 'a', className = '', children, ...p
   })
 
   const sair = contextSafe(() => {
+    if (!ativo) return
     const el = ref.current
     gsap.to([el, el.querySelector('.mag-inner')], { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' })
   })

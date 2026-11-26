@@ -1,7 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // TODO O CONTEÚDO DO SITE FICA AQUI.
 // Para atualizar o portfólio, edite só este arquivo.
-// Trechos marcados com "A CONFIRMAR" ainda precisam da sua revisão.
 // ─────────────────────────────────────────────────────────────
 
 export const perfil = {
@@ -19,25 +18,7 @@ export const perfil = {
   curriculo: '/curriculo-lucas-rodrigues.pdf',
 }
 
-// Diagrama da primeira tela, com a sua stack. Coordenadas no espaço 640 × 440.
-export const arquiteturaHero = {
-  nodes: [
-    { kind: 'client', label: 'Cliente', x: 96, y: 110 },
-    { kind: 'service', label: 'Spring Boot', x: 320, y: 110 },
-    { kind: 'queue', label: 'Kafka', x: 544, y: 110 },
-    { kind: 'db', label: 'PostgreSQL', x: 320, y: 330 },
-    { kind: 'service', label: 'Quarkus', x: 544, y: 330 },
-  ],
-  edges: [
-    [0, 1],
-    [1, 2],
-    [1, 3],
-    [2, 4],
-  ],
-}
-
-// Projetos. Cada um tem o próprio diagrama: até 5 blocos e 6 ligações.
-// Nomes de bloco com até ~11 letras cabem melhor.
+// Projetos principais. "metricas" são os dois números do cartão.
 export const projetos = [
   {
     nome: 'Park Flash',
@@ -51,21 +32,6 @@ export const projetos = [
     ],
     link: 'https://hitmanpark.com/conheca',
     linkTexto: 'Conhecer o produto',
-    arquitetura: {
-      nodes: [
-        { kind: 'client', label: 'App (PWA)', x: 90, y: 220 },
-        { kind: 'service', label: 'API Spring', x: 310, y: 220 },
-        { kind: 'db', label: 'PostgreSQL', x: 540, y: 220 },
-        { kind: 'service', label: 'Relatórios', x: 310, y: 50 },
-        { kind: 'client', label: 'Calendar', x: 310, y: 390 },
-      ],
-      edges: [
-        [0, 1],
-        [1, 2],
-        [1, 3],
-        [1, 4],
-      ],
-    },
   },
   {
     nome: 'Comanda Digital',
@@ -79,21 +45,6 @@ export const projetos = [
     ],
     link: 'https://github.com/LukinhasLK/Delivery---fullstack',
     linkTexto: 'Ver código no GitHub',
-    arquitetura: {
-      nodes: [
-        { kind: 'client', label: 'Cliente', x: 90, y: 90 },
-        { kind: 'client', label: 'Cozinha KDS', x: 90, y: 350 },
-        { kind: 'service', label: 'Filtro JWT', x: 300, y: 220 },
-        { kind: 'service', label: 'API Spring', x: 520, y: 220 },
-        { kind: 'db', label: 'PostgreSQL', x: 520, y: 390 },
-      ],
-      edges: [
-        [0, 2],
-        [1, 2],
-        [2, 3],
-        [3, 4],
-      ],
-    },
   },
   {
     nome: 'Sobra',
@@ -107,21 +58,6 @@ export const projetos = [
     ],
     link: 'https://github.com/LukinhasLK/Sobra-back-end',
     linkTexto: 'Ver código no GitHub',
-    arquitetura: {
-      nodes: [
-        { kind: 'client', label: 'App Android', x: 100, y: 220 },
-        { kind: 'service', label: 'API /v1', x: 320, y: 220 },
-        { kind: 'service', label: 'Argon2id', x: 320, y: 50 },
-        { kind: 'db', label: 'PostgreSQL', x: 540, y: 220 },
-        { kind: 'service', label: 'Flyway', x: 540, y: 390 },
-      ],
-      edges: [
-        [0, 1],
-        [1, 2],
-        [1, 3],
-        [4, 3],
-      ],
-    },
   },
 ]
 
@@ -251,7 +187,6 @@ export const tourParkFlash = {
   ],
 }
 
-// Especialidades: a lista simples logo após a primeira tela.
 // O que eu faço, explicado para quem não é da área.
 export const especialidades = [
   {
@@ -279,18 +214,6 @@ export const especialidades = [
     texto: 'O sistema vai empacotado do mesmo jeito para qualquer servidor, sem o famoso “na minha máquina funciona”.',
     com: 'Docker',
   },
-]
-
-// Linhas do log simulado no painel da primeira tela (rotas reais dos projetos).
-export const logHero = [
-  ['GET', '/api/v1/saude', 200],
-  ['POST', '/usuarios/login', 200],
-  ['GET', '/mesa/list', 200],
-  ['POST', '/usuarios/cadastro', 201],
-  ['GET', '/usuarios/list', 200],
-  ['PATCH', '/usuarios/desativar/7', 200],
-  ['GET', '/api/v1/saude', 200],
-  ['POST', '/usuarios/login', 401],
 ]
 
 // Outros projetos públicos do GitHub (lista abaixo dos destaques).

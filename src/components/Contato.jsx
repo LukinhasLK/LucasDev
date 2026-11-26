@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRevela } from '../lib/revela'
 import Magnetic from './Magnetic'
 import Logo from './Logo'
@@ -7,13 +7,16 @@ import { perfil } from '../data/perfil'
 export default function Contato() {
   const root = useRef(null)
   const [copiado, setCopiado] = useState(false)
+  const timer = useRef(null)
   useRevela(root)
+  useEffect(() => () => clearTimeout(timer.current), [])
 
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(perfil.email)
       setCopiado(true)
-      setTimeout(() => setCopiado(false), 2200)
+      clearTimeout(timer.current)
+      timer.current = setTimeout(() => setCopiado(false), 2200)
     } catch {
       window.location.href = `mailto:${perfil.email}`
     }
@@ -25,9 +28,19 @@ export default function Contato() {
       <p className="titulo-lead revela">Tem um sistema para construir ou escalar?</p>
 
       <div className="contato-actions revela">
-        <Magnetic as="button" type="button" className="btn btn-azul btn-lg" onClick={copiar}>
-          {copiado ? 'E-mail copiado' : perfil.email}
+        <Magnetic
+          as="button"
+          type="button"
+          className="btn btn-azul btn-lg"
+          onClick={copiar}
+          aria-label={`Copiar e-mail ${perfil.email}`}
+          aria-describedby="contato-dica"
+        >
+          {copiado ? `✓ ${perfil.email}` : perfil.email}
         </Magnetic>
+        <a className="link-azul" href={`mailto:${perfil.email}`}>
+          Escrever e-mail
+        </a>
         <a className="link-azul" href={perfil.github} target="_blank" rel="noreferrer">
           GitHub
         </a>
@@ -40,8 +53,8 @@ export default function Contato() {
           </a>
         )}
       </div>
-      <p className="contato-hint" aria-live="polite">
-        {copiado ? 'Cole no seu e-mail e me escreva.' : 'Clique no e-mail para copiar.'}
+      <p className="contato-hint" id="contato-dica" aria-live="polite">
+        {copiado ? 'E-mail copiado. Cole no seu e-mail e me escreva.' : 'Toque no e-mail para copiar.'}
       </p>
 
       <footer className="footer">
