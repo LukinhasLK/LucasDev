@@ -18,7 +18,8 @@ export const reduzMovimento =
 // Rola até um seletor (e leva o foco junto, para quem usa teclado)
 // ou até uma posição em pixels.
 // Enquanto a página rola por um clique no menu, o menu não deve se esconder.
-export const navegacao = { ate: 0 }
+// "alvo" é o elemento que recebeu foco pelo menu (o ScrollSmoother não deve rolar até ele).
+export const navegacao = { ate: 0, alvo: null }
 
 // Fica true quando a altura da página mudou e ainda não houve refresh.
 export const layout = { sujo: false }
@@ -42,8 +43,11 @@ export function irPara(destino) {
     smoother.scrollTo(alvo, true, 'top 72px')
   }
   else alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' })
+  // O foco vem depois da rolagem; o onFocusIn do smoother ignora este alvo.
   if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1')
+  navegacao.alvo = alvo
   alvo.focus({ preventScroll: true })
+  requestAnimationFrame(() => { navegacao.alvo = null })
   history.replaceState(null, '', destino)
 }
 

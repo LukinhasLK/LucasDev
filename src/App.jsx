@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ScrollSmoother, ScrollTrigger, layout, reduzMovimento, useGSAP } from './lib/gsap'
+import { ScrollSmoother, ScrollTrigger, layout, navegacao, reduzMovimento, useGSAP } from './lib/gsap'
 import Intro from './components/Intro'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
@@ -26,6 +26,9 @@ function RolagemSuave() {
       smooth: 0.55,
       // No celular a rolagem é a nativa, que é a mais leve.
       smoothTouch: false,
+      // Foco vindo do menu não rola de novo: o irPara já rolou até o lugar certo.
+      // Foco por Tab continua com a rolagem automática do smoother.
+      onFocusIn: (self, e) => e.target !== navegacao.alvo,
     })
     smoother.scrollTop(0)
     smoother.paused(true)
