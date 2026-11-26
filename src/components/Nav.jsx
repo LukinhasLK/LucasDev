@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, irPara, navegacao, reduzMovimento, useGSAP } from '../lib/gsap'
 import Logo from './Logo'
 import Magnetic from './Magnetic'
@@ -15,6 +15,30 @@ const LINKS = [
 
 export default function Nav({ logoRef, pronto }) {
   const root = useRef(null)
+  const botao = useRef(null)
+  const [aberto, setAberto] = useState(false)
+  const abertoRef = useRef(false)
+  abertoRef.current = aberto
+
+  // Menu do celular: fecha com Esc (devolvendo o foco ao botão) ou tocando fora.
+  useEffect(() => {
+    if (!aberto) return
+    const tecla = (e) => {
+      if (e.key === 'Escape') {
+        setAberto(false)
+        botao.current?.focus()
+      }
+    }
+    const fora = (e) => {
+      if (!root.current?.contains(e.target)) setAberto(false)
+    }
+    document.addEventListener('keydown', tecla)
+    document.addEventListener('pointerdown', fora)
+    return () => {
+      document.removeEventListener('keydown', tecla)
+      document.removeEventListener('pointerdown', fora)
+    }
+  }, [aberto])
 
   useGSAP(
     () => {
@@ -33,6 +57,7 @@ export default function Nav({ logoRef, pronto }) {
           // Nem durante a rolagem disparada por um clique no menu.
           const esconder =
             self.direction === 1 &&
+            !abertoRef.current &&
             performance.now() > navegacao.ate &&
             !root.current.contains(document.activeElement)
           if (esconder === escondido) return
@@ -53,6 +78,7 @@ export default function Nav({ logoRef, pronto }) {
 
   const clicar = (e, alvo) => {
     e.preventDefault()
+    setAberto(false)
     irPara(alvo)
   }
 
@@ -89,7 +115,33 @@ export default function Nav({ logoRef, pronto }) {
         <Magnetic href="#contato" className="btn btn-azul nav-reveal" onClick={(e) => clicar(e, '#contato')}>
           Contato
         </Magnetic>
+        <button
+          ref={botao}
+          type="button"
+          className="nav-menu-btn nav-reveal"
+          aria-expanded={aberto}
+          aria-controls="menu-celular"
+          onClick={() => setAberto((a) => !a)}
+        >
+          <span className="nav-menu-icone" aria-hidden="true">
+            <i />
+            <i />
+          </span>
+          {aberto ? 'Fechar' : 'Menu'}
+        </button>
       </nav>
+
+      <div id="menu-celular" className={`nav-painel ${aberto ? 'is-open' : ''}`}>
+        <ul>
+          {LINKS.map(([href, texto]) => (
+            <li key={href}>
+              <a href={href} onClick={(e) => clicar(e, href)}>
+                {texto}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </header>
   )
 }

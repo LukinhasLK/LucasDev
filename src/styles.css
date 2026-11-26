@@ -357,6 +357,74 @@ li {
   font-size: 0.85rem;
 }
 
+/* Menu do celular: botão e painel (só abaixo de 640px) */
+.nav-menu-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 4px 0 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.nav-menu-icone {
+  display: grid;
+  gap: 5px;
+  width: 16px;
+}
+.nav-menu-icone i {
+  display: block;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 250ms var(--ease);
+}
+.nav-menu-btn[aria-expanded='true'] .nav-menu-icone i:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+.nav-menu-btn[aria-expanded='true'] .nav-menu-icone i:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+.nav-painel {
+  position: absolute;
+  inset: var(--nav-h) 0 auto 0;
+  padding: 8px var(--gutter) 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.18);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  /* fechar é mais rápido que abrir */
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease,
+    visibility 0s linear 150ms;
+}
+.nav-painel.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 250ms var(--ease),
+    transform 250ms var(--ease),
+    visibility 0s;
+}
+.nav-painel a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.nav-painel li:last-child a {
+  border-bottom: 0;
+}
+
 /* ───────────── Aparelhos ───────────── */
 .janela {
   border-radius: 14px;
@@ -972,6 +1040,12 @@ li {
   .nav-name {
     display: none;
   }
+  .nav-menu-btn {
+    display: inline-flex;
+  }
+  .nav .btn {
+    padding: 0.45em 0.9em;
+  }
   .stack-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -983,5 +1057,21 @@ li {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (min-width: 641px) {
+  .nav-painel {
+    display: none;
+  }
+}
+
+/* Telas bem estreitas (320px): o menu cabe sem empurrar para fora. */
+@media (max-width: 380px) {
+  .nav-links {
+    gap: 4px;
+  }
+  .nav-social a {
+    width: 36px;
   }
 }
