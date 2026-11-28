@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRevela } from '../lib/revela'
 import Magnetic from './Magnetic'
 import Logo from './Logo'
+import PerdidinhoRodape from './PerdidinhoRodape'
 import { perfil } from '../data/perfil'
 
 export default function Contato() {
@@ -58,6 +59,7 @@ export default function Contato() {
       </p>
 
       <footer className="footer">
+        <PerdidinhoRodape />
         <Logo className="footer-logo" />
         <p>{perfil.nome}</p>
         <p>{perfil.local}</p>

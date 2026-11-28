@@ -1,6 +1,9 @@
 # Portfólio · Lucas Rodrigues
 
-Site pessoal em React + Vite + GSAP.
+**Site no ar: [lukinhas-omega.vercel.app](https://lukinhas-omega.vercel.app)**
+
+Site pessoal em React + Vite + GSAP, com o Perdidinho (o mascote do Park Flash)
+na abertura e no rodapé.
 
 ## Rodar no computador
 

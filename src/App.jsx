@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Component, useEffect, useRef, useState } from 'react'
 import { ScrollSmoother, ScrollTrigger, layout, navegacao, reduzMovimento, useGSAP } from './lib/gsap'
 import Intro from './components/Intro'
 import Nav from './components/Nav'
@@ -47,6 +47,20 @@ function deveMostrarIntro() {
   }
 }
 
+// Se a abertura der erro, ela some e o site é revelado.
+class FronteiraIntro extends Component {
+  state = { erro: false }
+  static getDerivedStateFromError() {
+    return { erro: true }
+  }
+  componentDidCatch() {
+    this.props.onErro()
+  }
+  render() {
+    return this.state.erro ? null : this.props.children
+  }
+}
+
 export default function App() {
   const [mostrarIntro] = useState(deveMostrarIntro)
   const [introAtiva, setIntroAtiva] = useState(mostrarIntro)
@@ -61,6 +75,14 @@ export default function App() {
       /* navegação privada: tudo bem mostrar de novo */
     }
   }
+
+  // Rede de segurança: se a abertura não liberar o site em 4 s, revela mesmo assim.
+  useEffect(() => {
+    if (!introAtiva || pronto) return
+    const t = setTimeout(revelar, 4000)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [introAtiva, pronto])
 
   useEffect(() => {
     if (!pronto) return
@@ -97,7 +119,16 @@ export default function App() {
   return (
     <>
       <RolagemSuave />
-      {introAtiva && <Intro onRevelar={revelar} onFim={() => setIntroAtiva(false)} />}
+      {introAtiva && (
+        <FronteiraIntro
+          onErro={() => {
+            revelar()
+            setIntroAtiva(false)
+          }}
+        >
+          <Intro onRevelar={revelar} onFim={() => setIntroAtiva(false)} />
+        </FronteiraIntro>
+      )}
       <a className="pular" href="#conteudo">
         Pular para o conteúdo
       </a>

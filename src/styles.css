@@ -231,13 +231,14 @@ li {
   padding: var(--gutter);
 }
 .cortina-nome {
+  --cortina-fs: clamp(3.2rem, 11vw, 9rem);
   position: relative;
   width: max-content;
   max-width: 100%;
 }
 .cortina-linha {
   overflow: hidden;
-  font-size: clamp(3.2rem, 11vw, 9rem);
+  font-size: var(--cortina-fs);
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 0.95;
@@ -249,18 +250,99 @@ li {
 .cortina-linha span {
   display: inline-block;
 }
-.cortina-faixa {
-  display: block;
-  height: 3px;
-  margin-top: clamp(16px, 2vw, 26px);
-  background: var(--azul);
-  border-radius: 999px;
-  transform-origin: left center;
-}
 .cortina-cargo {
-  margin-top: 14px;
+  margin-top: clamp(20px, 2.4vw, 32px);
   font-size: clamp(0.95rem, 1.4vw, 1.1rem);
   color: var(--muted);
+}
+
+/* Perdidinho na abertura. Fica fora da .cortina-linha (que corta) para o pulo
+   não ser cortado. De pé à direita de "Lucas": os pés (base da face, y 58 de 64
+   no SVG) na linha de base da linha 1, que no Geist (ascendente 1.005,
+   descendente 0.295, line-height 0.95) fica a 0.83em do topo. */
+.cortina-nome > .pa {
+  --pa-tam: clamp(52px, 7.5vw, 96px);
+  position: absolute;
+  right: 0;
+  top: calc(var(--cortina-fs) * 0.83 - var(--pa-tam) * 0.906);
+  width: var(--pa-tam);
+  height: var(--pa-tam);
+}
+/* Só o alvo invisível (fixo, fora das camadas que se movem) recebe o clique. */
+.cortina-nome > .pa .pa-alvo {
+  pointer-events: all;
+  cursor: pointer;
+}
+@media (max-width: 339px), (max-height: 420px) {
+  .cortina-nome > .pa { --pa-tam: 44px; }
+}
+
+/* ───────────── Perdidinho (compartilhado) ───────────── */
+.pa {
+  /* Cores da família do azul do site; o desenho é o do original. */
+  --perdidinho-face-luz: #2b8cf0;
+  --perdidinho-face: var(--azul);
+  --perdidinho-lado: #0a3d7a;
+  --perdidinho-aresta: #9cc8f5;
+  --perdidinho-olho: #fff;
+  --perdidinho-raio: #9cc8f5; /* no lugar do âmbar do Park Flash */
+  --perdidinho-sombra: var(--ink);
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+.pa-luz-a { stop-color: var(--perdidinho-face-luz); }
+.pa-luz-b { stop-color: var(--perdidinho-face); }
+.pa-lado { fill: var(--perdidinho-lado); }
+.pa-aresta { stroke: var(--perdidinho-aresta); }
+.pa-brilho { stroke: var(--perdidinho-olho); }
+.pa-olhos { fill: var(--perdidinho-olho); }
+.pa-traco { stroke: var(--perdidinho-olho); }
+.pa-raio { fill: var(--perdidinho-raio); }
+.pa-pupila { fill: var(--perdidinho-lado); }
+.pa-sombra { fill: var(--perdidinho-sombra); opacity: 0.22; }
+/* Expressão pelo data-olhos (sem ele, olhos abertos). Na abertura a timeline
+   assume depois com autoAlpha inline. Os olhos de reação só aparecem pelos gestos. */
+.pa:not([data-olhos="arregalados"]) .pa-olhos--arregalados,
+.pa:not([data-olhos="alegres"]) .pa-olhos--alegres,
+.pa:is([data-olhos="arregalados"], [data-olhos="alegres"]) .pa-olhos--abertos,
+.pa-olhos-reacao > * {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Rodapé: de pé sobre a linha do .footer (border-top), centralizado.
+   Os pés (y 58 de 64) encostam na linha; o alvo de toque é 44 x 44. */
+.contato .footer {
+  position: relative;
+}
+.perdidinho-rodape {
+  --pr-tam: 40px;
+  position: absolute;
+  left: calc(50% - 22px);
+  top: calc((44px - var(--pr-tam)) / -2 - var(--pr-tam) * 0.906);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.perdidinho-rodape:focus-visible {
+  border-radius: 12px;
+}
+.perdidinho-rodape .pa {
+  width: var(--pr-tam);
+  height: var(--pr-tam);
+}
+@media (max-width: 640px) {
+  .perdidinho-rodape { --pr-tam: 36px; }
 }
 
 /* ───────────── Logo ───────────── */
