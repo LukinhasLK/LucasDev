@@ -1,0 +1,163 @@
+/* Perdidinho guia: dock fixo, fora do #smooth-wrapper. Só opacity em transição. */
+.guia {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: row-reverse;
+  gap: 12px;
+  max-width: min(420px, calc(100vw - 40px));
+  opacity: 1;
+  transition: opacity 120ms ease;
+}
+.guia[data-saindo] { opacity: 0; pointer-events: none; }
+.guia[data-lado='esquerda'] { right: auto; left: 20px; flex-direction: row; }
+
+.guia-perdidinho {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.guia-svg { display: block; width: 100%; height: 100%; }
+
+.guia-balao {
+  position: relative;
+  min-width: 0;
+  padding: 14px 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+/* Rabinho apontando para o rosto */
+.guia-balao::before {
+  content: '';
+  position: absolute;
+  right: -6px;
+  bottom: 22px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-left: 0;
+  border-top-right-radius: 3px;
+  background: var(--bg);
+  transform: rotate(45deg);
+}
+.guia[data-lado='esquerda'] .guia-balao::before {
+  right: auto;
+  left: -6px;
+  transform: rotate(225deg);
+}
+
+.guia-fala { margin: 0; font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.guia-progresso { display: flex; align-items: center; gap: 8px; margin: 10px 0 8px; font-size: 0.8125rem; color: var(--muted); }
+.guia-barra { display: flex; gap: 3px; }
+.guia-barra i { width: 14px; height: 3px; border-radius: 2px; background: var(--line-2); }
+.guia-barra i[data-cheio] { background: var(--azul); }
+
+.guia-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.guia-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.guia-btn:hover { background: var(--bg-2); }
+.guia-btn--azul { border-color: var(--azul); background: var(--azul); color: #fff; }
+.guia-btn--azul:hover { background: var(--azul-hover); }
+.guia-pular { border-color: transparent; color: var(--azul-texto); }
+.guia-fechar { margin-left: auto; display: grid; place-items: center; padding: 0; border-color: transparent; color: var(--muted); }
+
+.guia-silenciar {
+  display: block;
+  min-height: 28px;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.guia-silenciar:hover { color: var(--ink); }
+.guia button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+
+/* Espaço reservado para o dock não cobrir o fim da página nem o elemento focado */
+html.guia-ativo { scroll-padding-bottom: calc(var(--guia-h, 0px) + 16px); }
+
+@media (max-width: 760px) {
+  /* Faixa compacta (alvo <= 124 px), largura total, com a safe-area */
+  .guia,
+  .guia[data-lado='esquerda'] {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  }
+  .guia-perdidinho { width: 36px; height: 36px; margin-top: 4px; }
+  .guia-balao,
+  .guia-balao::before { border: 0; box-shadow: none; padding: 0; }
+  .guia-balao::before { display: none; }
+  .guia-balao { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; align-items: center; }
+  .guia-fala {
+    grid-column: 1 / -1;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .guia-progresso { grid-column: 1; grid-row: 2; margin: 0; font-size: 0.6875rem; line-height: 18px; }
+  .guia-barra { display: none; }
+  .guia-botoes { grid-column: 1 / -1; grid-row: 3; gap: 4px; flex-wrap: nowrap; }
+  .guia-btn { padding: 0 8px; font-size: 0.8125rem; }
+  .guia-pular-resto { display: none; }
+  .guia-fechar { padding: 0; }
+  /* 18 px visíveis; ::after só para os lados e 4 px acima (folga da entrelinha): não cobre fala nem botões */
+  .guia-silenciar {
+    grid-column: 2;
+    grid-row: 2;
+    position: relative;
+    min-height: 18px;
+    margin: 0;
+    font-size: 0.6875rem;
+    line-height: 18px;
+  }
+  .guia-silenciar::after { content: ''; position: absolute; top: -4px; bottom: 0; left: -16px; right: -8px; }
+  html.guia-ativo #conteudo { padding-bottom: calc(var(--guia-h, 0px) + 8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia { transition-duration: 120ms; }
+}
+
+@media (max-width: 359px) {
+  .guia-fala { font-size: 0.78125rem; }
+}

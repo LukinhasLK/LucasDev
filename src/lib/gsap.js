@@ -26,7 +26,9 @@ export const layout = { sujo: false }
 // Âncoras antigas que apontam para os ids novos (usadas só se o id antigo não existir).
 const ALIAS = { '#stack': '#skills', '#o-que-faco': '#skills', '#certificados': '#cursos' }
 
-export function irPara(destino) {
+// Opções: focar (padrão true) move o foco até o alvo; hash (padrão true) grava a URL.
+// O tour do Perdidinho usa { focar: false, hash: false }.
+export function irPara(destino, { focar = true, hash = true } = {}) {
   navegacao.ate = performance.now() + 2500
   const smoother = ScrollSmoother.get()
   if (smoother) smoother.wrapper().scrollTop = 0
@@ -56,11 +58,13 @@ export function irPara(destino) {
   }
   else alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' })
   // O foco vem depois da rolagem; o onFocusIn do smoother ignora este alvo.
-  if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1')
-  navegacao.alvo = alvo
-  alvo.focus({ preventScroll: true })
-  requestAnimationFrame(() => { navegacao.alvo = null })
-  history.replaceState(null, '', destino)
+  if (focar) {
+    if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1')
+    navegacao.alvo = alvo
+    alvo.focus({ preventScroll: true })
+    requestAnimationFrame(() => { navegacao.alvo = null })
+  }
+  if (hash) history.replaceState(null, '', destino)
 }
 
 export { gsap, ScrollTrigger, ScrollSmoother, useGSAP }

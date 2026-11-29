@@ -1,0 +1,82 @@
+/* Movimento do Perdidinho guia: pop do balão, troca de fala, saída e reduced motion.
+   Só transform e opacity. fill-mode backwards: depois da animação vale o estilo base,
+   então a transição de saída funciona. */
+
+/* Clone do mini do Hero durante o voo (guiaMovimento.entrar) */
+.guia-voo {
+  position: fixed;
+  z-index: 91;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Entrada do balão: escala a partir do rabinho, depois do pouso quando há voo */
+.guia-balao {
+  transform-origin: 100% calc(100% - 27px);
+  animation: guia-pop 240ms cubic-bezier(0.34, 1.3, 0.64, 1) var(--guia-atraso, 110ms) backwards;
+}
+.guia[data-lado='esquerda'] .guia-balao { transform-origin: 0 calc(100% - 27px); }
+@keyframes guia-pop {
+  from { opacity: 0; transform: scale(0.9); }
+}
+
+/* Troca de fala (.guia-texto é remontado a cada fala) */
+.guia-texto {
+  display: block;
+  animation: guia-fala 150ms var(--ease) backwards;
+}
+@keyframes guia-fala {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+.guia-barra i { transition: background-color 200ms var(--ease); }
+
+/* Destaque da seção atual (data-guia-atual, marcado em guiaMovimento.parada).
+   Absoluta sem left/top: fica na posição estática, logo antes do texto da 1ª linha,
+   inclusive em títulos centralizados; não ocupa espaço nem desloca o centramento.
+   content vazio: decorativa, nada para leitor de tela. */
+[data-guia-atual]::before {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--azul);
+  translate: -14px calc((1lh - 24px) / 2);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  animation: guia-destaque 200ms var(--ease) backwards;
+}
+@keyframes guia-destaque {
+  from { opacity: 0; scale: 1 0; }
+}
+
+/* Saída: encolhe e some em 280 ms (o desmonte vem em SAIDA = 300 ms) */
+.guia[data-saindo] { transition: opacity 280ms cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+.guia[data-saindo] .guia-perdidinho,
+.guia[data-saindo] .guia-balao {
+  transform: translateY(8px) scale(0.9);
+  transition: transform 280ms cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+.guia[data-saindo] .guia-balao { transform: translateY(8px) scale(0.97); }
+
+@media (max-width: 760px) {
+  .guia-balao { animation: none; }
+  .guia { animation: guia-surge 200ms var(--ease) backwards; }
+  .guia[data-saindo] .guia-balao { transform: none; }
+}
+@keyframes guia-surge {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia-balao,
+  .guia-texto,
+  [data-guia-atual]::before { animation: none; }
+  .guia { animation: guia-surge 120ms linear backwards; }
+  .guia[data-saindo] { transition-duration: 120ms; }
+  .guia[data-saindo] .guia-perdidinho,
+  .guia[data-saindo] .guia-balao { transform: none; }
+}

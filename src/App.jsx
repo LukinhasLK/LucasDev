@@ -1,4 +1,4 @@
-import { Component, useEffect, useRef, useState } from 'react'
+import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { ScrollSmoother, ScrollTrigger, irPara, layout, navegacao, reduzMovimento, useGSAP } from './lib/gsap'
 import Intro from './components/Intro'
 import Nav from './components/Nav'
@@ -9,6 +9,25 @@ import Skills from './components/Skills'
 import Trajetoria from './components/Trajetoria'
 import Certificados from './components/Certificados'
 import Contato from './components/Contato'
+import { useGuia } from './lib/guia'
+
+// O guia (etapa 2) é carregado no primeiro clique em "Prefere um tour?".
+// Enquanto ./components/Guia.jsx não existir, nada é montado e o build passa.
+const modulosGuia = import.meta.glob('./components/Guia.jsx')
+const Guia = modulosGuia['./components/Guia.jsx'] ? lazy(modulosGuia['./components/Guia.jsx']) : null
+
+// Monta o guia na primeira abertura e o mantém montado (ele cuida da própria saída).
+function MontagemGuia() {
+  const { aberto } = useGuia()
+  const [carregar, setCarregar] = useState(false)
+  if (aberto && !carregar) setCarregar(true)
+  if (!Guia || !carregar) return null
+  return (
+    <Suspense fallback={null}>
+      <Guia />
+    </Suspense>
+  )
+}
 
 // Criado antes de qualquer ScrollTrigger (efeitos de irmãos rodam em ordem).
 function RolagemSuave() {
@@ -193,6 +212,7 @@ export default function App() {
         Pular para o conteúdo
       </a>
       <Nav logoRef={navLogo} pronto={pronto} />
+      <MontagemGuia />
       <div id="smooth-wrapper">
         <div id="smooth-content">
           <main id="conteudo" tabIndex={-1}>

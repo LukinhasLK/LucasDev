@@ -310,3 +310,97 @@ export const outrosProjetos = [
     link: 'https://github.com/LukinhasLK/Impressora-',
   },
 ]
+
+// ─────────────────────────────────────────────────────────────
+// PERDIDINHO GUIA (tour opcional). Até 15 palavras por fala.
+// olhos: 'abertos' | 'alegres' | 'arregalados'
+// gesto: 'aceno' | 'piscadela' | 'pulinho' | 'surpresa' | null
+// olhar: { x, y } de -1 a 1, 'palco' (celular do Park Flash) ou 'cta' (botão de e-mail)
+// ─────────────────────────────────────────────────────────────
+export const guia = {
+  inicio: 'Prefere um tour? 30 s com o Perdidinho',
+  rever: 'Rever o tour',
+  botoes: {
+    proximo: 'Próximo',
+    anterior: 'Anterior',
+    pular: 'Pular tour',
+    concluir: 'Concluir',
+    fechar: 'Fechar',
+    fecharAria: 'Fechar o tour',
+    silenciar: 'Não mostrar o Perdidinho guia',
+  },
+  titulo: 'Tour do Perdidinho',
+  progressoAbertura: 'Começando',
+  // Passo 0 é a abertura (não rola); 1 a 5 são as paradas.
+  passos: [
+    {
+      alvo: '#inicio',
+      fala: 'Oi, sou o Perdidinho. Já me achei, agora te mostro o Lucas em cinco paradas.',
+      olhos: 'alegres',
+      gesto: 'aceno',
+      olhar: { x: 0, y: 0 },
+    },
+    {
+      alvo: '#park-flash',
+      fala: 'Role devagar: as telas do Park Flash mostram do turno ao fechamento do caixa.',
+      // Celular (< 761 px): o carrossel desliza, não há pin.
+      falaCelular: 'Deslize as telas do Park Flash: do turno ao fechamento do caixa, no celular.',
+      olhos: 'abertos',
+      gesto: 'pulinho',
+      olhar: 'palco',
+      olharCelular: { x: 0, y: -0.6 },
+      // CONFIRMAR (não entra até o Lucas confirmar):
+      // 'Este já roda em produção: caixa por turno, veículos e equipe.'
+      // 'Ele fez o back-end inteiro do Park Flash, em Java e Spring Boot.'
+      // 'No ar desde [data], com [N] turnos registrados.'
+    },
+    {
+      alvo: '#mais-projetos',
+      fala: 'Comanda Digital: ele fez site e servidor. No Sobra, a parte das contas.',
+      olhos: 'abertos',
+      gesto: 'piscadela',
+      olhar: { x: 0, y: -0.6 },
+      // CONFIRMAR: 'No Sobra, testes automatizados conferem se as contas continuam certas.'
+    },
+    {
+      alvo: '#sobre',
+      fala: 'Ele dá reforço de Java a outros alunos. Depurando o código deles, firmou os fundamentos.',
+      olhos: 'alegres',
+      gesto: null,
+      olhar: { x: -0.5, y: -0.5 },
+      // CONFIRMAR: 'Há dois anos ele explica Java para outros alunos.'
+    },
+    {
+      alvo: '#skills',
+      fala: 'Java, Spring Boot e PostgreSQL. Cada skill mostra em qual projeto ele a usou.',
+      olhos: 'abertos',
+      gesto: 'pulinho',
+      olhar: { x: 0, y: -0.6 },
+    },
+    {
+      alvo: '#contato',
+      fala: 'Fim do caminho, e esse eu não perco: o e-mail do Lucas está aqui.',
+      olhos: 'alegres',
+      gesto: 'aceno',
+      olhar: 'cta',
+      // CONFIRMAR: 'Ele procura estágio ou vaga júnior em back-end. O e-mail está aqui.'
+    },
+  ],
+  // Falas ao clicar no Perdidinho durante o tour, em seções que não são paradas.
+  comentarios: {
+    '#trajetoria': {
+      fala: 'Cursa ADS na UNASP e explica Java para outros alunos.',
+      olhos: 'abertos',
+      gesto: 'piscadela',
+      olhar: { x: 0, y: -0.6 },
+      // CONFIRMAR: 'Supervisionou a equipe do Hitman Park, onde o Park Flash roda.'
+      // CONFIRMAR: 'Está no 5º semestre e termina ADS em 2026.'
+    },
+    '#cursos': {
+      fala: 'Java e Spring na Udemy e na Rocketseat. Os certificados têm link para conferir.',
+      olhos: 'abertos',
+      gesto: 'pulinho',
+      olhar: { x: 0, y: -0.6 },
+    },
+  },
+}

@@ -55,7 +55,7 @@ export default function Projetos() {
 
       <ProjetoParkFlash />
 
-      <div className="outros">
+      <div className="outros" id="mais-projetos">
         <h3 className="revela">Outros projetos em destaque</h3>
         <div className="proj-grade">
           {destaques.map((p) => (

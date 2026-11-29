@@ -705,6 +705,14 @@ li {
   font-size: inherit;
   white-space: nowrap;
 }
+.hero-tour { margin-top: 12px; }
+.hero-tour button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
 
 /* ───────────── Park Flash (celular fixo) ───────────── */
 .tour-stage {
