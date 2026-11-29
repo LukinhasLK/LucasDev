@@ -1,84 +1,67 @@
 import { useEffect, useRef, useState } from 'react'
 import Perdidinho from './Perdidinho'
 import BalaoGuia from './BalaoGuia'
-import { anterior, concluir, falaDaTela, falaDoPasso, fechar, pular, proximo, silenciar, useGuia } from '../lib/guia'
+import { falarAgora, fecharFala, reativar, silenciar, useGuia } from '../lib/guia'
+import { guia as texto } from '../data/perfil'
 import './../guia.css'
 import { criarMovimento, vigiarLado } from '../lib/guiaMovimento'
 
-const ACOES = { anterior, proximo, pular, fechar, silenciar, concluir }
-const SAIDA = 300 // ms: a saída é só opacity; o motion-designer pode estender
-
-// Dock do tour (fora do #smooth-wrapper). Ganchos estáveis para o motion-designer:
-//   .guia[data-passo][data-lado][data-aberto|data-saindo]   dock inteiro
-//   .guia-perdidinho   botão do mascote;  [data-guia-mascote] no <svg> (ref no Perdidinho)
-//   .guia-balao > .guia-fala[role=status] > .guia-texto (remontado a cada fala)
-//   data-olhos / data-gesto no .guia com a fala atual (passo ou clique)
-// Mude data-lado ('direita' | 'esquerda') para o balão sair do celular do Park Flash.
+// Dock do Perdidinho que comenta ao rolar (fora do #smooth-wrapper). Ganchos estáveis:
+//   aside.guia[data-lado][data-fala][data-silenciado][data-origem][data-versao][data-secao]
+//     data-olhos / data-gesto = fala atual; data-versao sobe a cada fala (auto ou clique)
+//   .guia-perdidinho (botão) > svg.guia-svg  (ref para o movimento)
+//   .guia-balao > .guia-fala > .guia-texto (remontado a cada fala); só existe com fala
+// data-lado 'direita' | 'esquerda': no Park Flash o balão sai do celular do palco.
 export default function Guia() {
-  const { aberto, passo, total, parada } = useGuia()
-  const [montado, setMontado] = useState(aberto)
-  const [pronto, setPronto] = useState(false)
-  const [clique, setClique] = useState(null) // { passo, fala } vinda de falaDaTela()
+  const g = useGuia()
+  const { visivel, fala, secao, origem, silenciado, versao } = g
   const raiz = useRef(null)
-  const proximoRef = useRef(null)
   const mascote = useRef(null)
   const mov = useRef(null)
-  const vista = useRef(-1) // última `parada` já animada
+  const ultima = useRef(0)
   const [lado, setLado] = useState('direita')
+  const temFala = Boolean(fala) && !silenciado
 
+  // Movimento: um por montagem (kill no unmount e no StrictMode).
   useEffect(() => {
-    if (aberto) {
-      setMontado(true)
-      setClique(null)
-      // Região viva preenchida depois da montagem; foco em Próximo: ação da pessoa.
-      const id = requestAnimationFrame(() => {
-        setPronto(true)
-        proximoRef.current?.focus({ preventScroll: true })
-      })
-      return () => cancelAnimationFrame(id)
-    }
-    const t = setTimeout(() => {
-      setMontado(false)
-      setPronto(false)
-    }, SAIDA)
-    return () => clearTimeout(t)
-  }, [aberto])
-
-  useEffect(() => setClique(null), [passo])
-
-  // Movimento (guiaMovimento): voo uma vez por abertura; kill ao fechar e no unmount.
-  useEffect(() => {
-    if (!aberto || !montado || !mascote.current) return
-    const m = criarMovimento(mascote.current, raiz.current)
+    if (!visivel || !mascote.current) return
+    const m = criarMovimento(mascote.current)
     mov.current = m
     m.entrar()
-    vista.current = parada
-    m.parada(falaDoPasso(passo))
     return () => {
       m.matar()
       mov.current = null
     }
-  }, [aberto, montado]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [visivel])
 
+  // Silenciado: dorme; ao reativar, acorda com uma piscadela (antes da fala que vem junto).
   useEffect(() => {
-    if (!mov.current || vista.current === parada) return
-    vista.current = parada
-    mov.current.parada(falaDoPasso(passo))
-  }, [parada]) // eslint-disable-line react-hooks/exhaustive-deps
+    mov.current?.silencio(silenciado)
+  }, [silenciado, visivel])
 
+  // Barra data-guia-atual no título da seção só enquanto há fala.
   useEffect(() => {
-    if (clique) mov.current?.parada(clique)
-  }, [clique])
+    mov.current?.destacar(temFala ? secao : null)
+  }, [temFala, secao, visivel])
 
-  // Park Flash (passo 1, desktop): o dock vai para a esquerda se cobriria o celular.
+  // Olhar e gesto a cada fala nova (auto ou clique).
   useEffect(() => {
-    if (aberto && montado && passo === 1) return vigiarLado(raiz.current, setLado)
-  }, [aberto, montado, passo])
+    if (!mov.current || !versao || ultima.current === versao) return
+    ultima.current = versao
+    mov.current.parada({ olhos: g.olhos, gesto: g.gesto, olhar: g.olhar })
+  }, [versao]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Reserva o espaço da faixa: --guia-h no <html> (scroll-padding e padding do #conteudo).
+  // Park Flash: o balão vai para a esquerda se cobriria o celular do palco.
+  const noPalco = visivel && secao === '#park-flash'
+  useEffect(() => {
+    if (noPalco) return vigiarLado(raiz.current, setLado)
+    setLado('direita')
+  }, [noPalco])
+
+  // --guia-h só reserva espaço enquanto há fala.
   useEffect(() => {
     const el = raiz.current
-    if (!aberto || !el) return
+    if (!temFala || !el) return
     const html = document.documentElement
     const medir = () => html.style.setProperty('--guia-h', `${el.offsetHeight}px`)
     medir()
@@ -90,35 +73,34 @@ export default function Guia() {
       html.classList.remove('guia-ativo')
       html.style.removeProperty('--guia-h')
     }
-  }, [aberto, montado])
+  }, [temFala])
 
-  if (!montado) return null
+  if (!visivel) return null
 
-  const fala = clique?.fala ? clique : falaDoPasso(passo)
+  const B = texto.botoes
   return (
     <aside
       ref={raiz}
       className="guia"
-      aria-labelledby="guia-titulo"
-      data-passo={passo}
-      data-lado={passo === 1 ? lado : 'direita'}
-      data-olhos={fala.olhos}
-      data-gesto={fala.gesto ?? undefined}
-      data-aberto={aberto ? '' : undefined}
-      data-saindo={aberto ? undefined : ''}
+      aria-label={texto.titulo}
+      data-lado={lado}
+      data-fala={temFala ? '' : undefined}
+      data-silenciado={silenciado ? '' : undefined}
+      data-origem={origem}
+      data-versao={versao}
+      data-secao={secao ?? undefined}
+      data-olhos={g.olhos}
+      data-gesto={g.gesto ?? undefined}
     >
       <button
         type="button"
         className="guia-perdidinho"
-        aria-label="Comentar esta parte da página"
-        onClick={() => {
-          const f = falaDaTela()
-          if (f) setClique(f)
-        }}
+        aria-label={silenciado ? B.reativarAria : 'Perdidinho: comentar esta parte'}
+        onClick={() => (silenciado ? reativar() : falarAgora())}
       >
-        <Perdidinho ref={mascote} className="guia-svg" olhos={fala.olhos} />
+        <Perdidinho ref={mascote} className="guia-svg" olhos={g.olhos} />
       </button>
-      <BalaoGuia passo={passo} total={total} texto={fala.fala} pronto={pronto} acoes={ACOES} proximoRef={proximoRef} />
+      {temFala && <BalaoGuia fala={fala} origem={origem} versao={versao} aoFechar={fecharFala} aoSilenciar={silenciar} />}
     </aside>
   )
 }

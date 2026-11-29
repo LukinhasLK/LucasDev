@@ -9,24 +9,42 @@ import Skills from './components/Skills'
 import Trajetoria from './components/Trajetoria'
 import Certificados from './components/Certificados'
 import Contato from './components/Contato'
-import { useGuia } from './lib/guia'
+// O guia (Perdidinho que comenta ao rolar) é um chunk à parte: só é pedido
+// na 1ª rolagem real da pessoa, nunca no load nem no clique de um botão.
+const Guia = lazy(() => import('./components/Guia'))
 
-// O guia (etapa 2) é carregado no primeiro clique em "Prefere um tour?".
-// Enquanto ./components/Guia.jsx não existir, nada é montado e o build passa.
-const modulosGuia = import.meta.glob('./components/Guia.jsx')
-const Guia = modulosGuia['./components/Guia.jsx'] ? lazy(modulosGuia['./components/Guia.jsx']) : null
+const TECLAS_ROLAGEM = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Spacebar'])
 
-// Monta o guia na primeira abertura e o mantém montado (ele cuida da própria saída).
-function MontagemGuia() {
-  const { aberto } = useGuia()
-  const [carregar, setCarregar] = useState(false)
-  if (aberto && !carregar) setCarregar(true)
-  if (!Guia || !carregar) return null
-  return (
-    <Suspense fallback={null}>
-      <Guia />
-    </Suspense>
-  )
+// Devolve true depois da 1ª rolagem do usuário (roda, toque, tecla ou barra de
+// rolagem). A rolagem programática do irPara (navegacao.ate) não conta.
+function usePrimeiraRolagem(liberado) {
+  const [rolou, setRolou] = useState(false)
+  useEffect(() => {
+    if (!liberado || rolou) return
+    const ouvir = (tipo, fn) => window.addEventListener(tipo, fn, { passive: true, capture: true })
+    const fns = {
+      wheel: (e) => !e.ctrlKey && e.deltaY !== 0 && feito(),
+      touchmove: () => feito(),
+      keydown: (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || !TECLAS_ROLAGEM.has(e.key)) return
+        const t = e.target
+        if (t?.closest?.('input, textarea, select, button, a, [contenteditable="true"]') && e.key === ' ') return
+        if (t?.closest?.('input, textarea, select, [contenteditable="true"]')) return
+        feito()
+      },
+      scroll: () => performance.now() > navegacao.ate && window.scrollY > 8 && feito(),
+    }
+    function feito() {
+      parar()
+      setRolou(true)
+    }
+    function parar() {
+      for (const [tipo, fn] of Object.entries(fns)) window.removeEventListener(tipo, fn, { capture: true })
+    }
+    for (const [tipo, fn] of Object.entries(fns)) ouvir(tipo, fn)
+    return parar
+  }, [liberado, rolou])
+  return rolou
 }
 
 // Criado antes de qualquer ScrollTrigger (efeitos de irmãos rodam em ordem).
@@ -96,6 +114,7 @@ export default function App() {
   const navLogo = useRef(null)
   const prontoRef = useRef(pronto)
   prontoRef.current = pronto && !introAtiva
+  const rolou = usePrimeiraRolagem(pronto && !introAtiva)
 
   const revelar = () => {
     setPronto(true)
@@ -212,7 +231,11 @@ export default function App() {
         Pular para o conteúdo
       </a>
       <Nav logoRef={navLogo} pronto={pronto} />
-      <MontagemGuia />
+      {rolou && (
+        <Suspense fallback={null}>
+          <Guia />
+        </Suspense>
+      )}
       <div id="smooth-wrapper">
         <div id="smooth-content">
           <main id="conteudo" tabIndex={-1}>

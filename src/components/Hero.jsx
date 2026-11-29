@@ -3,8 +3,7 @@ import { gsap, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
 import { useOlharDoPonteiro } from '../lib/useOlharDoPonteiro'
 import Magnetic from './Magnetic'
 import Perdidinho from './Perdidinho'
-import { perfil, guia as textosGuia } from '../data/perfil'
-import { iniciar, useGuia } from '../lib/guia'
+import { perfil } from '../data/perfil'
 
 // Textos novos: o interaction-engineer pode movê-los para perfil.js
 // (perfil.rotulo e perfil.prova); até lá valem estes.
@@ -35,7 +34,6 @@ const PISCA_A_CADA = 8 // s
 export default function Hero({ pronto }) {
   const root = useRef(null)
   const mini = useRef(null)
-  const { salvo, silenciado } = useGuia()
   const [primeiro, ...resto] = perfil.nome.split(' ')
 
   // Olhos seguem o ponteiro (o hook já não faz nada com movimento reduzido).
@@ -129,13 +127,6 @@ export default function Hero({ pronto }) {
           Ver o projeto <span className="seta" aria-hidden="true">›</span>
         </a>
       </p>
-      {!silenciado && (
-        <p className="hero-tour hero-anim">
-          <button type="button" className="link-azul" onClick={iniciar}>
-            {salvo ? textosGuia.rever : textosGuia.inicio} <span className="seta" aria-hidden="true">›</span>
-          </button>
-        </p>
-      )}
     </section>
   )
 }

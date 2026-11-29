@@ -1,72 +1,92 @@
 // ─────────────────────────────────────────────────────────────
-// Estado do tour do Perdidinho guia (sem React; o hook é opcional).
+// Perdidinho comenta ao rolar (sem React; o hook é opcional).
+//
+// Este módulo só deve ser importado DEPOIS da 1ª rolagem real do usuário
+// (o App faz isso ao carregar o chunk do Guia). Ao ser importado ele já
+// começa a observar as seções e marca `visivel: true`.
 //
 // API (para o frontend-developer e o motion-designer):
 //
-//   useGuia()        hook (useSyncExternalStore). Devolve o estado:
-//                    { aberto, passo, total, parada, salvo, silenciado }
-//     aberto     true com o tour aberto.
-//     passo      0 = abertura (sem rolar); 1..5 = paradas (perfil.guia.passos[passo]).
-//     total      número de paradas (5). Progresso visível: "Passo {passo} de {total}".
-//     parada     contador que sobe quando a rolagem do passo terminou (~700 ms depois
-//                do clique; no passo 0 e ao iniciar sobe na hora). Gatilho para o
-//                motion-designer fazer olhar + gesto: reaja a mudanças de `parada`.
-//     salvo      'concluido' | 'pulado' | 'silenciado' | null (localStorage 'lr-guia').
-//                Se salvo, o botão do Hero mostra perfil.guia.rever.
-//     silenciado salvo === 'silenciado' (falas do guia desligadas).
+//   useGuia()   hook (useSyncExternalStore). Devolve o estado:
+//     visivel    true: o Perdidinho do canto já pode aparecer (1ª rolagem feita).
+//     fala       texto da fala atual (variante do celular quando existe) ou null.
+//     secao      id da seção atual ('#sobre'...) ou null; conta com ~40% na tela
+//                por >= 600 ms (Hero só depois de rolar e voltar).
+//     origem     'auto' (seção nova) | 'clique' (falarAgora/reativar).
+//     silenciado falas desligadas (localStorage 'lr-guia' = 'silenciado').
+//     olhos, gesto, olhar   da fala atual (perfil.guia.secoes); 'cta'/'palco' são
+//                           resolvidos pelo motion-designer.
+//     versao     sobe a cada fala mostrada (auto ou clique): gatilho de olhar/gesto.
 //
-//   getGuia()        mesmo estado, fora do React.   assinar(fn) -> cancelar()
-//   iniciar()        abre no passo 0, sem rolar. Se estava silenciado, reativa.
-//   proximo()        avança e rola via irPara(alvo, { focar:false, hash:false }).
-//                    No último passo equivale a concluir().
-//   anterior()       volta um passo (no 0 não faz nada) e rola.
-//   pular()          fecha como 'pulado'.     concluir()   fecha como 'concluido'.
-//   fechar()         fecha (X e Esc); grava 'pulado'.
-//   silenciar()      fecha e grava 'silenciado'.
-//     Todo fechamento leva o foco ao título da seção atual (preventScroll).
-//     Esc fecha o tour (menos com o menu do celular aberto ou defaultPrevented).
+//   getGuia()  mesmo estado fora do React.   assinar(fn) -> cancelar()
+//   fecharFala()  limpa a fala atual (× e Esc). O Perdidinho continua e falará
+//                 na próxima seção. Não grava nada.
+//   silenciar()   desliga as falas no site todo (persiste) e fecha a atual.
+//   reativar()    religa e fala a seção atual (origem 'clique').
+//   falarAgora()  fala a seção atual mesmo que já tenha falado (origem 'clique');
+//                 se silenciado, equivale a reativar(). Use no clique no Perdidinho.
 //
-//   falaDoPasso(i)   { alvo, fala, olhos, gesto, olhar } do passo, já na variante
-//                    do celular (< 761 px) quando existe (falaCelular, olharCelular).
-//   falaDaTela()     comentário da seção visível agora (passo ou perfil.guia.comentarios),
-//                    mesmo formato; null se silenciado. Use no clique no Perdidinho.
-//
-// Park Flash: no desktop o irPara para no topo do artigo, antes do pin; o tour não
-// controla o pin nem o carrossel. Nada some por tempo: só há um timer curto de ~700 ms
-// para avisar que a rolagem terminou (`parada`), cancelado ao fechar.
+// Uma fala por seção por visita (sessionStorage 'lr-guia-vistas'). Sem fila.
+// A fala só sai por ação da pessoa ou pela chegada a outra seção, nunca por tempo.
+// Nunca move o foco nem rola a página. Esc: ignorado com o menu do celular aberto.
 // ─────────────────────────────────────────────────────────────
 import { useSyncExternalStore } from 'react'
-import { irPara, navegacao } from './gsap'
+import { navegacao } from './gsap'
 import { guia } from '../data/perfil'
 
 const CHAVE = 'lr-guia'
-const ESPERA_ROLAGEM = 700
-const TOTAL = guia.passos.length - 1
+const CHAVE_VISTAS = 'lr-guia-vistas'
+const FRACAO = 0.4 // parte da seção (ou da tela, se a seção for mais alta) visível
+const PERMANENCIA = 600 // ms
+const IDS = Object.keys(guia.secoes)
 
-function ler() {
+function lerSilencio() {
   try {
-    const v = localStorage.getItem(CHAVE)
-    return v === 'concluido' || v === 'pulado' || v === 'silenciado' ? v : null
+    return localStorage.getItem(CHAVE) === 'silenciado'
   } catch {
-    return null
+    return false
   }
 }
-function gravar(v) {
+function gravarSilencio(v) {
   try {
-    localStorage.setItem(CHAVE, v)
+    if (v) localStorage.setItem(CHAVE, 'silenciado')
+    else localStorage.removeItem(CHAVE)
   } catch {
     /* navegação privada: funciona, só não lembra */
   }
 }
+function lerVistas() {
+  try {
+    return new Set(JSON.parse(sessionStorage.getItem(CHAVE_VISTAS) || '[]'))
+  } catch {
+    return new Set()
+  }
+}
+const vistas = lerVistas()
+function marcarVista(id) {
+  vistas.add(id)
+  try {
+    sessionStorage.setItem(CHAVE_VISTAS, JSON.stringify([...vistas]))
+  } catch {
+    /* tudo bem repetir se não der para lembrar */
+  }
+}
 
 const ouvintes = new Set()
-let estado = { aberto: false, passo: 0, total: TOTAL, parada: 0, salvo: ler(), silenciado: false }
-estado.silenciado = estado.salvo === 'silenciado'
-let timer = 0
+let estado = {
+  visivel: false,
+  fala: null,
+  secao: null,
+  origem: 'auto',
+  silenciado: lerSilencio(),
+  olhos: 'abertos',
+  gesto: null,
+  olhar: { x: 0, y: 0 },
+  versao: 0,
+}
 
 function set(parcial) {
   estado = { ...estado, ...parcial }
-  estado.silenciado = estado.salvo === 'silenciado'
   ouvintes.forEach((f) => f())
 }
 
@@ -77,129 +97,134 @@ export function assinar(fn) {
 }
 export const useGuia = () => useSyncExternalStore(assinar, getGuia, getGuia)
 
-const ehCelular = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches
+const ehCelular = () => window.matchMedia('(max-width: 760px)').matches
 
-function normalizar(p) {
+function dadosDaFala(id) {
+  const p = guia.secoes[id]
+  if (!p) return null
   const cel = ehCelular()
   return {
-    alvo: p.alvo,
     fala: (cel && p.falaCelular) || p.fala,
     olhos: p.olhos,
     gesto: p.gesto,
     olhar: (cel && p.olharCelular) || p.olhar,
   }
 }
-export const falaDoPasso = (i) => normalizar(guia.passos[i])
 
-function avisarParada(imediato) {
-  clearTimeout(timer)
-  const f = () => estado.aberto && set({ parada: estado.parada + 1 })
-  if (imediato) f()
-  else timer = setTimeout(f, ESPERA_ROLAGEM)
+// Mostra a fala da seção (marca como vista).
+function falar(id, origem) {
+  const d = dadosDaFala(id)
+  if (!d) return
+  marcarVista(id)
+  set({ ...d, secao: id, origem, versao: estado.versao + 1 })
 }
 
-function irAoPasso(n) {
-  if (n < 0 || n > TOTAL) return
-  set({ passo: n })
-  if (n === 0) {
-    // Voltar à abertura leva ao Hero; ao iniciar (estado fechado) não rola.
-    if (estado.aberto) irPara('#inicio', { focar: false, hash: false })
-    avisarParada(true)
+// ── Observador de seções ──
+const cobertura = new Map() // id -> fração visível (0..1)
+let heroSaiu = false // o Hero só fala depois de ter saído da tela
+let candidato = null
+let timer = 0
+let io = null
+let iniciado = false
+
+function melhor(incluirHero) {
+  let id = null
+  let max = 0
+  for (const [k, r] of cobertura) {
+    if (r < FRACAO || r <= max) continue
+    if (k === '#inicio' && !incluirHero && !heroSaiu) continue
+    id = k
+    max = r
+  }
+  return id
+}
+
+function confirmar(id) {
+  candidato = null
+  if (id === estado.secao) return
+  if (estado.silenciado || vistas.has(id)) {
+    // Seção sem fala nova: só recolhe a anterior.
+    set({ secao: id, fala: null, origem: 'auto' })
     return
   }
-  irPara(guia.passos[n].alvo, { focar: false, hash: false })
-  avisarParada(false)
+  falar(id, 'auto')
 }
 
-function onKey(e) {
-  if (e.key !== 'Escape' || e.defaultPrevented) return
-  if (document.querySelector('#menu-celular.is-open')) return
-  fechar()
-}
-
-export function iniciar() {
-  if (estado.aberto) return
-  window.addEventListener('keydown', onKey, true)
-  // Reativar depois de silenciar: o botão do Hero continua como "Rever o tour".
-  const salvo = estado.salvo === 'silenciado' ? 'pulado' : estado.salvo
-  if (salvo !== estado.salvo) gravar(salvo)
-  set({ aberto: true, passo: 0, salvo })
-  avisarParada(true)
-}
-
-export const proximo = () => (estado.passo >= TOTAL ? concluir() : irAoPasso(estado.passo + 1))
-export const anterior = () => estado.passo > 0 && irAoPasso(estado.passo - 1)
-
-// Heading mais perto do topo do que está na tela (preventScroll, sem rolar).
-function tituloVisivel() {
-  const hs = [...document.querySelectorAll('main h1, main h2, main h3')].filter(
-    (h) => !h.closest('[aria-hidden="true"]') && h.id !== 'guia-titulo',
-  )
-  let melhor = null
-  let d = Infinity
-  for (const h of hs) {
-    const r = h.getBoundingClientRect()
-    if (r.bottom <= 0 || r.top >= innerHeight || !(r.width || r.height)) continue
-    const dist = r.top >= 0 ? r.top : 10000 - r.top
-    if (dist < d) {
-      d = dist
-      melhor = h
-    }
-  }
-  if (melhor) return melhor
-  const alvo = document.querySelector(falaDaTela()?.alvo || guia.passos[estado.passo].alvo)
-  return alvo?.matches('h1,h2') ? alvo : alvo?.querySelector('h1,h2') || alvo?.closest('section')?.querySelector('h1,h2')
-}
-
-function focarTitulo() {
-  const t = tituloVisivel()
-  if (!t) return
-  if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1')
-  navegacao.alvo = t
-  t.focus({ preventScroll: true })
-  requestAnimationFrame(() => { navegacao.alvo = null })
-}
-
-function encerrar(motivo) {
-  if (!estado.aberto) return
+function avaliar() {
+  const id = melhor(false)
+  if (id === candidato) return
+  candidato = id
   clearTimeout(timer)
-  window.removeEventListener('keydown', onKey, true)
-  focarTitulo()
-  // Silêncio nunca é rebaixado por 'pulado'/'concluido'.
-  const salvo = motivo === 'silenciado' || estado.salvo !== 'silenciado' ? motivo : estado.salvo
-  gravar(salvo)
-  set({ aberto: false, salvo })
+  if (id && id !== estado.secao) timer = setTimeout(() => confirmar(id), PERMANENCIA)
+  else candidato = null
 }
 
-export const fechar = () => encerrar('pulado')
-export const pular = () => encerrar('pulado')
-export const concluir = () => encerrar('concluido')
-export const silenciar = () => encerrar('silenciado')
+function aoObservar(entradas) {
+  for (const e of entradas) {
+    const base = Math.min(e.boundingClientRect.height, e.rootBounds?.height || innerHeight) || 1
+    const r = e.isIntersecting ? e.intersectionRect.height / base : 0
+    cobertura.set('#' + e.target.id, r)
+    if (e.target.id === 'inicio' && r < 0.2) heroSaiu = true
+  }
+  avaliar()
+}
 
-// Seção visível agora: entre as que cruzam a linha de 72 px, a de topo mais baixo
-// (a mais interna); sem nenhuma, a mais próxima abaixo da linha, ou a última acima.
-export function falaDaTela() {
-  if (estado.silenciado) return null
-  const LINHA = 72
-  const itens = [
-    ...guia.passos.map((p) => [p.alvo, p]),
-    ...Object.entries(guia.comentarios),
-  ]
-  let cruza = null, topoCruza = -Infinity
-  let abaixo = null, topoAbaixo = Infinity
-  let acima = null, fimAcima = -Infinity
-  for (const [alvo, dados] of itens) {
-    const el = document.querySelector(alvo)
-    if (!el) continue
-    const r = el.getBoundingClientRect()
-    const item = { alvo, ...dados }
-    if (r.top <= LINHA && r.bottom > LINHA) {
-      if (r.top > topoCruza) { topoCruza = r.top; cruza = item }
-    } else if (r.top > LINHA) {
-      if (r.top < topoAbaixo) { topoAbaixo = r.top; abaixo = item }
-    } else if (r.bottom > fimAcima) {
-      fimAcima = r.bottom; acima = item
+function aoTeclar(e) {
+  if (e.key !== 'Escape' || e.defaultPrevented || !estado.fala) return
+  if (document.querySelector('#menu-celular.is-open')) return
+  fecharFala()
+}
+
+function iniciar() {
+  if (iniciado || typeof window === 'undefined') return
+  iniciado = true
+  window.addEventListener('keydown', aoTeclar)
+  if ('IntersectionObserver' in window) {
+    // Passos de 2,5%: seções mais altas que a tela ainda cruzam o limite de 40% da tela.
+    const limiares = Array.from({ length: 41 }, (_, i) => i / 40)
+    io = new IntersectionObserver(aoObservar, { threshold: limiares })
+    for (const id of IDS) {
+      const el = document.querySelector(id)
+      if (el) io.observe(el)
     }
   }
-  return normalizar(cruza || abaixo || acima || guia.passos[0])
+  set({ visivel: true })
 }
+
+export function parar() {
+  iniciado = false
+  clearTimeout(timer)
+  io?.disconnect()
+  io = null
+  cobertura.clear()
+  candidato = null
+  window.removeEventListener('keydown', aoTeclar)
+}
+
+// ── Ações ──
+export function fecharFala() {
+  if (estado.fala !== null) set({ fala: null })
+}
+
+export function silenciar() {
+  clearTimeout(timer)
+  candidato = null
+  gravarSilencio(true)
+  set({ silenciado: true, fala: null })
+}
+
+export function falarAgora() {
+  if (estado.silenciado) return reativar()
+  const id = estado.secao || melhor(true)
+  if (id) falar(id, 'clique')
+}
+
+export function reativar() {
+  gravarSilencio(false)
+  set({ silenciado: false })
+  const id = estado.secao || melhor(true)
+  if (id) falar(id, 'clique')
+}
+
+iniciar()
+if (import.meta.hot) import.meta.hot.dispose(parar)

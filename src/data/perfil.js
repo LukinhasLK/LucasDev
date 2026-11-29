@@ -312,36 +312,24 @@ export const outrosProjetos = [
 ]
 
 // ─────────────────────────────────────────────────────────────
-// PERDIDINHO GUIA (tour opcional). Até 15 palavras por fala.
+// PERDIDINHO GUIA (comenta ao rolar). Uma fala por seção, até 15 palavras.
+// Chave = id da seção. Cada seção fala no máximo uma vez por visita.
 // olhos: 'abertos' | 'alegres' | 'arregalados'
 // gesto: 'aceno' | 'piscadela' | 'pulinho' | 'surpresa' | null
 // olhar: { x, y } de -1 a 1, 'palco' (celular do Park Flash) ou 'cta' (botão de e-mail)
+// falaCelular / olharCelular: variantes para telas < 761 px (opcionais).
 // ─────────────────────────────────────────────────────────────
 export const guia = {
-  inicio: 'Prefere um tour? 30 s com o Perdidinho',
-  rever: 'Rever o tour',
-  botoes: {
-    proximo: 'Próximo',
-    anterior: 'Anterior',
-    pular: 'Pular tour',
-    concluir: 'Concluir',
-    fechar: 'Fechar',
-    fecharAria: 'Fechar o tour',
-    silenciar: 'Não mostrar o Perdidinho guia',
-  },
-  titulo: 'Tour do Perdidinho',
-  progressoAbertura: 'Começando',
-  // Passo 0 é a abertura (não rola); 1 a 5 são as paradas.
-  passos: [
-    {
-      alvo: '#inicio',
-      fala: 'Oi, sou o Perdidinho. Já me achei, agora te mostro o Lucas em cinco paradas.',
+  titulo: 'Perdidinho',
+  secoes: {
+    // O Hero só fala se a pessoa voltar ao topo depois de rolar (ou pular o Hero).
+    '#inicio': {
+      fala: 'De volta ao início: o Lucas faz back-end em Java e Spring Boot.',
       olhos: 'alegres',
       gesto: 'aceno',
       olhar: { x: 0, y: 0 },
     },
-    {
-      alvo: '#park-flash',
+    '#park-flash': {
       fala: 'Role devagar: as telas do Park Flash mostram do turno ao fechamento do caixa.',
       // Celular (< 761 px): o carrossel desliza, não há pin.
       falaCelular: 'Deslize as telas do Park Flash: do turno ao fechamento do caixa, no celular.',
@@ -354,40 +342,26 @@ export const guia = {
       // 'Ele fez o back-end inteiro do Park Flash, em Java e Spring Boot.'
       // 'No ar desde [data], com [N] turnos registrados.'
     },
-    {
-      alvo: '#mais-projetos',
+    '#mais-projetos': {
       fala: 'Comanda Digital: ele fez site e servidor. No Sobra, a parte das contas.',
       olhos: 'abertos',
       gesto: 'piscadela',
       olhar: { x: 0, y: -0.6 },
       // CONFIRMAR: 'No Sobra, testes automatizados conferem se as contas continuam certas.'
     },
-    {
-      alvo: '#sobre',
+    '#sobre': {
       fala: 'Ele dá reforço de Java a outros alunos. Depurando o código deles, firmou os fundamentos.',
       olhos: 'alegres',
       gesto: null,
       olhar: { x: -0.5, y: -0.5 },
       // CONFIRMAR: 'Há dois anos ele explica Java para outros alunos.'
     },
-    {
-      alvo: '#skills',
+    '#skills': {
       fala: 'Java, Spring Boot e PostgreSQL. Cada skill mostra em qual projeto ele a usou.',
       olhos: 'abertos',
       gesto: 'pulinho',
       olhar: { x: 0, y: -0.6 },
     },
-    {
-      alvo: '#contato',
-      fala: 'Fim do caminho, e esse eu não perco: o e-mail do Lucas está aqui.',
-      olhos: 'alegres',
-      gesto: 'aceno',
-      olhar: 'cta',
-      // CONFIRMAR: 'Ele procura estágio ou vaga júnior em back-end. O e-mail está aqui.'
-    },
-  ],
-  // Falas ao clicar no Perdidinho durante o tour, em seções que não são paradas.
-  comentarios: {
     '#trajetoria': {
       fala: 'Cursa ADS na UNASP e explica Java para outros alunos.',
       olhos: 'abertos',
@@ -402,5 +376,18 @@ export const guia = {
       gesto: 'pulinho',
       olhar: { x: 0, y: -0.6 },
     },
+    '#contato': {
+      fala: 'Fim do caminho, e esse eu não perco: o e-mail do Lucas está aqui.',
+      olhos: 'alegres',
+      gesto: 'aceno',
+      olhar: 'cta',
+      // CONFIRMAR: 'Ele procura estágio ou vaga júnior em back-end. O e-mail está aqui.'
+    },
+  },
+  // Rótulos do balão (etapa 2).
+  botoes: {
+    fecharAria: 'Fechar o comentário',
+    silenciar: 'Silenciar o Perdidinho',
+    reativarAria: 'Reativar o Perdidinho',
   },
 }

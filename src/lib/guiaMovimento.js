@@ -3,15 +3,16 @@ import { REACOES, olharPara, reagir } from '../components/perdidinhoGestos'
 import '../guia-movimento.css'
 
 // Movimento do Perdidinho guia (só no chunk lazy). Camadas do <svg> do dock:
-//   .pa-entrada  voo/pouso (aqui)   .pa-reacao  gesto (reagir)   .pa-olhar  olhar (olharPara)
-// Pop do balão, troca de fala e saída ficam no CSS (guia-movimento.css).
-// Sem loop e sem timer que esconda algo; matar() desfaz tudo (fechar, unmount, StrictMode).
+//   .pa-entrada  pouso (aqui)   .pa-reacao  gesto (reagir)   .pa-olhar  olhar (olharPara)
+// Pop do balão, troca de fala e o "dormindo" do silenciado ficam no guia-movimento.css.
+// Sem loop e sem timer que esconda algo; matar() desfaz tudo (unmount, StrictMode).
 
 const reduz = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const estreito = () => matchMedia('(max-width: 760px)').matches
 const BASE = '50% 100%'
 const MARGEM_DOCK = 20 // right/bottom do .guia no guia.css
 const FOLGA = 24 // distância mínima até o celular do palco
+const ACORDAR = 0.6 // s: a piscadela de acordar vence o gesto da fala que vem junto
 
 // Direção normalizada (-0.85..0.85) do centro do svg até o elemento.
 function mirar(svg, el) {
@@ -26,18 +27,20 @@ function mirar(svg, el) {
 
 const ALVOS = { palco: '#park-flash .celular', cta: '#contato .btn-azul' }
 
-export function criarMovimento(svg, raiz) {
+export function criarMovimento(svg) {
   const ctx = gsap.context(() => {})
+  const entrada = svg.querySelector('.pa-entrada')
   let espera = null
-  let clone = null
   let fimEntrada = 0
+  let acordou = -1e9
+  let dormindo = null // null até a 1ª leitura: começar silenciado não "acorda"
   let atual = null // heading com data-guia-atual (barra de destaque no CSS)
+
   const desmarcar = () => {
     atual?.removeAttribute('data-guia-atual')
     atual = null
   }
-  // Destaque do passo: o primeiro título dentro do alvo (h1/h2 da seção, h3 dos cartões
-  // ou do Park Flash) ou, se não houver, o h2 da seção que o contém.
+  // Barra de destaque: o 1º título da seção (id) ou do alvo. Uma por vez.
   const marcar = (alvo) => {
     const el = alvo && document.querySelector(alvo)
     const t = el?.matches('h1,h2,h3') ? el : el?.querySelector('h1,h2,h3') || el?.closest('section')?.querySelector('h1,h2')
@@ -47,73 +50,63 @@ export function criarMovimento(svg, raiz) {
     t.setAttribute('data-guia-atual', '')
     atual = t
   }
-  const entrada = svg.querySelector('.pa-entrada')
-  const tirarClone = () => {
-    clone?.remove()
-    clone = null
-  }
-
-  // Pouso: amassa e volta com mola.
-  const pousar = (tl) =>
-    tl
-      .to(entrada, { scaleX: 1.08, scaleY: 0.86, duration: 0.08, ease: 'power2.in', transformOrigin: BASE })
-      .to(entrada, { scaleX: 1, scaleY: 1, duration: 0.3, ease: 'back.out(3)', clearProps: 'transform' })
 
   return {
-    // Uma vez por abertura. Mini do Hero visível: voa um clone até o dock (FLIP em arco).
-    // Senão, o Perdidinho do dock cai no canto e pousa.
+    // 1ª aparição (o dock só monta depois da 1ª rolagem): cai no canto e amassa ao pousar,
+    // ~0,46 s, uma vez. Reduced motion: nada (o CSS faz um fade curto).
     entrar() {
       if (reduz()) return
       ctx.add(() => {
-        const mini = document.querySelector('#inicio .hero-mini')
-        const de = mini?.getBoundingClientRect()
-        const para = svg.getBoundingClientRect()
-        const tl = gsap.timeline()
-        if (de?.width && de.top >= 0 && de.bottom <= innerHeight && para.width) {
-          clone = mini.cloneNode(true)
-          clone.setAttribute('class', 'pa guia-voo')
-          clone.querySelector('[id]')?.removeAttribute('id') // o gradiente segue o do mini
-          Object.assign(clone.style, { left: `${de.left}px`, top: `${de.top}px`, width: `${de.width}px`, height: `${de.height}px` })
-          document.body.append(clone)
-          raiz.style.setProperty('--guia-atraso', '520ms')
-          gsap.set(entrada, { opacity: 0 })
-          tl.to(clone, { x: para.left - de.left, scale: para.width / de.width, duration: 0.6, ease: 'power2.inOut' }, 0)
-            .to(clone, { y: para.top - de.top, duration: 0.6, ease: 'back.in(1.2)' }, 0)
-            .add(() => {
-              tirarClone()
-              gsap.set(entrada, { opacity: 1 })
-            })
-        } else {
-          tl.fromTo(entrada, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power2.in' })
-        }
-        pousar(tl)
+        const tl = gsap
+          .timeline()
+          .fromTo(entrada, { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.in' })
+          .to(entrada, { scaleX: 1.08, scaleY: 0.86, duration: 0.07, ease: 'power2.in', transformOrigin: BASE })
+          .to(entrada, { scaleX: 1, scaleY: 1, duration: 0.21, ease: 'back.out(3)', clearProps: 'transform,opacity' })
         fimEntrada = performance.now() + tl.duration() * 1000
       })
     },
 
-    // Cada `parada` (e o clique no mascote): olha para o alvo e faz o gesto, uma vez.
-    // Durante o voo, espera o pouso. Com reduced motion o olhar não move e o gesto só troca os olhos.
+    // Barra da seção que está falando; null tira (fala fechada, seção sem fala, silenciado).
+    destacar(secao) {
+      if (secao) marcar(secao)
+      else desmarcar()
+    },
+
+    // Cada fala nova: olha para a seção e faz o gesto dela, uma vez (espera o pouso).
+    // Reduced motion: o olhar não move e o gesto só troca os olhos (perdidinhoGestos).
     parada(fala) {
       if (!fala) return
-      if (fala.alvo) marcar(fala.alvo) // o clique no mascote não traz alvo e não mexe no destaque
       espera?.kill()
       const resto = Math.max(0, fimEntrada - performance.now()) / 1000
+      const semGesto = performance.now() - acordou < ACORDAR * 1000
       espera = gsap.delayedCall(resto, () =>
         ctx.add(() => {
           let o = fala.olhar
           if (typeof o === 'string') o = mirar(svg, document.querySelector(ALVOS[o])) || { x: 0, y: -0.6 }
           if (o) olharPara(svg, o.x, o.y, 0.2)
           const i = REACOES.indexOf(fala.gesto)
-          if (i >= 0) reagir(svg, i)
+          if (i >= 0 && !semGesto) reagir(svg, i)
         }),
       )
     },
 
+    // Silenciado: o CSS fecha os olhos e encolhe. Ao reativar, acorda com uma piscadela.
+    silencio(v) {
+      const antes = dormindo
+      dormindo = v
+      if (v) {
+        espera?.kill()
+        desmarcar()
+        return
+      }
+      if (antes !== true) return
+      acordou = performance.now()
+      ctx.add(() => reagir(svg, REACOES.indexOf('piscadela')))
+    },
+
     matar() {
       espera?.kill()
-      tirarClone()
       desmarcar()
-      raiz.style.removeProperty('--guia-atraso')
       ctx.revert()
     },
   }
