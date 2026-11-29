@@ -1,15 +1,43 @@
 import { useRef } from 'react'
-import { gsap, irPara, reduzMovimento, ScrollSmoother, useGSAP } from '../lib/gsap'
+import { gsap, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
+import { useOlharDoPonteiro } from '../lib/useOlharDoPonteiro'
 import Magnetic from './Magnetic'
-import Celular from './Celular'
-import { perfil, tourParkFlash } from '../data/perfil'
+import Perdidinho from './Perdidinho'
+import { perfil } from '../data/perfil'
 
-const telaCelular = [{ src: tourParkFlash.passos[0].celular, alt: tourParkFlash.passos[0].celularAlt }]
+// Textos novos: o interaction-engineer pode movê-los para perfil.js
+// (perfil.rotulo e perfil.prova); até lá valem estes.
+const ROTULO = perfil.rotulo ?? 'Desenvolvedor back-end · Java e Spring Boot'
+const PROVA = perfil.prova ?? 'Park Flash, sistema de gestão de estacionamentos, em produção.'
 
-// Primeira tela no jeito de página de produto: nome, frase e o Park Flash grande.
-// Ao rolar, o celular se endireita e cresce.
+// O Perdidinho mini entra uma vez por visita (sessão); depois já aparece parado.
+const CHAVE_MINI = 'lr-hero-mini-visto'
+function miniJaVisto() {
+  try {
+    return !!sessionStorage.getItem(CHAVE_MINI)
+  } catch {
+    return false
+  }
+}
+function marcarMini() {
+  try {
+    sessionStorage.setItem(CHAVE_MINI, '1')
+  } catch {
+    /* sem sessionStorage: entra de novo, sem problema */
+  }
+}
+
+const PISCA_A_CADA = 8 // s
+
+// Primeira tela: cargo, nome (com o Perdidinho mini ao lado), frase, texto
+// curto, chamadas e a linha de prova que leva ao Park Flash.
 export default function Hero({ pronto }) {
   const root = useRef(null)
+  const mini = useRef(null)
+  const [primeiro, ...resto] = perfil.nome.split(' ')
+
+  // Olhos seguem o ponteiro (o hook já não faz nada com movimento reduzido).
+  useOlharDoPonteiro(mini)
 
   useGSAP(
     () => {
@@ -18,38 +46,55 @@ export default function Hero({ pronto }) {
         gsap.set('.hero-anim', { autoAlpha: 0 })
         return
       }
-      gsap
+      const tl = gsap
         .timeline({ defaults: { ease: 'power3.out' } })
         .fromTo(
-          '.hero-nome, .hero-frase, .hero-sobre, .hero-ctas',
+          '.hero-anim',
           { autoAlpha: 0, y: 12 },
-          { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.07 },
+          { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06 },
         )
-        .fromTo('.hero-palco', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'expo.out' }, 0.3)
 
-      gsap.fromTo(
-        '.hero-palco-3d',
-        { scale: 0.88, y: 50, rotationX: 14, transformPerspective: 1600, transformOrigin: '50% 0%' },
-        {
-          scale: 1,
-          y: 0,
-          rotationX: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.hero-palco',
-            start: 'top 85%',
-            end: 'top 20%',
-            scrub: ScrollSmoother.get() ? true : 0.3,
-          },
-        },
-      )
+      const svg = mini.current
+      if (!svg) return
+      // Entrada do mini: só opacity e transform na camada .pa-entrada,
+      // depois que o nome já está no lugar.
+      if (!miniJaVisto()) {
+        marcarMini()
+        tl.fromTo(
+          svg.querySelector('.pa-entrada'),
+          { opacity: 0, scale: 0.9, y: 3 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.5, transformOrigin: '50% 100%' },
+          0.45,
+        )
+      }
+      // Piscar: os dois olhos fecham e abrem juntos a cada ~8 s.
+      gsap
+        .timeline({ repeat: -1, repeatDelay: PISCA_A_CADA, delay: 2.5 })
+        .to(svg.querySelectorAll('.pa-pisca'), {
+          scaleY: 0.1,
+          duration: 0.07,
+          ease: 'power2.in',
+          transformOrigin: '50% 50%',
+        })
+        .to(svg.querySelectorAll('.pa-pisca'), { scaleY: 1, duration: 0.12, ease: 'power3.out' })
     },
     { scope: root, dependencies: [pronto], revertOnUpdate: true },
   )
 
   return (
     <section className="hero capitulo" id="inicio" ref={root}>
-      <h1 className="hero-nome hero-anim">{perfil.nome}</h1>
+      {perfil.disponivel ? (
+        <p className="hero-rotulo hero-selo hero-anim">Disponível para novos projetos</p>
+      ) : (
+        <p className="hero-rotulo hero-anim">{ROTULO}</p>
+      )}
+      <h1 className="hero-nome hero-anim">
+        {primeiro}{' '}
+        <span className="hero-nome-fim">
+          {resto.join(' ')}
+          <Perdidinho ref={mini} className="hero-mini" />
+        </span>
+      </h1>
       <p className="hero-frase hero-anim">{perfil.frase}</p>
       <p className="hero-sobre hero-anim">{perfil.sobre}</p>
       <div className="hero-ctas hero-anim">
@@ -64,30 +109,24 @@ export default function Hero({ pronto }) {
           Vamos conversar
         </Magnetic>
         {perfil.curriculo && (
-          <a className="link-azul" href={perfil.curriculo} download>
-            Baixar currículo <span className="seta" aria-hidden="true">›</span>
+          <a className="link-azul" href={perfil.curriculo} target="_blank" rel="noopener">
+            Ver currículo (PDF) <span className="seta" aria-hidden="true">›</span>
           </a>
         )}
       </div>
-
-      <figure className="hero-palco hero-anim">
-        <div className="hero-palco-3d">
-          <Celular telas={telaCelular} className="hero-celular" prioridade />
-        </div>
-        <figcaption className="hero-legenda">
-          Park Flash, sistema de estacionamento que construí e que está em produção.
-          <a
-            className="link-azul"
-            href="#park-flash"
-            onClick={(e) => {
-              e.preventDefault()
-              irPara('#park-flash')
-            }}
-          >
-            Ver por dentro <span className="seta" aria-hidden="true">›</span>
-          </a>
-        </figcaption>
-      </figure>
+      <p className="hero-prova hero-anim">
+        {PROVA}{' '}
+        <a
+          className="link-azul"
+          href="#park-flash"
+          onClick={(e) => {
+            e.preventDefault()
+            irPara('#park-flash')
+          }}
+        >
+          Ver o projeto <span className="seta" aria-hidden="true">›</span>
+        </a>
+      </p>
     </section>
   )
 }

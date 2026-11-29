@@ -1,67 +1,44 @@
-import { useId, useRef } from 'react'
-import { gsap, reduzMovimento, useGSAP } from '../lib/gsap'
+import { useRef } from 'react'
+import { reduzMovimento, useGSAP } from '../lib/gsap'
+import Perdidinho from './Perdidinho'
+import { reagir } from './perdidinhoGestos'
 
-// Logo: quadrado escuro com "LR" e um ponto azul de "online".
-// Ao passar o mouse, as letras viram "</>" por um instante.
+// Logo: o Perdidinho (mesmo desenho da abertura e do rodapé).
+// Propósito do movimento: feedback de que a marca é clicável (volta ao início).
+// Hover ou foco no link que contém o logo: uma piscadela curta (~0,4 s).
+// Com prefers-reduced-motion: reduce, nada se move.
+// svgRef continua apontando para o <svg> (o .pa do Perdidinho).
 export default function Logo({ svgRef, className = '', interativo = true, titulo = 'Lucas Rodrigues' }) {
   const local = useRef(null)
   const ref = svgRef || local
-  const clipId = useId().replace(/:/g, '')
-  const { contextSafe } = useGSAP({ scope: ref })
 
-  const entrar = contextSafe(() => {
-    if (!interativo || reduzMovimento) return
-    const svg = ref.current
-    gsap.to(svg.querySelector('.logo-txt'), {
-      duration: 0.45,
-      scrambleText: { text: '</>', chars: '{}<>/_;', speed: 0.8 },
-      overwrite: true,
-    })
-    gsap.fromTo(
-      svg.querySelector('.logo-bg'),
-      { rotation: 0 },
-      { rotation: -12, svgOrigin: '28 28', duration: 0.25, ease: 'power3.out' },
-    )
-    gsap.fromTo(
-      svg.querySelector('.logo-dot-end'),
-      { scale: 1 },
-      { scale: 1.45, svgOrigin: '46 46', yoyo: true, repeat: 1, duration: 0.18 },
-    )
-  })
-
-  const sair = contextSafe(() => {
-    if (!interativo || reduzMovimento) return
-    const svg = ref.current
-    gsap.to(svg.querySelector('.logo-txt'), {
-      duration: 0.45,
-      scrambleText: { text: 'LR', chars: '{}<>/_;', speed: 0.8 },
-      overwrite: true,
-    })
-    gsap.to(svg.querySelector('.logo-bg'), { rotation: 0, svgOrigin: '28 28', duration: 0.6, ease: 'back.out(1.8)' })
-  })
+  useGSAP(
+    () => {
+      const svg = ref.current
+      if (!svg || !interativo || reduzMovimento) return
+      // O .pa tem pointer-events: none; quem recebe hover/foco é o link.
+      const alvo = svg.closest('a, button') || svg.parentElement
+      if (!alvo) return
+      let tl = null
+      const piscar = () => {
+        if (tl?.isActive()) return
+        tl?.kill()
+        tl = reagir(svg, 0)
+      }
+      alvo.addEventListener('mouseenter', piscar)
+      alvo.addEventListener('focusin', piscar)
+      return () => {
+        alvo.removeEventListener('mouseenter', piscar)
+        alvo.removeEventListener('focusin', piscar)
+        tl?.kill()
+      }
+    },
+    { scope: ref, dependencies: [interativo] },
+  )
 
   return (
-    <svg
-      ref={ref}
-      className={`logo ${className}`}
-      viewBox="0 0 56 56"
-      role="img"
-      aria-label={titulo}
-      onMouseEnter={entrar}
-      onMouseLeave={sair}
-    >
-      <defs>
-        <clipPath id={clipId}>
-          <rect x="3" y="3" width="50" height="50" rx="15" />
-        </clipPath>
-      </defs>
-      <rect className="logo-bg" x="3" y="3" width="50" height="50" rx="15" />
-      <g clipPath={`url(#${clipId})`}>
-        <text className="logo-txt" x="28" y="29.5" textAnchor="middle" dominantBaseline="central">
-          LR
-        </text>
-      </g>
-      <circle className="logo-dot-end" cx="46" cy="46" r="5.5" />
-    </svg>
+    <span className="logo-marca" role="img" aria-label={titulo}>
+      <Perdidinho ref={ref} className={`logo ${className}`} />
+    </span>
   )
 }

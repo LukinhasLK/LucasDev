@@ -51,7 +51,7 @@ export default function Certificados() {
       gsap.fromTo('.cert-horas', { textContent: 0 }, {
         textContent: totalHoras,
         snap: { textContent: 1 },
-        duration: 1.6,
+        duration: 1,
         ease: 'power2.out',
         scrollTrigger: { trigger: '.cert-horas', start: 'top 85%', once: true },
       })

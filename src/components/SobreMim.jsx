@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useRevela } from '../lib/revela'
-import { perfil, sobreMim } from '../data/perfil'
+import { sobreMim } from '../data/perfil'
 
 // Sobre mim: tipográfico, sem foto. A abertura é o fato mais forte.
 export default function SobreMim() {
@@ -18,11 +18,6 @@ export default function SobreMim() {
           {sobreMim.paragrafos.map((t) => (
             <p key={t}>{t}</p>
           ))}
-          {perfil.curriculo && (
-            <a className="link-azul sobre-cv" href={perfil.curriculo} target="_blank" rel="noreferrer">
-              Baixar currículo&nbsp;<span className="seta" aria-hidden="true">›</span>
-            </a>
-          )}
         </div>
         <dl className="sobre-fatos revela">
           {sobreMim.fatos.map((f) => (

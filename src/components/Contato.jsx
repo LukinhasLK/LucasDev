@@ -1,66 +1,76 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRevela } from '../lib/revela'
 import Magnetic from './Magnetic'
-import Logo from './Logo'
 import PerdidinhoRodape from './PerdidinhoRodape'
-import { perfil } from '../data/perfil'
+import { perfil, montarEmail } from '../data/perfil'
 
 export default function Contato() {
   const root = useRef(null)
-  const [copiado, setCopiado] = useState(false)
+  const [aviso, setAviso] = useState(null) // null | 'copiado' | { falhou: endereço }
   const timer = useRef(null)
   useRevela(root)
   useEffect(() => () => clearTimeout(timer.current), [])
 
+  // O href só recebe o endereço quando alguém chega ao botão (foco, ponteiro ou clique).
+  const armar = (e) => {
+    e.currentTarget.href = `mailto:${montarEmail()}?subject=${encodeURIComponent(perfil.emailAssunto)}`
+  }
+
   const copiar = async () => {
+    clearTimeout(timer.current)
+    const endereco = montarEmail()
     try {
-      await navigator.clipboard.writeText(perfil.email)
-      setCopiado(true)
-      clearTimeout(timer.current)
-      timer.current = setTimeout(() => setCopiado(false), 2200)
+      await navigator.clipboard.writeText(endereco)
+      setAviso('copiado')
+      timer.current = setTimeout(() => setAviso(null), 2000)
     } catch {
-      window.location.href = `mailto:${perfil.email}`
+      setAviso({ falhou: endereco })
     }
   }
+
+  const copiado = aviso === 'copiado'
 
   return (
     <section className="capitulo contato" id="contato" ref={root}>
       <h2 className="titulo revela">Vamos conversar.</h2>
-      <p className="titulo-lead revela">Procurando estagiário ou dev júnior de back-end? Me chama.</p>
+      <p className="titulo-lead revela">Procurando estagiário ou dev júnior de back-end? Me escreve.</p>
 
-      <div className="contato-actions revela">
+      <div className="contato-acoes revela">
         <Magnetic
-          as="button"
-          type="button"
+          href="#contato"
           className="btn btn-azul btn-lg"
-          onClick={copiar}
-          aria-label={`Copiar e-mail ${perfil.email}`}
-          aria-describedby="contato-dica"
+          onPointerEnter={armar}
+          onFocus={armar}
+          onClick={armar}
         >
-          {copiado ? `✓ ${perfil.email}` : perfil.email}
+          Enviar e-mail
         </Magnetic>
-        <a className="link-azul" href={`mailto:${perfil.email}`}>
-          Escrever e-mail
+        <button type="button" className="btn btn-copiar" data-copiado={copiado ? '' : undefined} onClick={copiar}>
+          {copiado ? '✓ Copiado' : 'Copiar e-mail'}
+        </button>
+        <a className="link-azul" href={perfil.linkedin} target="_blank" rel="noreferrer">
+          LinkedIn
         </a>
         <a className="link-azul" href={perfil.github} target="_blank" rel="noreferrer">
           GitHub
         </a>
-        <a className="link-azul" href={perfil.linkedin} target="_blank" rel="noreferrer">
-          LinkedIn
-        </a>
         {perfil.curriculo && (
-          <a className="link-azul" href={perfil.curriculo} download>
-            Currículo (PDF)
+          <a className="link-azul" href={perfil.curriculo} target="_blank" rel="noopener">
+            Ver currículo (PDF)
           </a>
         )}
       </div>
-      <p className="contato-hint" id="contato-dica" aria-live="polite">
-        {copiado ? 'E-mail copiado. Cole no seu e-mail e me escreva.' : 'Toque no e-mail para copiar.'}
+      <p className="aviso-copiado" aria-live="polite">
+        {copiado && 'E-mail copiado'}
+        {aviso?.falhou && (
+          <>
+            Não foi possível copiar. Selecione o endereço: <span className="email-revelado">{aviso.falhou}</span>
+          </>
+        )}
       </p>
 
       <footer className="footer">
         <PerdidinhoRodape />
-        <Logo className="footer-logo" />
         <p>{perfil.nome}</p>
         <p>{perfil.local}</p>
         <p>{new Date().getFullYear()}</p>

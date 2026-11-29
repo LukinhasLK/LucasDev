@@ -29,7 +29,7 @@ const ALCANCE_CTA = 0.85
 // Devolve {x, y} normalizados, com |x|,|y| <= ALCANCE_CTA.
 export function direcaoCta(raiz) {
   try {
-    const alvo = raiz.closest('.contato')?.querySelector('.contato-actions .btn-azul')
+    const alvo = raiz.closest('.contato')?.querySelector('.contato-acoes .btn-azul, .contato-actions .btn-azul')
     if (!alvo) return OLHAR_CTA
     const a = raiz.getBoundingClientRect()
     const b = alvo.getBoundingClientRect()

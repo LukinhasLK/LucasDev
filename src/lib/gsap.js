@@ -1,10 +1,9 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrollSmoother } from 'gsap/ScrollSmoother'
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { useGSAP } from '@gsap/react'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother, ScrambleTextPlugin)
+gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother)
 
 if (import.meta.env.DEV && typeof window !== 'undefined') {
   window.__gsap = { gsap, ScrollTrigger, ScrollSmoother }

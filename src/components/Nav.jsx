@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, irPara, navegacao, reduzMovimento, useGSAP } from '../lib/gsap'
 import Logo from './Logo'
-import Magnetic from './Magnetic'
 import { perfil } from '../data/perfil'
 import { GITHUB } from './icones'
 
@@ -83,7 +82,7 @@ export default function Nav({ logoRef, pronto }) {
 
   return (
     <header className="nav" ref={root} onFocus={mostrar}>
-      <a href="#inicio" className="nav-brand" onClick={(e) => clicar(e, '#inicio')}>
+      <a href="#inicio" className="nav-brand" aria-label={perfil.nome} onClick={(e) => clicar(e, '#inicio')}>
         <Logo svgRef={logoRef} className={`nav-logo ${pronto ? '' : 'is-waiting'}`} />
         <span className="nav-name nav-reveal">{perfil.nome}</span>
       </a>
@@ -111,9 +110,9 @@ export default function Nav({ logoRef, pronto }) {
             </svg>
           </a>
         </span>
-        <Magnetic href="#contato" className="btn btn-azul nav-reveal" onClick={(e) => clicar(e, '#contato')}>
+        <a href="#contato" className="btn btn-azul nav-reveal" onClick={(e) => clicar(e, '#contato')}>
           Contato
-        </Magnetic>
+        </a>
         <button
           ref={botao}
           type="button"
@@ -139,6 +138,25 @@ export default function Nav({ logoRef, pronto }) {
               </a>
             </li>
           ))}
+        </ul>
+        <ul className="nav-painel-extra" aria-label="Redes e currículo">
+          <li>
+            <a href={perfil.github} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a href={perfil.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+          </li>
+          {perfil.curriculo && (
+            <li>
+              <a href={perfil.curriculo} target="_blank" rel="noopener">
+                Ver currículo (PDF)
+              </a>
+            </li>
+          )}
         </ul>
       </div>
     </header>

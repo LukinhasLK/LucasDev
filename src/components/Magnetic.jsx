@@ -5,7 +5,8 @@ const ponteiroFino =
   typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
 const ativo = ponteiroFino && !reduzMovimento
 
-// Botão que é "puxado" pelo cursor.
+// Botão primário levemente "puxado" pelo cursor (só ponteiro fino, sem
+// movimento reduzido). Volta ao lugar sem mola.
 export default function Magnetic({ as: Tag = 'a', className = '', children, ...props }) {
   const ref = useRef(null)
   const { contextSafe } = useGSAP({ scope: ref })
@@ -16,14 +17,14 @@ export default function Magnetic({ as: Tag = 'a', className = '', children, ...p
     const r = el.getBoundingClientRect()
     const x = e.clientX - (r.left + r.width / 2)
     const y = e.clientY - (r.top + r.height / 2)
-    gsap.to(el, { x: x * 0.3, y: y * 0.4, duration: 0.25, ease: 'power3.out' })
-    gsap.to(el.querySelector('.mag-inner'), { x: x * 0.12, y: y * 0.16, duration: 0.25, ease: 'power3.out' })
+    gsap.to(el, { x: x * 0.15, y: y * 0.2, duration: 0.3, ease: 'power3.out' })
+    gsap.to(el.querySelector('.mag-inner'), { x: x * 0.06, y: y * 0.08, duration: 0.3, ease: 'power3.out' })
   })
 
   const sair = contextSafe(() => {
     if (!ativo) return
     const el = ref.current
-    gsap.to([el, el.querySelector('.mag-inner')], { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' })
+    gsap.to([el, el.querySelector('.mag-inner')], { x: 0, y: 0, duration: 0.4, ease: 'power3.out' })
   })
 
   return (

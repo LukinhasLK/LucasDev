@@ -10,8 +10,11 @@ import { projetos, tourParkFlash as tour } from '../data/perfil'
 const pf = projetos.find((p) => /park flash/i.test(p.nome))
 const passos = tour.passos
 const n = passos.length
+// Mesma regra de Projetos.jsx: só valor numérico ganha o estilo grande.
+const ehNumero = (m) => /^\d+([.,]\d+)?$/.test(m.valor)
+const numeros = pf.metricas.filter(ehNumero)
+const fatos = pf.metricas.filter((m) => !ehNumero(m))
 const telas = passos.map((p) => ({ src: p.celular, alt: p.celularAlt }))
-const dois = (v) => String(v).padStart(2, '0')
 
 const LARGO = '(min-width: 761px)'
 const assinarLargo = (avisar) => {
@@ -153,11 +156,6 @@ export default function ProjetoParkFlash() {
       {`Passo ${atual + 1} de ${n}: ${passos[atual].titulo}`}
     </p>
   )
-  const contador = (
-    <p className="tour-contador" aria-hidden="true">
-      {dois(atual + 1)} / {dois(n)}
-    </p>
-  )
   const pontos = (
     <div className="tour-dots" role="group" aria-label="Telas do Park Flash">
       {passos.map((p, i) => (
@@ -193,7 +191,6 @@ export default function ProjetoParkFlash() {
         <Celular telas={telas} ativa={atual} />
         <div className="pf-palco-texto">
           {anuncio}
-          {contador}
           <div className="tour-passo">
             {passos.map((p, i) => (
               <div key={p.titulo} className={i === atual ? 'is-active' : ''} aria-hidden={i !== atual}>
@@ -229,7 +226,6 @@ export default function ProjetoParkFlash() {
           </ol>
         </div>
         <div className="pf-carrossel-rodape">
-          {contador}
           {pontos}
         </div>
       </div>
@@ -251,14 +247,19 @@ export default function ProjetoParkFlash() {
           </ul>
         </div>
         <div className="caso-lado revela">
-          <dl className="proj-numeros">
-            {pf.metricas.map((m) => (
-              <div key={m.legenda}>
-                <dt>{m.legenda}</dt>
-                <dd>{m.valor}</dd>
-              </div>
-            ))}
-          </dl>
+          {numeros.length > 0 && (
+            <dl className="proj-numeros">
+              {numeros.map((m) => (
+                <div key={m.legenda}>
+                  <dt>{m.legenda}</dt>
+                  <dd>{m.valor}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {fatos.length > 0 && (
+            <p className="proj-fatos">{fatos.map((m) => `${m.valor}: ${m.legenda}`).join(' · ')}</p>
+          )}
           <a className="link-azul" href={pf.link} target="_blank" rel="noreferrer">
             {pf.linkTexto} <span className="seta" aria-hidden="true">›</span>
           </a>

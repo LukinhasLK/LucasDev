@@ -1,36 +1,22 @@
-import { projetosCom } from './Stack'
 import { especialidades } from '../data/perfil'
+
+// Só o que tem prática real em projeto (itens com "com"). O que é só estudo
+// (ex.: filas com Kafka e RabbitMQ) fica em "Estudando agora", no Stack.
+const praticas = especialidades.filter((e) => e.com?.length)
 
 // O que é back-end, em palavras simples, para quem não é da área.
 export default function Especialidades() {
   return (
     <div className="skills-bloco" id="o-que-faco">
       <h3 className="sub-titulo revela">Em palavras simples</h3>
-      <ul className="esp-grade">
-        {especialidades.map((e, i) => {
-          const onde = e.com ? projetosCom(e.com) : []
-          return (
-            <li key={e.titulo} className="revela">
-              <span className="esp-num" aria-hidden="true">
-                {i + 1}
-              </span>
-              <h4>{e.titulo}</h4>
-              <p>{e.texto}</p>
-              {onde.length > 0 && (
-                <p className="esp-com">
-                  Onde usei: <strong>{onde.join(', ')}</strong>
-                  <span translate="no"> · {e.com.join(', ')}</span>
-                </p>
-              )}
-              {e.estudo && (
-                <p className="esp-com">
-                  Estudando agora: <span translate="no">{e.estudo.join(', ')}</span>
-                </p>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      <dl className="esp-lista">
+        {praticas.map((e) => (
+          <div key={e.titulo} className="revela">
+            <dt>{e.titulo}</dt>
+            <dd>{e.texto}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }

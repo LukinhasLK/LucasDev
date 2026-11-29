@@ -6,19 +6,29 @@ import { projetos, outrosProjetos } from '../data/perfil'
 // Depois do Park Flash (estudo de caso acima): Sobra primeiro, por causa de testes, Flyway e Docker.
 const destaques = ['Sobra', 'Comanda Digital'].map((nome) => projetos.find((p) => p.nome === nome)).filter(Boolean)
 
+// Só valor numérico ganha o estilo grande; o resto vira linha de fatos em texto.
+const ehNumero = (m) => /^\d+([.,]\d+)?$/.test(m.valor)
+
 function Cartao({ p }) {
+  const numeros = p.metricas.filter(ehNumero)
+  const fatos = p.metricas.filter((m) => !ehNumero(m))
   return (
     <article className="proj-card revela">
       <h4>{p.nome}</h4>
       <p className="proj-selo">{p.selo}</p>
-      <dl className="proj-numeros">
-        {p.metricas.map((m) => (
-          <div key={m.legenda}>
-            <dt>{m.legenda}</dt>
-            <dd>{m.valor}</dd>
-          </div>
-        ))}
-      </dl>
+      {numeros.length > 0 && (
+        <dl className="proj-numeros">
+          {numeros.map((m) => (
+            <div key={m.legenda}>
+              <dt>{m.legenda}</dt>
+              <dd>{m.valor}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {fatos.length > 0 && (
+        <p className="proj-fatos">{fatos.map((m) => `${m.valor}: ${m.legenda}`).join(' · ')}</p>
+      )}
       <p>{p.resumo}</p>
       <ul className="proj-stack" aria-label="Tecnologias" translate="no">
         {p.stack.map((s) => (

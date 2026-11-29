@@ -7,28 +7,33 @@ export const perfil = {
   nome: 'Lucas Rodrigues',
   cargo: 'Desenvolvedor Back-end',
   frase: 'Construo APIs em Java e Spring Boot. Uma delas já roda em produção.',
-  sobre:
-    'Estudante de ADS na UNASP, em São Paulo. Trabalho com PostgreSQL, Docker e mensageria com Kafka e RabbitMQ, e busco estágio ou vaga júnior em back-end.',
+  rotulo: 'Desenvolvedor back-end · Java e Spring Boot',
+  prova: 'Park Flash, sistema de gestão de estacionamentos.',
+  sobre: 'Estudante de ADS na UNASP, em São Paulo. Procuro estágio ou vaga júnior em back-end.',
   local: 'São Paulo, SP',
   // CONFIRMAR: está procurando vaga agora? O texto do Sobre diz "procuro estágio"; se sim, trocar para true.
   disponivel: false, // true mostra "Disponível para novos projetos" na primeira tela
-  email: 'lucasrodrigues.10@icloud.com',
+  // O endereço fica em duas partes e só é montado no clique (veja montarEmail).
+  emailUsuario: 'lucasrodrigues.10',
+  emailDominio: 'icloud.com',
+  emailAssunto: 'Vaga — via portfólio',
   github: 'https://github.com/LukinhasLK',
   linkedin: 'https://www.linkedin.com/in/lucas-rodrigues-alves7/',
   // Currículo em PDF (versão sem telefone). Deixe vazio para esconder o botão.
   curriculo: '/curriculo-lucas-rodrigues.pdf',
 }
 
+// Monta o endereço em tempo de execução, para não deixá-lo escrito no HTML nem no bundle.
+export const montarEmail = () => [perfil.emailUsuario, perfil.emailDominio].join('@')
+
 // Seção "Sobre mim". Tudo vem do currículo e do que o site já dizia.
 export const sobreMim = {
   // CONFIRMAR: papel exato no Park Flash (back-end inteiro? sozinho ou em grupo?).
   // Se foi em grupo: "Fiz parte do time que colocou o Park Flash em produção, cuidando de ...".
-  abertura: 'Construí a API do Park Flash em Java e Spring Boot, e ela roda em produção.',
+  abertura: 'Há dois anos explico Java para outros alunos. Foi depurando o código deles que aprendi os fundamentos de verdade.',
   paragrafos: [
-    // Currículo: formação e foco.
-    'Estudo Análise e Desenvolvimento de Sistemas na UNASP, em São Paulo. Meu foco é back-end: APIs REST, banco de dados relacional e código organizado em camadas.',
-    // Currículo: "dois anos ensinando" e "depuração de código".
-    'Há dois anos dou reforço de Java, POO e estruturas de dados para alunos da graduação. Depurar o código dos outros me obrigou a entender os fundamentos de verdade.',
+    // Currículo: formação e foco. O Park Flash entra aqui, numa frase só.
+    'Estudo Análise e Desenvolvimento de Sistemas na UNASP, em São Paulo. Meu foco é back-end: APIs REST, banco de dados relacional e código organizado em camadas. É esse o trabalho por trás do Park Flash.',
     // CONFIRMAR (pode entrar, consta no currículo): "Também fui supervisor de equipe no Hitman Park,
     // a operação onde o Park Flash roda hoje." Depende de o Lucas confirmar que o Park Flash foi feito para lá.
   ],
@@ -49,10 +54,10 @@ export const sobreMim = {
 export const projetos = [
   {
     nome: 'Park Flash',
-    selo: 'Projeto Integrador, em produção',
+    selo: 'Projeto Integrador',
     // CONFIRMAR: papel e decisões técnicas (modelo: "Fiz [o back-end inteiro] em Java e Spring Boot: [decisão 1],
     // [decisão 2]. Está no ar desde [data]."). Até lá, só o que o site já afirmava.
-    papel: 'Construí a API em Java e Spring Boot. O sistema está em produção.',
+    papel: 'Back-end com login por perfil de acesso e relatórios mensais em PDF e Excel.',
     resumo:
       'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
     stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'React'],
@@ -254,7 +259,7 @@ export const tourParkFlash = {
 
 // O que eu faço, explicado para quem não é da área.
 // "com": tecnologias usadas na prática (os projetos são cruzados com a stack no componente).
-// "estudo": só estudo, sem projeto; aparece como "Estudando agora".
+// Kafka e RabbitMQ ficam só em "estudando" (Stack); se virarem prática, CONFIRMAR e voltar aqui com "com".
 export const especialidades = [
   {
     titulo: 'Faço o app conversar com o servidor',
@@ -270,12 +275,6 @@ export const especialidades = [
     titulo: 'Cuido de quem pode ver o quê',
     texto: 'Login com senha protegida e cada pessoa vendo só o que o cargo dela permite.',
     com: ['JWT'],
-  },
-  {
-    // CONFIRMAR: se usou Kafka ou RabbitMQ em projeto, mover de "estudo" para "com".
-    titulo: 'Organizo tarefas em fila',
-    texto: 'Quando chega muita coisa ao mesmo tempo, as tarefas entram numa fila e são feitas uma a uma.',
-    estudo: ['Kafka', 'RabbitMQ'],
   },
   {
     titulo: 'Deixo pronto para publicar',
