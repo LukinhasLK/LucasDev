@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lukinhas-omega.vercel.app/sitemap.xml
+Sitemap: https://lucas-dev10.vercel.app/sitemap.xml

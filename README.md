@@ -1,9 +1,9 @@
 # Portfólio · Lucas Rodrigues
 
-**Site no ar: [lukinhas-omega.vercel.app](https://lukinhas-omega.vercel.app)**
+**Site no ar: [lucas-dev10.vercel.app](https://lucas-dev10.vercel.app)**
 
 Site pessoal em React + Vite + GSAP, com o Perdidinho (o mascote do Park Flash)
-na abertura e no rodapé.
+na abertura, no logo e comentando cada seção enquanto a página rola.
 
 ## Rodar no computador
 
@@ -30,5 +30,5 @@ npm run build
 
 Gera a pasta `dist/`, pronta para a Vercel. O endereço configurado nas tags de
 prévia (`index.html`), no `robots.txt` e no `sitemap.xml` é
-`https://lukinhas-omega.vercel.app`. Se o site for publicado em outro endereço,
+`https://lucas-dev10.vercel.app`. Se o site for publicado em outro endereço,
 troque nesses três lugares e no currículo.
