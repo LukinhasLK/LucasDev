@@ -1,4 +1,5 @@
 // Celular Android: barra de status, câmera em furinho e telas empilhadas.
+// Só a primeira tela de um celular com `prioridade` carrega de imediato; as demais são lazy.
 // As telas ficam umas sobre as outras para poderem ser trocadas com GSAP.
 export default function Celular({ telas, className = '', ativa, prioridade = false }) {
   return (
@@ -18,7 +19,7 @@ export default function Celular({ telas, className = '', ativa, prioridade = fal
             alt={t.alt}
             width="780"
             height="1600"
-            loading="eager"
+            loading={prioridade && i === 0 ? 'eager' : 'lazy'}
             fetchPriority={prioridade && i === 0 ? 'high' : 'low'}
             decoding="async"
             aria-hidden={ativa !== undefined && i !== ativa ? true : undefined}

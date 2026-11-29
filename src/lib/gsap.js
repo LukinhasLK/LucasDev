@@ -24,15 +24,24 @@ export const navegacao = { ate: 0, alvo: null }
 // Fica true quando a altura da página mudou e ainda não houve refresh.
 export const layout = { sujo: false }
 
+// Âncoras antigas que apontam para os ids novos (usadas só se o id antigo não existir).
+const ALIAS = { '#stack': '#skills', '#o-que-faco': '#skills', '#certificados': '#cursos' }
+
 export function irPara(destino) {
   navegacao.ate = performance.now() + 2500
   const smoother = ScrollSmoother.get()
+  if (smoother) smoother.wrapper().scrollTop = 0
   if (typeof destino === 'number') {
     if (smoother) smoother.scrollTo(destino, true)
     else window.scrollTo({ top: destino, behavior: reduzMovimento ? 'auto' : 'smooth' })
     return
   }
-  const alvo = document.querySelector(destino)
+  let alvo = null
+  try {
+    alvo = document.querySelector(destino) || (ALIAS[destino] && document.querySelector(ALIAS[destino]))
+  } catch {
+    return
+  }
   if (!alvo) return
   if (smoother) {
     // Só remede se a altura mudou desde o último refresh; refresh trava o clique.
@@ -40,7 +49,11 @@ export function irPara(destino) {
       ScrollTrigger.refresh()
       layout.sujo = false
     }
-    smoother.scrollTo(alvo, true, 'top 72px')
+    // Nunca rola para posição negativa (ex.: #conteudo no topo): o smoother
+    // pararia de seguir a rolagem no clique seguinte.
+    const y = alvo.getBoundingClientRect().top + smoother.scrollTop() - 72
+    if (y <= 0) smoother.scrollTo(0, true)
+    else smoother.scrollTo(alvo, true, 'top 72px')
   }
   else alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' })
   // O foco vem depois da rolagem; o onFocusIn do smoother ignora este alvo.

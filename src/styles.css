@@ -672,14 +672,11 @@ li {
 
 
 /* ───────────── Park Flash (celular fixo) ───────────── */
-.tour {
-  background: var(--bg-2);
-}
 .tour-stage {
   height: 100svh;
   min-height: 560px;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   justify-items: center;
   gap: clamp(16px, 3vh, 32px);
   padding: 32px var(--gutter) 24px;
@@ -700,7 +697,7 @@ li {
   display: grid;
   min-height: 7.5em;
 }
-.tour-passo article {
+.tour-passo > div {
   grid-area: 1 / 1;
   max-width: 40ch;
   opacity: 0;
@@ -709,11 +706,11 @@ li {
     opacity 250ms var(--ease),
     transform 250ms var(--ease);
 }
-.tour-passo article.is-active {
+.tour-passo > div.is-active {
   opacity: 1;
   transform: none;
 }
-.tour-passo h3 {
+.tour-passo h4 {
   font-size: clamp(1.3rem, 2.4vw, 1.75rem);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -725,21 +722,21 @@ li {
 .tour-dots {
   display: flex;
   justify-content: center;
-  gap: 4px;
-  margin-top: 14px;
+  gap: 0;
+  margin-top: 6px;
 }
 .tour-dots button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
 }
 .tour-dots button::before {
   content: '';
   width: 22px;
   height: 8px;
   border-radius: 999px;
-  background: #8e8e93;
+  background: var(--muted);
   transform: scaleX(0.36);
   transition:
     transform 250ms var(--ease),
@@ -762,7 +759,7 @@ li {
   width: min(100%, 240px);
   margin: 0 auto 24px;
 }
-.tour-lista h3 {
+.tour-lista h4 {
   font-size: 1.3rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -830,7 +827,7 @@ li {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.esp-grade h3 {
+.esp-grade h4 {
   font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -892,7 +889,7 @@ li {
   font-size: 0.9rem;
   color: var(--muted);
 }
-.proj-card h3 {
+.proj-card h4 {
   font-size: clamp(1.4rem, 2.4vw, 1.8rem);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1155,5 +1152,346 @@ li {
   }
   .nav-social a {
     width: 36px;
+  }
+}
+
+/* ───────────── Fase 1A: seções novas (escritas do celular para cima) ───────────── */
+
+/* Linhas visíveis dentro de seções cinzas */
+.capitulo-cinza .lista li,
+.capitulo-cinza .lista li:first-child,
+.capitulo-cinza .sobre-fatos > div {
+  border-color: var(--line-2);
+}
+
+/* Sobre mim */
+.sobre-grade {
+  display: grid;
+  gap: 40px;
+  margin-top: clamp(40px, 6vw, 64px);
+  text-align: left;
+}
+.sobre-abertura {
+  max-width: 22ch;
+  margin-bottom: clamp(24px, 3vw, 40px);
+  font-size: 1.55rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.sobre-texto p:not(.sobre-abertura) {
+  max-width: 60ch;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.sobre-texto p + p:not(.sobre-abertura) {
+  margin-top: 1em;
+}
+.sobre-cv {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 16px;
+}
+.sobre-fatos > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.sobre-fatos > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.sobre-fatos dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.sobre-fatos dd {
+  font-weight: 500;
+  color: var(--ink);
+}
+@media (min-width: 761px) {
+  .sobre-grade {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .sobre-texto {
+    grid-column: 1 / 8;
+  }
+  .sobre-fatos {
+    grid-column: 8 / 13;
+    align-self: start;
+  }
+  .sobre-abertura {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  }
+}
+@media (min-width: 981px) {
+  .sobre-fatos {
+    grid-column: 9 / 13;
+  }
+  .sobre-fatos > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* Projetos: estudo de caso do Park Flash */
+.caso {
+  margin-top: clamp(40px, 6vw, 64px);
+  text-align: left;
+}
+.caso-topo {
+  display: grid;
+  gap: 24px;
+}
+.caso-texto {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.caso-texto h3 {
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.caso-texto .proj-selo {
+  margin-top: 0;
+}
+.caso-papel {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.caso-texto p {
+  color: var(--ink-2);
+}
+.caso .proj-stack li,
+.caso .proj-numeros div {
+  background: var(--superficie);
+}
+.caso-lado {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.caso-lado .proj-numeros {
+  margin-bottom: 0;
+}
+.caso-lado .link-azul {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.caso .tour-stage {
+  margin-top: clamp(32px, 5vw, 56px);
+  height: 100svh;
+}
+.tour-contador {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.caso .tour-lista {
+  text-align: center;
+}
+.pf-computador {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+.pf-computador h4 {
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.pf-lead {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.pf-computador .pf-janelas {
+  margin-top: clamp(24px, 4vw, 40px);
+}
+.capitulo-cinza .outros h3 {
+  font-size: 1.25rem;
+}
+.outros .proj-grade {
+  margin-top: 16px;
+}
+@media (min-width: 761px) {
+  .caso-topo {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(32px, 5vw, 80px);
+  }
+}
+
+/* Skills */
+.skills-bloco {
+  margin-top: clamp(56px, 7vw, 88px);
+}
+.sub-titulo {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.skills-bloco .esp-grade,
+.skills-bloco .stack-grid {
+  margin-top: clamp(24px, 4vw, 40px);
+}
+.stack-camada {
+  color: var(--ink-2);
+}
+.stack-camada b {
+  font-weight: 500;
+}
+.grupos {
+  display: grid;
+  gap: 28px;
+  margin-top: clamp(40px, 6vw, 64px);
+  text-align: left;
+}
+.grupo h3 {
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.pilulas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pilulas li {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--superficie);
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+/* "Estudando agora" se distingue pela forma (borda tracejada), não pela cor */
+.pilulas-estudo li {
+  background: transparent;
+  border: 1px dashed var(--line-2);
+}
+@media (min-width: 761px) {
+  .grupo {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+  }
+  .grupo h3 {
+    margin-bottom: 0;
+  }
+}
+
+/* Cursos: grupo "Outros cursos" em segundo plano */
+.certificados .outros h3 {
+  font-size: 1rem;
+  color: var(--muted);
+}
+.certificados .outros {
+  margin-top: clamp(40px, 6vw, 64px);
+}
+.certificados .outros .lista-bloco {
+  margin-top: 8px;
+}
+.lista .quando {
+  min-height: 1.2em;
+}
+.lista .oque strong {
+  font-weight: 500;
+}
+
+/* movimento: Park Flash */
+/* Desktop: celular fixado (5/12) ao lado do texto do passo (7/12). */
+@media (min-width: 761px) {
+  .caso .pf-palco {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: clamp(32px, 5vw, 80px);
+    text-align: left;
+  }
+  .caso .pf-palco .celular {
+    justify-self: center;
+    height: min(620px, 100%);
+  }
+  .pf-palco-texto {
+    display: grid;
+    gap: 12px;
+    align-content: center;
+  }
+  .pf-palco-texto .tour-passo > div {
+    max-width: 40ch;
+  }
+  .pf-palco-texto .tour-dots {
+    justify-content: flex-start;
+    margin-left: -11px; /* alinha o primeiro ponto visível com o texto */
+  }
+}
+
+/* Celular: carrossel nativo, sem pin. Rola na horizontal com o dedo; o
+   ScrollSmoother (smoothTouch: false) só cuida do eixo vertical. */
+.pf-carrossel {
+  margin-top: clamp(32px, 5vw, 56px);
+  margin-inline: calc(-1 * var(--gutter));
+}
+.pf-trilho {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 8px var(--gutter) 24px;
+  border-radius: 4px;
+}
+.pf-trilho::-webkit-scrollbar {
+  display: none;
+}
+.pf-trilho:focus-visible {
+  outline-offset: -4px;
+}
+.pf-lista {
+  display: flex;
+  gap: 16px;
+}
+.pf-item {
+  flex: 0 0 78%;
+  scroll-snap-align: center;
+  text-align: center;
+}
+.pf-item .celular {
+  width: min(100%, 260px);
+  margin: 0 auto 20px;
+}
+.pf-item h4 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.pf-item p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.pf-carrossel-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: var(--gutter);
+}
+.pf-carrossel-rodape .tour-dots {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-trilho {
+    scroll-behavior: auto;
   }
 }

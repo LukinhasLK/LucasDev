@@ -10,6 +10,7 @@ export const perfil = {
   sobre:
     'Estudante de ADS na UNASP, em São Paulo. Trabalho com PostgreSQL, Docker e mensageria com Kafka e RabbitMQ, e busco estágio ou vaga júnior em back-end.',
   local: 'São Paulo, SP',
+  // CONFIRMAR: está procurando vaga agora? O texto do Sobre diz "procuro estágio"; se sim, trocar para true.
   disponivel: false, // true mostra "Disponível para novos projetos" na primeira tela
   email: 'lucasrodrigues.10@icloud.com',
   github: 'https://github.com/LukinhasLK',
@@ -18,14 +19,44 @@ export const perfil = {
   curriculo: '/curriculo-lucas-rodrigues.pdf',
 }
 
+// Seção "Sobre mim". Tudo vem do currículo e do que o site já dizia.
+export const sobreMim = {
+  // CONFIRMAR: papel exato no Park Flash (back-end inteiro? sozinho ou em grupo?).
+  // Se foi em grupo: "Fiz parte do time que colocou o Park Flash em produção, cuidando de ...".
+  abertura: 'Construí a API do Park Flash em Java e Spring Boot, e ela roda em produção.',
+  paragrafos: [
+    // Currículo: formação e foco.
+    'Estudo Análise e Desenvolvimento de Sistemas na UNASP, em São Paulo. Meu foco é back-end: APIs REST, banco de dados relacional e código organizado em camadas.',
+    // Currículo: "dois anos ensinando" e "depuração de código".
+    'Há dois anos dou reforço de Java, POO e estruturas de dados para alunos da graduação. Depurar o código dos outros me obrigou a entender os fundamentos de verdade.',
+    // CONFIRMAR (pode entrar, consta no currículo): "Também fui supervisor de equipe no Hitman Park,
+    // a operação onde o Park Flash roda hoje." Depende de o Lucas confirmar que o Park Flash foi feito para lá.
+  ],
+  fatos: [
+    // CONFIRMAR: semestre atual e previsão real de conclusão (o currículo diz 5º semestre, 2026).
+    { rotulo: 'Estudo', valor: 'ADS na UNASP, conclusão prevista para 2026' },
+    // CONFIRMAR: período do reforço (2024 a 2026 no currículo; o site dizia 2024 a 2025).
+    { rotulo: 'Ensino', valor: 'Reforço de Java, desde 2024' },
+    // CONFIRMAR (opcional): { rotulo: 'Trabalho', valor: 'Supervisor no Hitman Park, 2025 a 2026' },
+    { rotulo: 'Moro em', valor: 'São Paulo, SP' },
+    // CONFIRMAR: depende de disponivel (vaga). Texto vem do resumo do currículo.
+    { rotulo: 'Procuro', valor: 'Estágio ou vaga júnior em back-end' },
+    // CONFIRMAR: formato (presencial, híbrido ou remoto) e cidades. Fica de fora até ter resposta.
+  ],
+}
+
 // Projetos principais. "metricas" são os dois números do cartão.
 export const projetos = [
   {
     nome: 'Park Flash',
     selo: 'Projeto Integrador, em produção',
+    // CONFIRMAR: papel e decisões técnicas (modelo: "Fiz [o back-end inteiro] em Java e Spring Boot: [decisão 1],
+    // [decisão 2]. Está no ar desde [data]."). Até lá, só o que o site já afirmava.
+    papel: 'Construí a API em Java e Spring Boot. O sistema está em produção.',
     resumo:
       'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
     stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'React'],
+    // CONFIRMAR: trocar "3 perfis de acesso" por dados reais (meses no ar, fichas ou turnos, usuários).
     metricas: [
       { valor: '3', legenda: 'perfis de acesso' },
       { valor: 'PDF e Excel', legenda: 'relatórios mensais' },
@@ -49,6 +80,7 @@ export const projetos = [
   {
     nome: 'Sobra',
     selo: 'Faculdade · em grupo',
+    // CONFIRMAR: os testes são JUnit? quantos? As "22 ações" são 22 endpoints? Só então entra uma linha "Testes automatizados".
     resumo:
       'App de celular para organizar o dinheiro do mês. Fiz a parte que guarda os gastos e faz as contas, com testes que conferem se tudo continua certo.',
     stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Docker'],
@@ -61,43 +93,71 @@ export const projetos = [
   },
 ]
 
+// Skills com logo: só aparecem em "Uso em projeto" se estiverem na stack de algum projeto.
+// Spring Data JPA não está na stack dos cartões, mas consta no currículo (veja usoCurriculo).
 export const skills = [
-  { camada: 'Linguagens', itens: ['Java', 'Python'] },
-  { camada: 'Frameworks', itens: ['Spring Boot', 'Quarkus', 'Spring Data JPA'] },
+  { camada: 'Linguagens', itens: ['Java'] },
+  { camada: 'Frameworks', itens: ['Spring Boot', 'Spring Data JPA'] },
   { camada: 'Dados', itens: ['PostgreSQL', 'Flyway'] },
-  { camada: 'Mensageria', itens: ['Kafka', 'RabbitMQ'] },
-  { camada: 'Infra e ferramentas', itens: ['Docker', 'Git', 'GitHub'] },
-  { camada: 'Segurança', itens: ['JWT', 'Argon2id'] },
+  { camada: 'Infra e ferramentas', itens: ['Docker'] },
+  { camada: 'Segurança', itens: ['JWT'] },
 ]
+
+// Skills do currículo sem projeto na stack dos cartões: nome do projeto onde aparecem.
+export const usoCurriculo = {
+  'Spring Data JPA': ['API REST com Spring Boot'],
+}
+
+// Currículo: "Ferramentas", "Frameworks e bibliotecas" e "Bancos de dados".
+export const tambemUso = [
+  'Spring Web', 'Hibernate', 'Bean Validation', 'Maven', 'MySQL', 'SQL', 'REST',
+  'Git', 'GitHub', 'Postman', 'Insomnia', 'IntelliJ IDEA',
+]
+
+// Currículo: "Conceitos".
+export const conceitos = ['POO', 'SOLID', 'MVC', 'Arquitetura em camadas', 'Clean Code', 'Scrum']
+
+// Currículo: "Em estudo" (Kotlin, MongoDB, T-SQL) mais o que aparecia no site sem projeto nem currículo.
+// CONFIRMAR: nível em Python, Quarkus, Kafka, RabbitMQ e Argon2id (usou em projeto ou só estudou?).
+// CONFIRMAR: JUnit, Mockito, CI, Swagger e AWS só entram se ele confirmar.
+export const estudando = ['Kotlin', 'MongoDB', 'T-SQL', 'Python', 'Quarkus', 'Kafka', 'RabbitMQ', 'Argon2id']
 
 // Da mais recente para a mais antiga. Deixe "periodo" vazio para não mostrar.
 export const trajetoria = [
   {
     tipo: 'Formação',
-    periodo: '2024 — 2026',
+    // CONFIRMAR: semestre atual e previsão real de conclusão (currículo: 5º semestre, 2026).
+    periodo: '2024 — 2026 (previsão)',
     titulo: 'Análise e Desenvolvimento de Sistemas',
     lugar: 'UNASP',
-    descricao: 'Projetos de back-end e mobile, como a API do app Sobra.',
+    descricao: 'Cursando o 5º semestre. Projetos de back-end e mobile, como a API do app Sobra.',
   },
   {
     tipo: 'Experiência',
-    periodo: '2024 — 2025',
-    titulo: 'Monitor de algoritmos',
-    lugar: 'Monitoria',
-    descricao: 'Aulas de reforço de lógica de programação e algoritmos para outros alunos.',
+    // CONFIRMAR: título, instituição e período do reforço (o site dizia "Monitor de algoritmos, 2024 a 2025";
+    // o currículo diz "Professor de Reforço, Programação Java, 2024 a 2026"). Aqui vale o currículo.
+    periodo: '2024 — 2026',
+    titulo: 'Professor de reforço, Programação Java',
+    lugar: 'Alunos de graduação',
+    descricao: 'Lógica de programação, POO, estruturas de dados e Java, com acompanhamento individual de projetos.',
   },
+  // CONFIRMAR (consta no currículo): { tipo: 'Experiência', periodo: '2025 — 2026', titulo: 'Supervisor',
+  //   lugar: 'Hitman Park', descricao: 'Supervisão da equipe e organização das rotinas da operação.' },
 ]
 
-// Cursos e certificados. "icone": java, spring, kotlin ou ia.
+// Cursos e certificados. "area": backend (Java e Spring) ou outros. "icone": java, spring, kotlin ou ia.
 // "verificar" é o link público do certificado (deixe vazio se não tiver).
 // "concluido: true" marca o curso como feito mesmo sem link.
 export const cursos = [
   {
     nome: 'Spring Boot Expert: JPA, REST, JWT, OAuth2 com Docker e AWS',
     curto: 'Spring Boot Expert',
+    area: 'backend',
     onde: 'Udemy',
     instrutor: 'Dougllas Sousa',
     icone: 'spring',
+    // CONFIRMAR: data, horas, link de verificação e se foi concluído (não consta no currículo).
+    // Se não foi concluído, trocar concluido para false e o texto vira "Em andamento".
     horas: null,
     data: '',
     verificar: '',
@@ -106,6 +166,7 @@ export const cursos = [
   {
     nome: 'Java COMPLETO: Programação Orientada a Objetos + Projetos',
     curto: 'Java COMPLETO',
+    area: 'backend',
     onde: 'Udemy',
     instrutor: 'Nelio Alves',
     icone: 'java',
@@ -116,6 +177,7 @@ export const cursos = [
   {
     nome: 'Fundamentos do Spring Boot',
     curto: 'Fundamentos do Spring Boot',
+    area: 'backend',
     onde: 'Rocketseat',
     icone: 'spring',
     horas: 2,
@@ -125,6 +187,7 @@ export const cursos = [
   {
     nome: 'Fundamentos de Java',
     curto: 'Fundamentos de Java',
+    area: 'backend',
     onde: 'Rocketseat',
     icone: 'java',
     horas: 11,
@@ -134,6 +197,7 @@ export const cursos = [
   {
     nome: 'Desenvolvimento de Aplicativos Android usando Kotlin',
     curto: 'Android com Kotlin',
+    area: 'outros',
     onde: 'Udemy',
     instrutor: 'Gabriel Ferrari',
     icone: 'kotlin',
@@ -144,6 +208,7 @@ export const cursos = [
   {
     nome: 'Engenharia de Prompt',
     curto: 'Engenharia de Prompt',
+    area: 'outros',
     onde: 'Rocketseat',
     icone: 'ia',
     horas: 2,
@@ -155,7 +220,7 @@ export const cursos = [
 // Tour do Park Flash: o celular troca de tela conforme a rolagem.
 // Cada passo pode trocar a tela do celular e, se quiser, a do computador.
 export const tourParkFlash = {
-  titulo: 'Park Flash por dentro',
+  titulo: 'Park Flash no celular',
   lead: 'Do turno ao fechamento do caixa, direto do celular de quem opera.',
   url: 'hitmanpark.com',
   passos: [
@@ -188,31 +253,34 @@ export const tourParkFlash = {
 }
 
 // O que eu faço, explicado para quem não é da área.
+// "com": tecnologias usadas na prática (os projetos são cruzados com a stack no componente).
+// "estudo": só estudo, sem projeto; aparece como "Estudando agora".
 export const especialidades = [
   {
     titulo: 'Faço o app conversar com o servidor',
     texto: 'Quando alguém toca num botão, é o back-end que recebe o pedido, faz as contas e devolve a resposta.',
-    com: 'Spring Boot, Quarkus',
+    com: ['Spring Boot'],
   },
   {
     titulo: 'Guardo os dados em ordem',
     texto: 'Fichas, pedidos e pagamentos ficam salvos num banco de dados organizado, sem nada se perder.',
-    com: 'PostgreSQL, Flyway',
+    com: ['PostgreSQL', 'Flyway'],
   },
   {
     titulo: 'Cuido de quem pode ver o quê',
     texto: 'Login com senha protegida e cada pessoa vendo só o que o cargo dela permite.',
-    com: 'JWT, Argon2id',
+    com: ['JWT'],
   },
   {
+    // CONFIRMAR: se usou Kafka ou RabbitMQ em projeto, mover de "estudo" para "com".
     titulo: 'Organizo tarefas em fila',
     texto: 'Quando chega muita coisa ao mesmo tempo, as tarefas entram numa fila e são feitas uma a uma.',
-    com: 'Kafka, RabbitMQ',
+    estudo: ['Kafka', 'RabbitMQ'],
   },
   {
     titulo: 'Deixo pronto para publicar',
     texto: 'O sistema vai empacotado do mesmo jeito para qualquer servidor, sem o famoso “na minha máquina funciona”.',
-    com: 'Docker',
+    com: ['Docker'],
   },
 ]
 
@@ -227,6 +295,7 @@ export const outrosProjetos = [
     link: 'https://github.com/LukinhasLK/Mercado-Financeiro',
   },
   {
+    // CONFIRMAR: é o mesmo sistema da Comanda Digital em outra fase? Se sim, sai desta lista.
     nome: 'Gestão de Restaurante',
     papel: 'Servidor do sistema',
     resumo: 'Controla mesas, cardápio, pedidos e pagamentos, com login separado para gerente e atendente.',

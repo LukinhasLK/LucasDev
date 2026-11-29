@@ -1,14 +1,15 @@
 import { useRef } from 'react'
 import { useRevela } from '../lib/revela'
+import ProjetoParkFlash from './ProjetoParkFlash'
 import { projetos, outrosProjetos } from '../data/perfil'
 
-// O Park Flash já aparece no topo; aqui ficam os outros projetos principais.
-const destaques = projetos.filter((p) => !/park flash/i.test(p.nome))
+// Depois do Park Flash (estudo de caso acima): Sobra primeiro, por causa de testes, Flyway e Docker.
+const destaques = ['Sobra', 'Comanda Digital'].map((nome) => projetos.find((p) => p.nome === nome)).filter(Boolean)
 
 function Cartao({ p }) {
   return (
     <article className="proj-card revela">
-      <h3>{p.nome}</h3>
+      <h4>{p.nome}</h4>
       <p className="proj-selo">{p.selo}</p>
       <dl className="proj-numeros">
         {p.metricas.map((m) => (
@@ -36,17 +37,25 @@ export default function Projetos() {
   useRevela(root)
 
   return (
-    <section className="capitulo projetos" id="projetos" ref={root}>
-      <h2 className="titulo revela">Mais projetos.</h2>
-      <p className="titulo-lead revela">Do primeiro endpoint ao sistema completo.</p>
-      <div className="proj-grade">
-        {destaques.map((p) => (
-          <Cartao key={p.nome} p={p} />
-        ))}
+    <section className="capitulo capitulo-cinza projetos" id="projetos" aria-labelledby="projetos-titulo" ref={root}>
+      <h2 className="titulo revela" id="projetos-titulo">
+        Projetos.
+      </h2>
+      <p className="titulo-lead revela">Do primeiro endpoint ao sistema em produção.</p>
+
+      <ProjetoParkFlash />
+
+      <div className="outros">
+        <h3 className="revela">Outros projetos em destaque</h3>
+        <div className="proj-grade">
+          {destaques.map((p) => (
+            <Cartao key={p.nome} p={p} />
+          ))}
+        </div>
       </div>
 
       <div className="outros">
-        <h3 className="revela">Outros projetos no GitHub</h3>
+        <h3 className="revela">Mais no GitHub</h3>
         <ul className="lista">
           {outrosProjetos.map((p) => (
             <li key={p.nome} className="revela">

@@ -1,13 +1,11 @@
 import { Component, useEffect, useRef, useState } from 'react'
-import { ScrollSmoother, ScrollTrigger, layout, navegacao, reduzMovimento, useGSAP } from './lib/gsap'
+import { ScrollSmoother, ScrollTrigger, irPara, layout, navegacao, reduzMovimento, useGSAP } from './lib/gsap'
 import Intro from './components/Intro'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
-import Especialidades from './components/Especialidades'
 import Projetos from './components/Projetos'
-import Tour from './components/Tour'
-import ParkFlashComputador from './components/ParkFlashComputador'
-import Stack from './components/Stack'
+import SobreMim from './components/SobreMim'
+import Skills from './components/Skills'
 import Trajetoria from './components/Trajetoria'
 import Certificados from './components/Certificados'
 import Contato from './components/Contato'
@@ -28,10 +26,21 @@ function RolagemSuave() {
       smoothTouch: false,
       // Foco vindo do menu não rola de novo: o irPara já rolou até o lugar certo.
       // Foco por Tab continua com a rolagem automática do smoother.
-      onFocusIn: (self, e) => e.target !== navegacao.alvo,
+      // Fora do conteúdo rolável (ex.: o link "Pular para o conteúdo") também
+      // não rola: o smoother tentaria uma posição negativa e pararia de seguir.
+      onFocusIn: (self, e) =>
+        e.target !== navegacao.alvo && !!self.content()?.contains(e.target),
     })
     smoother.scrollTop(0)
     smoother.paused(true)
+    // O wrapper é overflow hidden: âncoras/foco nativos o rolam e desalinham o conteúdo.
+    const wrapper = smoother.wrapper()
+    const zerar = () => {
+      if (wrapper.scrollTop !== 0) wrapper.scrollTop = 0
+      if (wrapper.scrollLeft !== 0) wrapper.scrollLeft = 0
+    }
+    wrapper.addEventListener('scroll', zerar, { passive: true })
+    return () => wrapper.removeEventListener('scroll', zerar)
   })
   return null
 }
@@ -66,6 +75,8 @@ export default function App() {
   const [introAtiva, setIntroAtiva] = useState(mostrarIntro)
   const [pronto, setPronto] = useState(!mostrarIntro)
   const navLogo = useRef(null)
+  const prontoRef = useRef(pronto)
+  prontoRef.current = pronto && !introAtiva
 
   const revelar = () => {
     setPronto(true)
@@ -90,6 +101,55 @@ export default function App() {
     ScrollTrigger.refresh()
     layout.sujo = false
   }, [pronto])
+
+  // Hash na carga (ex.: /#park-flash): vai ao lugar só quando o site está
+  // pronto (fora da intro) e as alturas estabilizaram.
+  useEffect(() => {
+    if (!pronto || introAtiva) return
+    const hash = location.hash
+    if (hash.length < 2) return
+    let cancelado = false
+    let t
+    const ir = () => {
+      if (cancelado) return
+      ScrollTrigger.refresh()
+      layout.sujo = false
+      irPara(hash)
+    }
+    const estavel = () => {
+      requestAnimationFrame(() => requestAnimationFrame(() => { t = setTimeout(ir, 250) }))
+    }
+    if (document.fonts?.ready) document.fonts.ready.then(estavel)
+    else estavel()
+    return () => {
+      cancelado = true
+      clearTimeout(t)
+    }
+  }, [pronto, introAtiva])
+
+  // Mudança de hash (location.hash = ..., voltar/avançar) e links internos:
+  // sempre pelo irPara, para o ScrollSmoother não dessincronizar.
+  // O irPara usa replaceState, que não dispara hashchange (sem loop).
+  useEffect(() => {
+    const aoMudar = () => {
+      if (!prontoRef.current || location.hash.length < 2) return
+      irPara(location.hash)
+    }
+    const aoClicar = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = e.target.closest?.('a[href^="#"]')
+      const href = a?.getAttribute('href')
+      if (!href || href.length < 2 || (a.target && a.target !== '_self')) return
+      e.preventDefault()
+      if (prontoRef.current) irPara(href)
+    }
+    window.addEventListener('hashchange', aoMudar)
+    document.addEventListener('click', aoClicar)
+    return () => {
+      window.removeEventListener('hashchange', aoMudar)
+      document.removeEventListener('click', aoClicar)
+    }
+  }, [])
 
   // As alturas ainda mudam depois do primeiro cálculo (fontes, imagens que
   // carregam depois). Recalcula as posições quando isso acontece, para o menu
@@ -137,11 +197,9 @@ export default function App() {
         <div id="smooth-content">
           <main id="conteudo" tabIndex={-1}>
             <Hero pronto={pronto} />
-            <Tour />
-            <ParkFlashComputador />
-            <Especialidades />
             <Projetos />
-            <Stack />
+            <SobreMim />
+            <Skills />
             <Trajetoria />
             <Certificados />
             <Contato />

@@ -1,32 +1,36 @@
-import { useRef } from 'react'
-import { useRevela } from '../lib/revela'
+import { projetosCom } from './Stack'
 import { especialidades } from '../data/perfil'
 
 // O que é back-end, em palavras simples, para quem não é da área.
 export default function Especialidades() {
-  const root = useRef(null)
-  useRevela(root)
-
   return (
-    <section className="capitulo capitulo-cinza" id="o-que-faco" ref={root}>
-      <h2 className="titulo revela">O que eu faço, em palavras simples.</h2>
-      <p className="titulo-lead revela">
-        O back-end é a parte do sistema que ninguém vê, mas que faz tudo funcionar.
-      </p>
+    <div className="skills-bloco" id="o-que-faco">
+      <h3 className="sub-titulo revela">Em palavras simples</h3>
       <ul className="esp-grade">
-        {especialidades.map((e, i) => (
-          <li key={e.titulo} className="revela">
-            <span className="esp-num" aria-hidden="true">
-              {i + 1}
-            </span>
-            <h3>{e.titulo}</h3>
-            <p>{e.texto}</p>
-            <p className="esp-com" translate="no">
-              {e.com}
-            </p>
-          </li>
-        ))}
+        {especialidades.map((e, i) => {
+          const onde = e.com ? projetosCom(e.com) : []
+          return (
+            <li key={e.titulo} className="revela">
+              <span className="esp-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h4>{e.titulo}</h4>
+              <p>{e.texto}</p>
+              {onde.length > 0 && (
+                <p className="esp-com">
+                  Onde usei: <strong>{onde.join(', ')}</strong>
+                  <span translate="no"> · {e.com.join(', ')}</span>
+                </p>
+              )}
+              {e.estudo && (
+                <p className="esp-com">
+                  Estudando agora: <span translate="no">{e.estudo.join(', ')}</span>
+                </p>
+              )}
+            </li>
+          )
+        })}
       </ul>
-    </section>
+    </div>
   )
 }

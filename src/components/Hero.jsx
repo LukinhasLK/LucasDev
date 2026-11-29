@@ -2,9 +2,7 @@ import { useRef } from 'react'
 import { gsap, irPara, reduzMovimento, ScrollSmoother, useGSAP } from '../lib/gsap'
 import Magnetic from './Magnetic'
 import Celular from './Celular'
-import { perfil, projetos, tourParkFlash } from '../data/perfil'
-
-const parkFlash = projetos.find((p) => /park flash/i.test(p.nome))
+import { perfil, tourParkFlash } from '../data/perfil'
 
 const telaCelular = [{ src: tourParkFlash.passos[0].celular, alt: tourParkFlash.passos[0].celularAlt }]
 
@@ -78,11 +76,16 @@ export default function Hero({ pronto }) {
         </div>
         <figcaption className="hero-legenda">
           Park Flash, sistema de estacionamento que construí e que está em produção.
-          {parkFlash?.link && (
-            <a className="link-azul" href={parkFlash.link} target="_blank" rel="noreferrer">
-              {parkFlash.linkTexto || 'Conhecer'} <span className="seta" aria-hidden="true">›</span>
-            </a>
-          )}
+          <a
+            className="link-azul"
+            href="#park-flash"
+            onClick={(e) => {
+              e.preventDefault()
+              irPara('#park-flash')
+            }}
+          >
+            Ver por dentro <span className="seta" aria-hidden="true">›</span>
+          </a>
         </figcaption>
       </figure>
     </section>

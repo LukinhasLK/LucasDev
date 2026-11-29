@@ -6,13 +6,12 @@ import { perfil } from '../data/perfil'
 import { GITHUB } from './icones'
 
 const LINKS = [
-  ['#park-flash', 'Park Flash'],
   ['#projetos', 'Projetos'],
-  ['#stack', 'Stack'],
+  ['#sobre', 'Sobre'],
+  ['#skills', 'Skills'],
   ['#trajetoria', 'Trajetória'],
-  ['#certificados', 'Certificados'],
+  ['#cursos', 'Cursos'],
 ]
-
 export default function Nav({ logoRef, pronto }) {
   const root = useRef(null)
   const botao = useRef(null)
