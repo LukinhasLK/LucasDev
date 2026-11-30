@@ -113,9 +113,11 @@ function PalavraTroca({ opcoes, descrito, aoTrocar, ref }) {
     const novas = montarLetras(texto.current, novo.texto)
     const r1 = b.getBoundingClientRect()
     const rNovas = novas.map((el) => el.getBoundingClientRect())
-    // Se a pílula mudou de linha (celular), letras voando entre linhas viram ruído:
-    // nada desliza, a palavra nova só aparece no lugar (fade + blur curto).
-    const pulou = Math.abs(r1.left - r0.left) > 2 || Math.abs(r1.top - r0.top) > 2
+    // Frase centrada: a linha reflui enquanto a largura da pílula anima, então a
+    // pílula anda junto. Tudo é medido RELATIVO à pílula (r0 antes, r1 depois) e as
+    // letras andam com ela. Só se ela mudou de LINHA (celular) letras voando entre
+    // linhas viram ruído: nada desliza, a palavra nova só aparece (fade + blur curto).
+    const pulou = Math.abs(r1.top - r0.top) > 2
     const pares = pulou
       ? []
       : parear(
@@ -125,7 +127,8 @@ function PalavraTroca({ opcoes, descrito, aoTrocar, ref }) {
     const usadasVelhas = new Set(pares.map(([i]) => i))
     const usadasNovas = new Set(pares.map(([, j]) => j))
 
-    // Letras que saem: cópias fantasmas no lugar antigo (camada absoluta no botão).
+    // Letras que saem: cópias fantasmas no lugar antigo (camada absoluta no botão,
+    // que no início da troca ainda tem a largura e a posição antigas: r0).
     const camada = document.createElement('span')
     camada.className = 'tk-fantasmas'
     camada.setAttribute('aria-hidden', 'true')
@@ -135,8 +138,8 @@ function PalavraTroca({ opcoes, descrito, aoTrocar, ref }) {
       const f = document.createElement('span')
       f.className = 'tk-c tk-f'
       f.textContent = v.ch
-      f.style.left = `${v.r.left - r1.left}px`
-      f.style.top = `${v.r.top - r1.top}px`
+      f.style.left = `${v.r.left - r0.left}px`
+      f.style.top = `${v.r.top - r0.top}px`
       camada.append(f)
       fantasmas.push(f)
     })
@@ -157,17 +160,21 @@ function PalavraTroca({ opcoes, descrito, aoTrocar, ref }) {
     })
 
     // Pílula: largura (e altura, se a palavra quebrar em 2 linhas no celular).
-    tl.fromTo(
-      b,
-      { width: r0.width, height: r0.height },
-      { width: r1.width, height: r1.height, duration: SLIDE, ease: 'power3.out', clearProps: 'width,height' },
-      0,
-    )
+    // Se ela muda de linha, animar a largura faria a quebra pular no MEIO da troca:
+    // aí ela vai direto para o tamanho final e só as letras novas entram.
+    if (!pulou) {
+      tl.fromTo(
+        b,
+        { width: r0.width, height: r0.height },
+        { width: r1.width, height: r1.height, duration: SLIDE, ease: 'power3.out', clearProps: 'width,height' },
+        0,
+      )
+    }
 
     // Letras em comum deslizam do lugar antigo para o novo.
     pares.forEach(([i, j]) => {
-      const dx = velhas[i].r.left - rNovas[j].left
-      const dy = velhas[i].r.top - rNovas[j].top
+      const dx = velhas[i].r.left - r0.left - (rNovas[j].left - r1.left)
+      const dy = velhas[i].r.top - r0.top - (rNovas[j].top - r1.top)
       if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return
       tl.fromTo(novas[j], { x: dx, y: dy }, { x: 0, y: 0, duration: SLIDE, ease: 'power3.out' }, 0)
     })

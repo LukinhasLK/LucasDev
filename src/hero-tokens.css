@@ -8,7 +8,24 @@
   letter-spacing: -0.025em;
   line-height: 1.34;
   text-wrap: wrap; /* sem balance: a quebra não pode pular enquanto a pílula anima */
+  text-align: center; /* a linha reflui ao centro enquanto a largura da pílula anima */
+  width: 100%;
+  max-width: 20.5em;
+  margin-inline: auto;
   container-type: inline-size; /* 100cqi = largura do h1 (limite da palavra longa) */
+}
+/* Linhas fixas no desktop, como no graphicalui.com: "Construo [o quê]" / "em [linguagem]
+   e [framework]," / "com [banco].". Cada grupo não quebra e não cabe ao lado do outro,
+   então uma troca nunca muda a quebra no meio da animação: a linha só re-centra, suave.
+   No celular os grupos voltam a quebrar normalmente (a pílula que pula de linha só
+   aparece no lugar novo, ver PalavraTroca). */
+.hero .hl-g {
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .hero .hl-g {
+    white-space: normal;
+  }
 }
 
 .tk {

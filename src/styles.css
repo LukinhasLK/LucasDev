@@ -605,11 +605,38 @@ h3 {
   padding-top: calc(var(--nav-h) + 72px);
   padding-bottom: var(--section);
 }
+.hero {
+  text-align: center;
+}
+/* Coluna única centrada (como o graphicalui.com): Perdidinho em cima, depois a frase. */
 .hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 48px;
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-col {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero .eyebrow,
+.hero .hint,
+.hero .hero-ctas {
+  justify-content: center;
+}
+.hero .hint {
+  text-wrap: balance;
+}
+/* Dica: o ícone acompanha a primeira linha do texto quando ele quebra (celular). */
+.hero .hint {
+  display: block;
+}
+.hero .hint svg {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 8px;
 }
 .eyebrow {
   color: var(--ink-2);
@@ -841,14 +868,14 @@ h3 {
 
 /* Perdidinho grande do Hero (o desenho vem do componente; aqui só o espaço dele) */
 .hero-mascote {
-  justify-self: end;
-  width: 220px;
+  width: 124px;
+  margin-bottom: 12px;
 }
 .mascote-btn {
   display: grid;
   place-items: center;
-  width: 220px;
-  height: 220px;
+  width: 124px;
+  height: 124px;
   padding: 0;
   border: 0;
   background: none;
@@ -863,19 +890,13 @@ h3 {
   .hero {
     padding-top: calc(var(--nav-h) + 40px);
   }
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
   .hero-mascote {
-    order: -1;
-    width: 96px;
-    margin-bottom: 8px;
-    justify-self: end;
+    width: 88px;
+    margin-bottom: 4px;
   }
   .mascote-btn {
-    width: 96px;
-    height: 96px;
+    width: 88px;
+    height: 88px;
   }
 }
 

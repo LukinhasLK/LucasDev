@@ -40,10 +40,14 @@ const SLOTS = [
 ]
 const fraseDe = ([a, b, c, d]) => `${hero.prefixo} ${a} em ${b} e ${c}, com ${d}.`
 
-// Ciclo automático: começa 2,5 s depois da entrada, uma troca a cada 2,8 s, em ordem.
+// Ciclo automático: começa 2,5 s depois da entrada, uma troca a cada 2,8 s, em ordem,
+// sem limite enquanto o Hero está na tela. Depois de um toque do visitante, espera 4 s.
+// WCAG 2.2.2: pausa com ponteiro/foco do teclado na frase; não roda em movimento reduzido.
 const AUTO_INICIO = 2500
 const AUTO_PASSO = 2800
-const AUTO_MAX = 12 // três voltas pelos quatro tokens e para (WCAG 2.2.2: nada se mexe para sempre)
+const AUTO_PAUSA_TOQUE = 4000
+// Sem ciclo (movimento reduzido / ?estatico), a dica volta a ser só o convite ao toque.
+const DICA = reduzMovimento ? hero.dica : 'As palavras trocam sozinhas. Toque numa para trocar agora.'
 
 gsap.registerPlugin(SplitText)
 
@@ -85,14 +89,14 @@ function desfazerSplit(titulo, split) {
 }
 
 // Primeira tela: frase gigante com chips de tecnologia e palavra trocável,
-// dica, chamadas, linha de prova e o Perdidinho grande ao lado.
+// dica, chamadas e linha de prova numa coluna centrada, com o Perdidinho em cima.
 export default function Hero({ pronto }) {
   const root = useRef(null)
   const mascote = useRef(null)
   const titulo = useRef(null)
   const tokens = useRef([])
   const atuais = useRef(SLOTS.map((o) => o[0].texto))
-  const pararAuto = useRef(null)
+  const adiarAuto = useRef(null)
   const [anuncio, setAnuncio] = useState('')
 
   // Altura do h1 reservada para a combinação mais longa (fontes prontas e a cada resize).
@@ -116,29 +120,29 @@ export default function Hero({ pronto }) {
   }, [])
 
   // Ciclo automático (como no graphicalui.com): um token por vez, em ordem.
-  // Pausa com ponteiro ou foco dentro do h1, aba escondida ou Hero fora da tela;
-  // para de vez no primeiro clique do visitante. Movimento reduzido: não roda.
+  // Roda sem parar; pausa com ponteiro ou foco do teclado dentro do h1, aba escondida
+  // ou Hero fora da tela. Um toque troca na hora e o ciclo volta 4 s depois.
+  // Movimento reduzido: não roda.
   useEffect(() => {
     if (reduzMovimento || !pronto) return
     const h1 = titulo.current
     const secao = root.current
     let timer = 0
     let proximo = 0
-    let feitas = 0
     let parado = false
+    let pausaAte = 0
     let ponteiro = false
     let foco = false
     let visivel = true
     const pode = () => !parado && !ponteiro && !foco && visivel && !document.hidden
     const agendar = (ms) => {
       clearTimeout(timer)
-      if (pode()) timer = setTimeout(passo, ms)
+      if (pode()) timer = setTimeout(passo, Math.max(ms, pausaAte - performance.now()))
     }
     function passo() {
       if (!pode()) return
       tokens.current[proximo]?.avancar('auto')
       proximo = (proximo + 1) % SLOTS.length
-      if (++feitas >= AUTO_MAX) parado = true
       agendar(AUTO_PASSO)
     }
     const retomar = () => agendar(AUTO_PASSO)
@@ -155,17 +159,24 @@ export default function Hero({ pronto }) {
     const tirar = [
       on(h1, 'pointerenter', () => { ponteiro = true; clearTimeout(timer) }),
       on(h1, 'pointerleave', () => { ponteiro = false; retomar() }),
-      on(h1, 'focusin', () => { foco = true; clearTimeout(timer) }),
+      // Só foco de teclado pausa: o foco que o clique deixa no botão não pode travar o ciclo.
+      on(h1, 'focusin', (e) => {
+        if (!e.target.matches?.(':focus-visible')) return
+        foco = true
+        clearTimeout(timer)
+      }),
       on(h1, 'focusout', (e) => {
-        if (h1.contains(e.relatedTarget)) return
+        if (!foco || h1.contains(e.relatedTarget)) return
         foco = false
         retomar()
       }),
       on(document, 'visibilitychange', () => (document.hidden ? clearTimeout(timer) : retomar())),
     ]
-    pararAuto.current = () => {
-      parado = true
-      clearTimeout(timer)
+    // Toque do visitante: o próximo passo automático continua do token seguinte ao tocado.
+    adiarAuto.current = (slot) => {
+      pausaAte = performance.now() + AUTO_PAUSA_TOQUE
+      proximo = (slot + 1) % SLOTS.length
+      agendar(AUTO_PAUSA_TOQUE)
     }
     // Entrada (~1,3 s depois de pronto) + 2,5 s.
     agendar(1300 + AUTO_INICIO)
@@ -174,7 +185,7 @@ export default function Hero({ pronto }) {
       clearTimeout(timer)
       io.disconnect()
       tirar.forEach((f) => f())
-      pararAuto.current = null
+      adiarAuto.current = null
     }
   }, [pronto])
 
@@ -271,14 +282,14 @@ export default function Hero({ pronto }) {
   )
 
   // Cada troca (do visitante ou automática) alegra o Perdidinho, que olha para o token.
-  // Só a troca do visitante é anunciada ao leitor de tela e para o ciclo automático.
+  // Só a troca do visitante é anunciada ao leitor de tela (e adia o ciclo automático).
   const aoTrocar = (slot) => (texto, alvo, origem) => {
     atuais.current[slot] = texto
     const frase = fraseDe(atuais.current)
     titulo.current?.setAttribute('aria-label', frase)
     emitir('humor', { destino: 'hero', humor: 'happy', alvo })
     if (origem === 'usuario') {
-      pararAuto.current?.()
+      adiarAuto.current?.(slot)
       setAnuncio(frase)
     }
   }
@@ -296,20 +307,43 @@ export default function Hero({ pronto }) {
   return (
     <section className="hero" id="inicio" aria-labelledby="hero-titulo" ref={root}>
       <div className="wrap hero-grid">
-        <div>
+        <div className="hero-mascote hero-anim" data-destino="hero">
+          <button
+            type="button"
+            className="mascote-btn"
+            aria-label="Perdidinho, o mascote: tocar para ele acenar"
+          >
+            <Perdidinho ref={mascote} className="hero-mini" />
+          </button>
+        </div>
+        <div className="hero-col">
           <p className="eyebrow mono hero-anim">
-            <span className="tag">{perfil.nome}</span> {perfil.rotulo}
+            <span className="tag">{perfil.nome}</span>{' '}
+              {/* Cada parte do rótulo inteira: no celular quebra no "·", nunca em "back-end". */}
+              <span>
+                {perfil.rotulo.split(' · ').map((parte, i) => (
+                  <span key={parte}>
+                    {i > 0 && ' · '}
+                    <span className="nw">{parte}</span>
+                  </span>
+                ))}
+              </span>
           </p>
           <h1 className="hero-title" id="hero-titulo" ref={titulo} aria-label={fraseDe(SLOTS.map((o) => o[0].texto))}>
-            {hero.prefixo} {token(0)} em {token(1)} e <span className="nw">{token(2)},</span> com{' '}
-            <span className="nw">{token(3)}.</span>
+            {hero.prefixo} {token(0)}{' '}
+            <span className="hl-g">
+              em {token(1)} e <span className="nw">{token(2)},</span>
+            </span>{' '}
+            <span className="hl-g">
+              com <span className="nw">{token(3)}.</span>
+            </span>
           </h1>
           <p className="hero-sub hero-anim">
             <strong>{hero.subfrase}</strong>
           </p>
           <p className="hint mono hero-anim" id="hero-dica">
             <Trocar />
-            {hero.dica}
+            {DICA}
           </p>
           <p className="sr-only" aria-live="polite">
             {anuncio}
@@ -342,15 +376,6 @@ export default function Hero({ pronto }) {
               {perfil.prova}
             </a>
           </p>
-        </div>
-        <div className="hero-mascote hero-anim" data-destino="hero">
-          <button
-            type="button"
-            className="mascote-btn"
-            aria-label="Perdidinho, o mascote: tocar para ele acenar"
-          >
-            <Perdidinho ref={mascote} className="hero-mini" />
-          </button>
         </div>
       </div>
     </section>
