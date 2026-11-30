@@ -11,8 +11,8 @@ export const perfil = {
   prova: 'Park Flash, sistema de gestão de estacionamentos.',
   sobre: 'Estudante de ADS na UNASP, em São Paulo. Procuro estágio ou vaga júnior em back-end.',
   local: 'São Paulo, SP',
-  // CONFIRMAR: está procurando vaga agora? O texto do Sobre diz "procuro estágio"; se sim, trocar para true.
-  disponivel: false, // true mostra "Disponível para novos projetos" na primeira tela
+  // Confirmado pelo Lucas (30/11/2026): procura estágio ou vaga júnior.
+  disponivel: true, // true mostra "Disponível para novos projetos" na primeira tela
   // O endereço fica em duas partes e só é montado no clique (veja montarEmail).
   emailUsuario: 'lucasrodrigues.10',
   emailDominio: 'icloud.com',
@@ -39,7 +39,7 @@ export const hero = {
 // Perguntas rápidas do Contato: só respostas que já estão no perfil.
 export const faq = [
   { pergunta: 'Onde você estuda?', resposta: 'ADS na UNASP, conclusão prevista para 2026.' },
-  { pergunta: 'O que você procura?', resposta: 'Estágio ou vaga júnior em back-end.' },
+  { pergunta: 'O que você procura?', resposta: 'Estágio ou vaga júnior em back-end, presencial ou híbrido.' },
   { pergunta: 'Onde você mora?', resposta: 'São Paulo, SP.' },
 ]
 
@@ -60,13 +60,11 @@ export const sobreMim = {
   fatos: [
     // CONFIRMAR: semestre atual e previsão real de conclusão (o currículo diz 5º semestre, 2026).
     { rotulo: 'Estudo', valor: 'ADS na UNASP, conclusão prevista para 2026' },
-    // CONFIRMAR: período do reforço (2024 a 2026 no currículo; o site dizia 2024 a 2025).
-    { rotulo: 'Ensino', valor: 'Reforço de Java, desde 2024' },
+    { rotulo: 'Ensino', valor: 'Reforço de Java, de 2024 a 2026' },
     // CONFIRMAR (opcional): { rotulo: 'Trabalho', valor: 'Supervisor no Hitman Park, 2025 a 2026' },
     { rotulo: 'Moro em', valor: 'São Paulo, SP' },
-    // CONFIRMAR: depende de disponivel (vaga). Texto vem do resumo do currículo.
     { rotulo: 'Procuro', valor: 'Estágio ou vaga júnior em back-end' },
-    // CONFIRMAR: formato (presencial, híbrido ou remoto) e cidades. Fica de fora até ter resposta.
+    { rotulo: 'Formato', valor: 'Presencial ou híbrido, em São Paulo' },
   ],
 }
 
@@ -81,11 +79,31 @@ export const projetos = [
     resumo:
       'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
     stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'React'],
-    // CONFIRMAR: trocar "3 perfis de acesso" por dados reais (meses no ar, fichas ou turnos, usuários).
+    // Números medidos na árvore de trabalho do back-end (ParkFlash/backend), em 2026-11-30:
+    // 81 = linhas com @Get/Post/Put/Delete/PatchMapping nos 11 controllers (src/main);
+    // 16 = arquivos .sql em src/main/resources/db/migration (Flyway; o "32" inicial contava target/ também);
+    // ATENÇÃO: parte disso ainda não estava commitada (HEAD faee57b: 30 endpoints, 15 testes, 1 migration). Commitar antes de publicar.
+    // 42 = anotações @Test em src/test (JUnit 5, AssertJ, Mockito/MockMvc), em 5 classes.
     metricas: [
-      { valor: '3', legenda: 'perfis de acesso' },
+      { valor: '81', legenda: 'endpoints REST' },
+      { valor: '16', legenda: 'migrations Flyway' },
+      { valor: '42', legenda: 'testes automatizados' },
       { valor: 'PDF e Excel', legenda: 'relatórios mensais' },
     ],
+    // Trecho real e literal de backend/src/main/java/com/parkflash/config/SecurityConfig.java
+    // (linhas cortadas com "// ..."). Sem segredos nem dados pessoais.
+    codigo: {
+      arquivo: 'backend/src/main/java/com/parkflash/config/SecurityConfig.java',
+      linguagem: 'java',
+      legenda: 'Regras de acesso por nível (Proprietário, Gerente, Operador) definidas no servidor; tudo que não foi liberado é negado.',
+      trecho: `.authorizeHttpRequests(auth -> auth
+        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+        // ...
+        .requestMatchers("/api/usuarios/**", "/api/unidades/*/auditoria", "/api/relatorios/divisao-lucro").hasRole(PROPRIETARIO)
+        .requestMatchers("/api/notificacoes/**", "/api/despesas/**", "/api/relatorios/**", "/api/pagamentos-manobristas/**", "/api/eventos/**", "/api/escalas/**").hasAnyRole(GESTAO)
+        // ...
+        .anyRequest().denyAll())`,
+    },
     link: 'https://hitmanpark.com/conheca',
     linkTexto: 'Conhecer o produto',
     // Painel "configurações" do mosaico (só fatos do projeto). "ligado" vira o interruptor.

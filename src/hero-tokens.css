@@ -1,0 +1,124 @@
+/* ───────────── Tokens da frase do Hero ─────────────
+   Pílula cinza-clara + adesivo inclinado + palavra (PalavraTroca.jsx).
+   Seletores com .hero na frente: este arquivo entra no bundle antes do styles.css. */
+
+.hero .hero-title {
+  font-size: clamp(30px, 3.9vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.34;
+  text-wrap: wrap; /* sem balance: a quebra não pode pular enquanto a pílula anima */
+  container-type: inline-size; /* 100cqi = largura do h1 (limite da palavra longa) */
+}
+
+.tk {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  white-space: nowrap; /* adesivo e palavra sempre lado a lado */
+  margin: 0 0.04em;
+  padding: 0.03em 0.3em 0.03em 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 1.16;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0.62em;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+/* Área de toque mínima de 44 px na vertical, sem mudar o desenho. */
+.tk::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: min(0px, calc(50% - 22px));
+  bottom: min(0px, calc(50% - 22px));
+}
+.tk-bg {
+  position: absolute;
+  inset: 0 0 0 0.5em; /* o adesivo passa por cima da borda esquerda */
+  border-radius: inherit;
+  background: #efeee9;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.tk:hover .tk-bg {
+  background: #e5e3dc;
+}
+.tk:active .tk-bg {
+  transform: scale(0.97);
+}
+.tk:focus-visible {
+  outline: 3px solid var(--ok);
+  outline-offset: 3px;
+}
+
+/* Janela do adesivo: todos os adesivos do token ficam empilhados, só o .is-on aparece. */
+.tk-ic {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  width: 1.08em;
+  height: 1.08em;
+  margin: 0.04em 0.16em 0 0;
+}
+.tk-st {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: rotate(var(--giro, 0deg));
+  opacity: 0;
+  visibility: hidden;
+}
+.tk-st.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+.tk-st svg {
+  width: 86%;
+  height: 86%;
+  overflow: visible;
+  filter: drop-shadow(0 0.03em 0.05em rgb(20 20 19 / 0.22));
+}
+.ad-contorno * {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: calc(var(--c) + var(--sw, 0));
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Palavra: um span por letra (o morph mexe em cada uma). */
+.tk-txt {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: normal; /* "relatórios em PDF e Excel" quebra dentro da pílula no celular */
+  max-width: calc(100cqi - 1.7em);
+  font-kerning: none;
+}
+.tk-p {
+  white-space: nowrap;
+}
+.tk-c {
+  display: inline-block;
+  white-space: pre;
+}
+.tk.is-trocando .tk-c {
+  will-change: transform, opacity;
+}
+.tk-fantasmas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tk-f {
+  position: absolute;
+}

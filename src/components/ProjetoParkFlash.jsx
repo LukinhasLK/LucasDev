@@ -14,7 +14,9 @@ gsap.registerPlugin(DrawSVGPlugin, ScrambleTextPlugin)
 // e o terminal com a resposta de GET /projetos/park-flash.
 const pf = projetos.find((p) => /park flash/i.test(p.nome))
 const [passo1, passo2, passo3] = tour.passos
-const [metricaGrande, metricaPequena] = pf.metricas
+const [metricaGrande, ...metricasMenores] = pf.metricas
+const formatos = pf.metricas.find((m) => /pdf/i.test(m.valor))
+const { codigo } = pf
 const slug = pf.nome.toLowerCase().replace(/\s+/g, '-')
 const COMANDO = `GET /projetos/${slug}`
 const DADOS = {
@@ -79,7 +81,7 @@ export function decodificarAoEntrar(raiz, { atraso = 0 } = {}) {
 const CAMADAS = [
   { nome: 'Cliente', nota: `O app, no computador ou no celular, pede os dados do ${pf.nome}.` },
   { nome: 'Controller', nota: 'Recebe o pedido e confere o login por perfil de acesso.' },
-  { nome: 'Service', nota: `Aplica as regras: caixa de cada turno e relatórios do mês em ${metricaPequena.valor}.` },
+  { nome: 'Service', nota: `Aplica as regras: caixa de cada turno e relatórios do mês em ${formatos.valor}.` },
   { nome: 'Repository', nota: 'Busca as fichas de cada turno, com tickets, caixa e equipe.' },
   { nome: 'PostgreSQL', nota: 'Guarda turnos, veículos, caixa e pagamento da equipe.' },
 ]
@@ -262,6 +264,56 @@ function animarViagem(vj, sinal) {
   return mm
 }
 
+// ───── Trecho de código real ─────
+// Coloração simples por regex (sem dependência): comentário, texto entre aspas, anotação/método e constante.
+const TOKEN = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(\.[a-z][A-Za-z]*(?=\())|(\b[A-Z][A-Z_]{3,}\b)/gm
+function colorir(linha) {
+  const partes = []
+  let ultimo = 0
+  for (const m of linha.matchAll(TOKEN)) {
+    if (m.index > ultimo) partes.push(linha.slice(ultimo, m.index))
+    const classe = m[1] ? 'tk-c' : m[2] ? 'tk-s' : m[3] ? 'tk-m' : 'tk-k'
+    partes.push(
+      <span className={classe} key={m.index}>
+        {m[0]}
+      </span>,
+    )
+    ultimo = m.index + m[0].length
+  }
+  if (ultimo < linha.length) partes.push(linha.slice(ultimo))
+  return partes
+}
+
+function CartaoCodigo() {
+  const linhas = codigo.trecho.split('\n')
+  const nome = codigo.arquivo.split('/').pop()
+  return (
+    <figure className="cod" aria-labelledby="cod-legenda">
+      <div className="cod-bar mono">
+        <span className="cod-arq" translate="no">
+          {nome}
+        </span>
+        <span className="cod-lang" translate="no">
+          {codigo.linguagem}
+        </span>
+      </div>
+      <pre className="cod-pre" tabIndex={0} aria-label={`Código de ${nome}`}>
+        <code translate="no">
+          {linhas.map((l, i) => (
+            <span className="cod-l" key={i}>
+              {colorir(l)}
+              {'\n'}
+            </span>
+          ))}
+        </code>
+      </pre>
+      <figcaption className="cod-leg" id="cod-legenda">
+        {codigo.legenda} <span className="mono" translate="no">{codigo.arquivo}</span>
+      </figcaption>
+    </figure>
+  )
+}
+
 function Celular({ passo, classe }) {
   return (
     <figure className={`piece ${classe}`} tabIndex={0}>
@@ -385,9 +437,15 @@ export default function ProjetoParkFlash() {
               </span>
               <span className="metric-l">{metricaGrande.legenda}</span>
             </div>
-            <div className="metric">
-              <span className="metric-v metric-v--sm">{metricaPequena.valor}</span>
-              <span className="metric-l">{metricaPequena.legenda}</span>
+            <div className="metric-resto">
+              {metricasMenores.map((m) => (
+                <div className="metric" key={m.legenda}>
+                  <span className="metric-v metric-v--sm">
+                    <Decodifica texto={m.valor} />
+                  </span>
+                  <span className="metric-l">{m.legenda}</span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -425,6 +483,8 @@ export default function ProjetoParkFlash() {
           </div>
         </div>
       </div>
+
+      <CartaoCodigo />
 
       <Viagem />
 

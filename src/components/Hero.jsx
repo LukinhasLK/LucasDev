@@ -4,29 +4,70 @@ import { gsap, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
 import '../efeitos-texto.css'
 import { useOlharDoPonteiro } from '../lib/useOlharDoPonteiro'
 import BotaoEmail from './BotaoEmail'
-import Chip from './Chip'
-import { COR_TEC } from './IconeTec'
 import Magnetic from './Magnetic'
 import PalavraTroca from './PalavraTroca'
 import Perdidinho from './Perdidinho'
 import { SetaBaixo, Trocar } from './Glifos'
-import { projetosCom } from '../lib/uso'
 import { alegrar } from './perdidinhoGestos'
 import { emitir, ouvir } from '../lib/reacoes'
 import { hero, perfil } from '../data/perfil'
 
-// Chip de cada tecnologia: a cor sai do mapa de preenchimentos (amber, coral, blue).
-const CHAVE_COR = { 'var(--amber)': 'amber', 'var(--coral)': 'coral', 'var(--blue)': 'blue' }
+// Os quatro tokens da frase. Só fatos do perfil.js:
+//  - o quê: hero.trocas (Park Flash: logins por perfil e relatórios em PDF e Excel);
+//  - linguagem: Java (Park Flash) / Java 21 (Sobra, Gestão de Restaurante);
+//  - framework: Spring Boot (todos) / Spring Data JPA (skills + usoCurriculo);
+//  - com: PostgreSQL, Flyway e Docker (os três juntos com Java 21 e Spring Boot no Sobra).
+// SQL Server ficou de fora: o único projeto com ele (Mercado Financeiro) não usa Java nem Spring.
+// "giro" é a inclinação do adesivo, em graus.
+const ICONES_TROCA = ['api', 'login', 'relatorio']
+const GIROS_TROCA = [-7, 6, -4]
 const [tec1, tec2, tec3] = hero.tecnologias
-const usoDe = (nome) => projetosCom([nome]).join(', ')
-const corDe = (nome) => CHAVE_COR[COR_TEC[nome]] || 'blue'
-const fraseCom = (troca) => hero.frase.replace('{troca}', troca)
+const SLOTS = [
+  hero.trocas.map((texto, i) => ({ texto, icone: ICONES_TROCA[i] || 'api', giro: GIROS_TROCA[i] ?? 0 })),
+  [
+    { texto: tec1, icone: tec1, giro: 5 },
+    { texto: 'Java 21', icone: 'Java 21', giro: -8 },
+  ],
+  [
+    { texto: tec2, icone: tec2, giro: -6 },
+    { texto: 'Spring Data JPA', icone: 'Spring Data JPA', giro: 7 },
+  ],
+  [
+    { texto: tec3, icone: tec3, giro: 6 },
+    { texto: 'Flyway', icone: 'Flyway', giro: -5 },
+    { texto: 'Docker', icone: 'Docker', giro: 4 },
+  ],
+]
+const fraseDe = ([a, b, c, d]) => `${hero.prefixo} ${a} em ${b} e ${c}, com ${d}.`
+
+// Ciclo automático: começa 2,5 s depois da entrada, uma troca a cada 2,8 s, em ordem.
+const AUTO_INICIO = 2500
+const AUTO_PASSO = 2800
+const AUTO_MAX = 12 // três voltas pelos quatro tokens e para (WCAG 2.2.2: nada se mexe para sempre)
 
 gsap.registerPlugin(SplitText)
 
-// Palavra trocável e chips são nós do React (refs, eventos): o SplitText os trata
-// como unidades e nunca entra neles.
-const UNIDADES = '.sw, .nw, .chip'
+// Tokens são nós do React (refs, eventos): o SplitText os trata como unidades e nunca entra neles.
+const UNIDADES = '.tk, .nw'
+
+// Reserva no h1 a altura da combinação mais longa (a opção mais comprida de cada token),
+// para a troca nunca empurrar o resto da página. Mede um clone invisível.
+function reservarAltura(h1) {
+  if (!h1 || h1.querySelector('.hl-mask')) return // durante a entrada o h1 está dividido
+  const clone = h1.cloneNode(true)
+  clone.removeAttribute('id')
+  clone.setAttribute('aria-hidden', 'true')
+  clone.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${h1.clientWidth}px;min-height:0`
+  clone.querySelectorAll('.tk').forEach((tk, i) => {
+    tk.style.width = tk.style.height = ''
+    tk.querySelector('.tk-fantasmas')?.remove()
+    const maior = SLOTS[i].reduce((a, o) => (o.texto.length > a.length ? o.texto : a), '')
+    tk.querySelector('.tk-txt').textContent = maior
+  })
+  h1.parentElement.append(clone)
+  h1.style.minHeight = `${Math.ceil(clone.offsetHeight)}px`
+  clone.remove()
+}
 
 // Desfaz o split SEM innerHTML (o revert do SplitText recriaria o botão e os chips,
 // e o React perderia refs e eventos): devolve os nós de cada linha ao h1 e solta as
@@ -49,7 +90,93 @@ export default function Hero({ pronto }) {
   const root = useRef(null)
   const mascote = useRef(null)
   const titulo = useRef(null)
+  const tokens = useRef([])
+  const atuais = useRef(SLOTS.map((o) => o[0].texto))
+  const pararAuto = useRef(null)
   const [anuncio, setAnuncio] = useState('')
+
+  // Altura do h1 reservada para a combinação mais longa (fontes prontas e a cada resize).
+  useEffect(() => {
+    const h1 = titulo.current
+    let vivo = true
+    document.fonts.ready.then(() => vivo && reservarAltura(h1))
+    let largura = 0
+    const ro = new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width)
+      if (w === largura) return
+      largura = w
+      reservarAltura(h1)
+    })
+    ro.observe(h1.parentElement)
+    return () => {
+      vivo = false
+      ro.disconnect()
+      h1.style.minHeight = ''
+    }
+  }, [])
+
+  // Ciclo automático (como no graphicalui.com): um token por vez, em ordem.
+  // Pausa com ponteiro ou foco dentro do h1, aba escondida ou Hero fora da tela;
+  // para de vez no primeiro clique do visitante. Movimento reduzido: não roda.
+  useEffect(() => {
+    if (reduzMovimento || !pronto) return
+    const h1 = titulo.current
+    const secao = root.current
+    let timer = 0
+    let proximo = 0
+    let feitas = 0
+    let parado = false
+    let ponteiro = false
+    let foco = false
+    let visivel = true
+    const pode = () => !parado && !ponteiro && !foco && visivel && !document.hidden
+    const agendar = (ms) => {
+      clearTimeout(timer)
+      if (pode()) timer = setTimeout(passo, ms)
+    }
+    function passo() {
+      if (!pode()) return
+      tokens.current[proximo]?.avancar('auto')
+      proximo = (proximo + 1) % SLOTS.length
+      if (++feitas >= AUTO_MAX) parado = true
+      agendar(AUTO_PASSO)
+    }
+    const retomar = () => agendar(AUTO_PASSO)
+    const on = (alvo, tipo, fn) => {
+      alvo.addEventListener(tipo, fn)
+      return () => alvo.removeEventListener(tipo, fn)
+    }
+    const io = new IntersectionObserver(([e]) => {
+      visivel = e.isIntersecting
+      if (visivel) retomar()
+      else clearTimeout(timer)
+    }, { threshold: 0.2 })
+    io.observe(secao)
+    const tirar = [
+      on(h1, 'pointerenter', () => { ponteiro = true; clearTimeout(timer) }),
+      on(h1, 'pointerleave', () => { ponteiro = false; retomar() }),
+      on(h1, 'focusin', () => { foco = true; clearTimeout(timer) }),
+      on(h1, 'focusout', (e) => {
+        if (h1.contains(e.relatedTarget)) return
+        foco = false
+        retomar()
+      }),
+      on(document, 'visibilitychange', () => (document.hidden ? clearTimeout(timer) : retomar())),
+    ]
+    pararAuto.current = () => {
+      parado = true
+      clearTimeout(timer)
+    }
+    // Entrada (~1,3 s depois de pronto) + 2,5 s.
+    agendar(1300 + AUTO_INICIO)
+    return () => {
+      parado = true
+      clearTimeout(timer)
+      io.disconnect()
+      tirar.forEach((f) => f())
+      pararAuto.current = null
+    }
+  }, [pronto])
 
   // Olhos seguem o ponteiro (o hook já não faz nada com movimento reduzido).
   useOlharDoPonteiro(mascote)
@@ -70,7 +197,7 @@ export default function Hero({ pronto }) {
 
   // Ao carregar, o Perdidinho grande olha para a palavra trocável.
   useEffect(() => {
-    const alvo = root.current?.querySelector('.sw')
+    const alvo = root.current?.querySelector('.tk')
     if (alvo) emitir('humor', { destino: 'hero', humor: 'normal', alvo })
   }, [])
 
@@ -98,7 +225,7 @@ export default function Hero({ pronto }) {
       )
       // O split roda fora do contexto (depois das fontes): quem limpa é o retorno abaixo.
       h1.style.opacity = '0'
-      const chips = h1.querySelectorAll('.chip')
+      const adesivos = h1.querySelectorAll('.tk-st.is-on')
       let vivo = true
       let split = null
       let tl = null
@@ -117,10 +244,19 @@ export default function Hero({ pronto }) {
         tl.set(h1, { opacity: 1 })
           .from(split.lines, { yPercent: 110, duration: 0.7, ease: 'power4.out', stagger: 0.07 })
           .call(() => desfazerSplit(h1, split), null, fim - 0.08)
+          .call(() => reservarAltura(h1), null, fim - 0.08)
           .from(
-            chips,
-            { opacity: 0, scale: 0.4, duration: 0.42, ease: 'back.out(2.2)', stagger: 0.07, clearProps: 'opacity,transform' },
-            fim - 0.08 - 0.15,
+            adesivos,
+            {
+              opacity: 0,
+              scale: 0.4,
+              rotation: '-=30',
+              duration: 0.5,
+              ease: 'back.out(1.8)',
+              stagger: 0.07,
+              clearProps: 'opacity,transform',
+            },
+            fim - 0.08 - 0.2,
           )
       })
       return () => {
@@ -128,16 +264,34 @@ export default function Hero({ pronto }) {
         tl?.kill()
         desfazerSplit(h1, split)
         h1.style.opacity = ''
-        gsap.set(chips, { clearProps: 'opacity,transform' })
+        gsap.set(adesivos, { clearProps: 'opacity,transform' })
       }
     },
     { scope: root, dependencies: [pronto], revertOnUpdate: true },
   )
 
-  const aoTrocar = (texto, alvo) => {
-    setAnuncio(fraseCom(texto))
+  // Cada troca (do visitante ou automática) alegra o Perdidinho, que olha para o token.
+  // Só a troca do visitante é anunciada ao leitor de tela e para o ciclo automático.
+  const aoTrocar = (slot) => (texto, alvo, origem) => {
+    atuais.current[slot] = texto
+    const frase = fraseDe(atuais.current)
+    titulo.current?.setAttribute('aria-label', frase)
     emitir('humor', { destino: 'hero', humor: 'happy', alvo })
+    if (origem === 'usuario') {
+      pararAuto.current?.()
+      setAnuncio(frase)
+    }
   }
+  const token = (slot) => (
+    <PalavraTroca
+      ref={(t) => {
+        tokens.current[slot] = t
+      }}
+      opcoes={SLOTS[slot]}
+      descrito="hero-dica"
+      aoTrocar={aoTrocar(slot)}
+    />
+  )
 
   return (
     <section className="hero" id="inicio" aria-labelledby="hero-titulo" ref={root}>
@@ -146,12 +300,9 @@ export default function Hero({ pronto }) {
           <p className="eyebrow mono hero-anim">
             <span className="tag">{perfil.nome}</span> {perfil.rotulo}
           </p>
-          <h1 className="hero-title" id="hero-titulo" ref={titulo}>
-            {hero.prefixo}{' '}
-            <PalavraTroca opcoes={hero.trocas} descrito="hero-dica" aoTrocar={aoTrocar} /> em{' '}
-            <Chip nome={tec1} cor={corDe(tec1)} uso={usoDe(tec1)} /> e{' '}
-            <Chip nome={tec2} cor={corDe(tec2)} uso={usoDe(tec2)} sufixo="," /> com{' '}
-            <Chip nome={tec3} cor={corDe(tec3)} uso={usoDe(tec3)} sufixo="." />
+          <h1 className="hero-title" id="hero-titulo" ref={titulo} aria-label={fraseDe(SLOTS.map((o) => o[0].texto))}>
+            {hero.prefixo} {token(0)} em {token(1)} e <span className="nw">{token(2)},</span> com{' '}
+            <span className="nw">{token(3)}.</span>
           </h1>
           <p className="hero-sub hero-anim">
             <strong>{hero.subfrase}</strong>
