@@ -1,4 +1,4 @@
-import { gsap } from '../lib/gsap'
+import { gsap, reduzMovimento } from '../lib/gsap'
 
 // Gestos do Perdidinho: funções puras de GSAP, sem listeners e sem React.
 // Cada uma recebe o <svg class="pa"> e devolve uma gsap.timeline (quem chama
@@ -8,6 +8,8 @@ import { gsap } from '../lib/gsap'
 //                     .pa-roteiro (opacidade) e .pa-olhos-reacao [data-r]
 //   chegarEAcenar / poseFinalRodape: .pa-entrada, .pa-gesto, .pa-pisca--esq, .pa-olhar
 //   olharPara: .pa-olhar (só no rodapé; na abertura ele é da timeline da Intro)
+//   alegrar / comemorar: as mesmas camadas de reagir
+//   mirarOlhos: .pa-mira (olhar extra sobre o .pa-olhar, guia do canto)
 // Com prefers-reduced-motion: reduce, nenhum transform anima: só troca os olhos.
 
 export const REACOES = ['piscadela', 'aceno', 'pulinho', 'surpresa']
@@ -44,10 +46,14 @@ export function direcaoCta(raiz) {
   }
 }
 
-const reduz = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduz = () => reduzMovimento
 
 const pega = (raiz, sel) => raiz.querySelector(sel)
+
+// Gesto em curso por Perdidinho (reagir, segredo, alegrar, comemorar).
+const ativos = new WeakMap()
+const marca = (raiz, tl) => (ativos.set(raiz, tl), tl)
+export const ocupado = (raiz) => !!ativos.get(raiz)?.isActive()
 
 function camadasReacao(raiz) {
   return {
@@ -94,13 +100,45 @@ const passos = (tl, alvo, lista, pos = 0) => {
   return tl
 }
 
+// Pulinho com amassar e sombra. Grande: y -5 em 0,6 s; pequeno: y -3 em 0,4 s.
+function pular(tl, c, pos, pequeno = false) {
+  const k = pequeno ? 0.4 / 0.6 : 1
+  const y = pequeno ? -3 : -5
+  passos(
+    tl,
+    c.corpo,
+    [
+      [{ scaleX: 1.04, scaleY: 0.96 }, 0.06 * k, ENTRADA],
+      [{ y, scaleX: 0.96, scaleY: 1.04 }, 0.14 * k, SAIDA],
+      [{ y: 0, scaleX: 1, scaleY: 1 }, 0.14 * k, ENTRADA],
+      [{ scaleX: 1.05, scaleY: 0.95 }, 0.05 * k, ENTRADA],
+      [{ scaleX: 1, scaleY: 1 }, 0.2 * k, MOLA],
+    ],
+    pos,
+  )
+  return tl
+    .to(c.sombra, { scaleX: pequeno ? 0.88 : 0.8, opacity: 0.14 / 0.22, duration: 0.14 * k, ease: SAIDA, transformOrigin: CENTRO }, pos + 0.06 * k)
+    .to(c.sombra, { scaleX: 1, opacity: 1, duration: 0.14 * k, ease: ENTRADA }, pos + 0.2 * k)
+}
+
+// Olhos alegres de 0 até `ate` e volta suave (0,15 s) aos olhos de antes.
+function olhosAlegres(tl, c, ate) {
+  const olhos = c.reacao('alegres')
+  return tl
+    .set(c.roteiro, { autoAlpha: 0 }, 0)
+    .set(olhos, { autoAlpha: 1 }, 0)
+    .fromTo(olhos, { scale: 0.7 }, { scale: 1, duration: 0.3, ease: 'back.out(3)', transformOrigin: CENTRO }, 0)
+    .to(olhos, { autoAlpha: 0, duration: 0.15, ease: 'power2.out' }, ate)
+    .to(c.roteiro, { autoAlpha: 1, duration: 0.15, ease: 'power2.out' }, ate)
+}
+
 // Uma das 4 reações, em ciclo fixo pelo índice (0 piscadela, 1 aceno,
 // 2 pulinho, 3 surpresa). Duração: 0,42 / 0,54 / 0,6 / 0,42 s.
 export function reagir(raiz, indice = 0) {
   const tipo = REACOES[((indice % 4) + 4) % 4]
   const c = camadasReacao(raiz)
   neutro(c)
-  const tl = gsap.timeline()
+  const tl = marca(raiz, gsap.timeline())
 
   if (reduz()) return trocarOlhos(tl, c, tipo === 'surpresa' ? 'arregalados' : 'alegres', 0.8)
 
@@ -111,15 +149,7 @@ export function reagir(raiz, indice = 0) {
   } else if (tipo === 'aceno') {
     acenar(tl, c.corpo, 0).to(c.corpo, { rotation: 0, y: 0, duration: 0.16, ease: ENTRADA })
   } else if (tipo === 'pulinho') {
-    passos(tl, c.corpo, [
-      [{ scaleX: 1.04, scaleY: 0.96 }, 0.06, ENTRADA],
-      [{ y: -5, scaleX: 0.96, scaleY: 1.04 }, 0.14, SAIDA],
-      [{ y: 0, scaleX: 1, scaleY: 1 }, 0.14, ENTRADA],
-      [{ scaleX: 1.05, scaleY: 0.95 }, 0.05, ENTRADA],
-      [{ scaleX: 1, scaleY: 1 }, 0.2, MOLA],
-    ])
-      .to(c.sombra, { scaleX: 0.8, opacity: 0.14 / 0.22, duration: 0.14, ease: SAIDA, transformOrigin: CENTRO }, 0.06)
-      .to(c.sombra, { scaleX: 1, opacity: 1, duration: 0.14, ease: ENTRADA }, 0.2)
+    pular(tl, c, 0)
   } else {
     // Surpresa: olhos arregalados e um pouso curto com amassar.
     passos(trocarOlhos(tl, c, 'arregalados', 0.42, true), c.corpo, [
@@ -136,9 +166,45 @@ export function reagir(raiz, indice = 0) {
 export function segredo(raiz) {
   const c = camadasReacao(raiz)
   neutro(c)
-  const tl = trocarOlhos(gsap.timeline(), c, 'redondos', 0.45)
+  const tl = trocarOlhos(marca(raiz, gsap.timeline()), c, 'redondos', 0.45)
   if (reduz()) return tl
   return passos(tl, c.corpo, [6, -6, 6, -6, 0].map((rotation) => [{ rotation }, 0.09, BALANCO]))
+}
+
+// Alegria (copiar e-mail, currículo): pulinho de 0,6 s e olhos alegres por 1,2 s.
+// Ignorada (timeline vazia) se outro gesto está em curso: não enfileira, não corta.
+// Reduced motion: só os olhos alegres por 0,8 s.
+export function alegrar(raiz) {
+  if (ocupado(raiz)) return gsap.timeline()
+  const c = camadasReacao(raiz)
+  neutro(c)
+  const tl = marca(raiz, gsap.timeline())
+  if (reduz()) return trocarOlhos(tl, c, 'alegres', 0.8)
+  return pular(olhosAlegres(tl, c, 1.2), c, 0)
+}
+
+// Comemoração do fim do percurso (~1,5 s, uma vez por visita): pulinho, pulinho
+// menor e um aceno de fechamento, de olhos alegres. Sem confete. Corta um gesto
+// em curso pelo neutro() (nenhum olho fica preso). Reduced: olhos alegres 0,8 s.
+export function comemorar(raiz) {
+  const c = camadasReacao(raiz)
+  neutro(c)
+  const tl = marca(raiz, gsap.timeline())
+  if (reduz()) return trocarOlhos(tl, c, 'alegres', 0.8)
+  pular(olhosAlegres(tl, c, 1.5), c, 0)
+  pular(tl, c, 0.6, true)
+  // Aceno de 0,5 s com posições explícitas (acenar() anexaria ao fim da timeline).
+  return passos(
+    tl,
+    c.corpo,
+    [
+      [{ rotation: 4 }, 0.1, ENTRADA],
+      [{ rotation: -9, y: -3 }, 0.14, SAIDA],
+      [{ rotation: 6 }, 0.14, BALANCO],
+      [{ rotation: 0, y: 0 }, 0.12, ENTRADA],
+    ],
+    1.0,
+  )
 }
 
 function camadasRodape(raiz) {
@@ -200,3 +266,20 @@ export function olharPara(raiz, x, y, duracao = 0.16) {
 }
 
 export const olharParaCta = (raiz, duracao = 0.2) => olharPara(raiz, 'cta', 0, duracao)
+
+// Guia do canto: olhos para (x, y) somando ao olhar da seção (.pa-olhar), escrevendo
+// só no .pa-mira (como useOlharDoPonteiro). x = y = null volta a mira a zero.
+// Os valores são medidos quando o tween começa. Reduced motion: inerte.
+export function mirarOlhos(raiz, x, y, duracao = 0.16) {
+  const tl = gsap.timeline()
+  if (reduz()) return tl
+  const olhar = pega(raiz, '.pa-olhar')
+  const solta = x == null
+  return tl.to(pega(raiz, '.pa-mira'), {
+    x: () => (solta ? 0 : x * OLHAR_X - gsap.getProperty(olhar, 'x')),
+    y: () => (solta ? 0 : y * OLHAR_Y - gsap.getProperty(olhar, 'y')),
+    duration: duracao,
+    ease: 'power2.out',
+    overwrite: 'auto',
+  })
+}

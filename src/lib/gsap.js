@@ -9,10 +9,15 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
   window.__gsap = { gsap, ScrollTrigger, ScrollSmoother }
 }
 
+// Modo estático (?estatico na URL): tudo já visível, sem abertura nem rolagem
+// suave. Serve para importar a página em ferramentas como o html.to.design.
+export const modoEstatico =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('estatico')
+
 // Quem pediu ao sistema para reduzir animações vê o site completo, sem movimento.
 export const reduzMovimento =
   typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  (modoEstatico || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
 // Rola até um seletor (e leva o foco junto, para quem usa teclado)
 // ou até uma posição em pixels.

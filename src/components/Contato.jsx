@@ -3,6 +3,7 @@ import { useRevela } from '../lib/revela'
 import Magnetic from './Magnetic'
 import PerdidinhoRodape from './PerdidinhoRodape'
 import { perfil, montarEmail } from '../data/perfil'
+import { emitir } from '../lib/reacoes'
 
 export default function Contato() {
   const root = useRef(null)
@@ -22,6 +23,7 @@ export default function Contato() {
     try {
       await navigator.clipboard.writeText(endereco)
       setAviso('copiado')
+      emitir('alegrar', { destino: 'rodape' })
       timer.current = setTimeout(() => setAviso(null), 2000)
     } catch {
       setAviso({ falhou: endereco })
@@ -55,7 +57,13 @@ export default function Contato() {
           GitHub
         </a>
         {perfil.curriculo && (
-          <a className="link-azul" href={perfil.curriculo} target="_blank" rel="noopener">
+          <a
+            className="link-azul"
+            href={perfil.curriculo}
+            target="_blank"
+            rel="noopener"
+            onClick={() => emitir('alegrar', { destino: 'rodape' })}
+          >
             Ver currículo (PDF)
           </a>
         )}

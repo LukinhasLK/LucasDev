@@ -35,7 +35,7 @@ function Cartao({ p }) {
           <li key={s}>{s}</li>
         ))}
       </ul>
-      <a className="link-azul" href={p.link} target="_blank" rel="noreferrer">
+      <a className="link-azul" href={p.link} target="_blank" rel="noreferrer" data-perdidinho-olha>
         {p.linkTexto || 'Ver código no GitHub'} <span className="seta" aria-hidden="true">›</span>
       </a>
     </article>
@@ -77,7 +77,7 @@ export default function Projetos() {
               <span className="onde" translate="no">
                 {p.stack.join(', ')}
               </span>
-              <a className="acao" href={p.link} target="_blank" rel="noreferrer">
+              <a className="acao" href={p.link} target="_blank" rel="noreferrer" data-perdidinho-olha>
                 GitHub
               </a>
             </li>

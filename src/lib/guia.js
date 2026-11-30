@@ -26,6 +26,11 @@
 //   falarAgora()  fala a seção atual mesmo que já tenha falado (origem 'clique');
 //                 se silenciado, equivale a reativar(). Use no clique no Perdidinho.
 //
+// Percurso (sessionStorage 'lr-guia-percurso'): seções confirmadas, mesmo silenciado.
+// Ao confirmar #contato com >= 5 das outras 7, 'lr-guia-fim' garante UMA comemoração
+// por visita: o guia fala `perfil.guia.fim` (ou só emite 'fim' se silenciado).
+// Hover/foco em [data-perdidinho-olha] emite 'olhar'/'olhar-fim' (ver reacoes.js).
+//
 // Uma fala por seção por visita (sessionStorage 'lr-guia-vistas'). Sem fila.
 // A fala só sai por ação da pessoa ou pela chegada a outra seção, nunca por tempo.
 // Nunca move o foco nem rola a página. Esc: ignorado com o menu do celular aberto.
@@ -33,9 +38,16 @@
 import { useSyncExternalStore } from 'react'
 import { navegacao } from './gsap'
 import { guia } from '../data/perfil'
+import { emitir } from './reacoes'
 
 const CHAVE = 'lr-guia'
 const CHAVE_VISTAS = 'lr-guia-vistas'
+const CHAVE_PERCURSO = 'lr-guia-percurso'
+const CHAVE_FIM = 'lr-guia-fim'
+const MINIMO_PERCURSO = 5
+const OUTRAS = ['#inicio', '#park-flash', '#mais-projetos', '#sobre', '#skills', '#trajetoria', '#cursos']
+const SOLTAR_APOS = 250 // ms
+const PAUSA_SCROLL = 150 // ms
 const FRACAO = 0.4 // parte da seção (ou da tela, se a seção for mais alta) visível
 const PERMANENCIA = 600 // ms
 const IDS = Object.keys(guia.secoes)
@@ -55,9 +67,9 @@ function gravarSilencio(v) {
     /* navegação privada: funciona, só não lembra */
   }
 }
-function lerVistas() {
+function lerVistas(chave = CHAVE_VISTAS) {
   try {
-    return new Set(JSON.parse(sessionStorage.getItem(CHAVE_VISTAS) || '[]'))
+    return new Set(JSON.parse(sessionStorage.getItem(chave) || '[]'))
   } catch {
     return new Set()
   }
@@ -69,6 +81,33 @@ function marcarVista(id) {
     sessionStorage.setItem(CHAVE_VISTAS, JSON.stringify([...vistas]))
   } catch {
     /* tudo bem repetir se não der para lembrar */
+  }
+}
+
+const percurso = lerVistas(CHAVE_PERCURSO)
+function marcarPercurso(id) {
+  if (percurso.has(id)) return
+  percurso.add(id)
+  try {
+    sessionStorage.setItem(CHAVE_PERCURSO, JSON.stringify([...percurso]))
+  } catch {
+    /* sem persistência: vale só nesta carga */
+  }
+}
+function fimFeito() {
+  try {
+    return sessionStorage.getItem(CHAVE_FIM) === '1'
+  } catch {
+    return fimMemoria
+  }
+}
+let fimMemoria = false
+function marcarFim() {
+  fimMemoria = true
+  try {
+    sessionStorage.setItem(CHAVE_FIM, '1')
+  } catch {
+    /* idem */
   }
 }
 
@@ -142,6 +181,19 @@ function melhor(incluirHero) {
 function confirmar(id) {
   candidato = null
   if (id === estado.secao) return
+  marcarPercurso(id) // antes do silêncio: o percurso conta mesmo sem falas
+  if (id === '#contato' && !fimFeito() && OUTRAS.filter((s) => percurso.has(s)).length >= MINIMO_PERCURSO) {
+    marcarFim()
+    if (estado.silenciado) {
+      set({ secao: id, fala: null, origem: 'auto' })
+      emitir('fim', { quem: 'rodape' })
+    } else {
+      marcarVista(id)
+      set({ ...guia.fim, fala: guia.fim.fala, secao: id, origem: 'auto', versao: estado.versao + 1 })
+      emitir('fim', { quem: 'guia' })
+    }
+    return
+  }
   if (estado.silenciado || vistas.has(id)) {
     // Seção sem fala nova: só recolhe a anterior.
     set({ secao: id, fala: null, origem: 'auto' })
@@ -175,10 +227,57 @@ function aoTeclar(e) {
   fecharFala()
 }
 
+// ── Olhar para o link explorado (só mouse/caneta ou foco visível) ──
+let linkAtual = null
+let timerSoltar = 0
+let ultimoScroll = 0
+const podeOlhar = () => estado.visivel && !estado.silenciado
+
+function olharLink(el) {
+  clearTimeout(timerSoltar)
+  if (!podeOlhar() || performance.now() - ultimoScroll < PAUSA_SCROLL) return
+  if (el === linkAtual) return
+  linkAtual = el
+  emitir('olhar', { el })
+}
+function soltarLink() {
+  clearTimeout(timerSoltar)
+  if (!linkAtual) return
+  timerSoltar = setTimeout(() => {
+    linkAtual = null
+    emitir('olhar-fim')
+  }, SOLTAR_APOS)
+}
+const alvoOlha = (e) => (e.target instanceof Element ? e.target.closest('[data-perdidinho-olha]') : null)
+function aoEntrarPonteiro(e) {
+  if (e.pointerType === 'touch') return
+  const el = alvoOlha(e)
+  if (el) olharLink(el)
+}
+function aoSairPonteiro(e) {
+  const el = alvoOlha(e)
+  if (el && !el.contains(e.relatedTarget)) soltarLink()
+}
+function aoFocar(e) {
+  const el = alvoOlha(e)
+  if (el && el.matches(':focus-visible')) olharLink(el)
+}
+function aoDesfocar(e) {
+  if (alvoOlha(e)) soltarLink()
+}
+function aoRolar() {
+  ultimoScroll = performance.now()
+}
+
 function iniciar() {
   if (iniciado || typeof window === 'undefined') return
   iniciado = true
   window.addEventListener('keydown', aoTeclar)
+  window.addEventListener('scroll', aoRolar, { passive: true })
+  document.addEventListener('pointerover', aoEntrarPonteiro)
+  document.addEventListener('pointerout', aoSairPonteiro)
+  document.addEventListener('focusin', aoFocar)
+  document.addEventListener('focusout', aoDesfocar)
   if ('IntersectionObserver' in window) {
     // Passos de 2,5%: seções mais altas que a tela ainda cruzam o limite de 40% da tela.
     const limiares = Array.from({ length: 41 }, (_, i) => i / 40)
@@ -199,6 +298,13 @@ export function parar() {
   cobertura.clear()
   candidato = null
   window.removeEventListener('keydown', aoTeclar)
+  window.removeEventListener('scroll', aoRolar)
+  document.removeEventListener('pointerover', aoEntrarPonteiro)
+  document.removeEventListener('pointerout', aoSairPonteiro)
+  document.removeEventListener('focusin', aoFocar)
+  document.removeEventListener('focusout', aoDesfocar)
+  clearTimeout(timerSoltar)
+  linkAtual = null
 }
 
 // ── Ações ──
@@ -210,6 +316,10 @@ export function silenciar() {
   clearTimeout(timer)
   candidato = null
   gravarSilencio(true)
+  if (linkAtual) {
+    linkAtual = null
+    emitir('olhar-fim')
+  }
   set({ silenciado: true, fala: null })
 }
 

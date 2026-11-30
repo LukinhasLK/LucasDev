@@ -1,9 +1,10 @@
 import { gsap, ScrollTrigger } from './gsap'
-import { REACOES, olharPara, reagir } from '../components/perdidinhoGestos'
+import { REACOES, comemorar, mirarOlhos, olharPara, reagir } from '../components/perdidinhoGestos'
 import '../guia-movimento.css'
 
 // Movimento do Perdidinho guia (só no chunk lazy). Camadas do <svg> do dock:
 //   .pa-entrada  pouso (aqui)   .pa-reacao  gesto (reagir)   .pa-olhar  olhar (olharPara)
+//   .pa-mira     olhar do link explorado (olharLink), somado ao olhar da seção
 // Pop do balão, troca de fala e o "dormindo" do silenciado ficam no guia-movimento.css.
 // Sem loop e sem timer que esconda algo; matar() desfaz tudo (unmount, StrictMode).
 
@@ -13,6 +14,7 @@ const BASE = '50% 100%'
 const MARGEM_DOCK = 20 // right/bottom do .guia no guia.css
 const FOLGA = 24 // distância mínima até o celular do palco
 const ACORDAR = 0.6 // s: a piscadela de acordar vence o gesto da fala que vem junto
+const PARADA_MAX = 0.6 // s: olharLink espera no máximo isso pelo fim de uma parada
 
 // Direção normalizada (-0.85..0.85) do centro do svg até o elemento.
 function mirar(svg, el) {
@@ -35,6 +37,23 @@ export function criarMovimento(svg) {
   let acordou = -1e9
   let dormindo = null // null até a 1ª leitura: começar silenciado não "acorda"
   let atual = null // heading com data-guia-atual (barra de destaque no CSS)
+  let link = null // link [data-perdidinho-olha] que os olhos seguem agora
+  let quadro = 0 // rAF da mira (1 por quadro)
+  let esperaLink = null
+  let fimParada = 0
+
+  const cancelarMira = () => {
+    cancelAnimationFrame(quadro)
+    quadro = 0
+    esperaLink?.kill()
+    esperaLink = null
+  }
+  // Mira no link atual (medida agora). Só .pa-mira; o olhar da seção fica no .pa-olhar.
+  const mirarLink = (atraso = 0) =>
+    ctx.add(() => {
+      const o = link && mirar(svg, link)
+      if (o) mirarOlhos(svg, o.x, o.y, 0.16).delay(atraso)
+    })
 
   const desmarcar = () => {
     atual?.removeAttribute('data-guia-atual')
@@ -84,8 +103,12 @@ export function criarMovimento(svg) {
           let o = fala.olhar
           if (typeof o === 'string') o = mirar(svg, document.querySelector(ALVOS[o])) || { x: 0, y: -0.6 }
           if (o) olharPara(svg, o.x, o.y, 0.2)
-          const i = REACOES.indexOf(fala.gesto)
-          if (i >= 0 && !semGesto) reagir(svg, i)
+          // Olhando um link: a mira se refaz sobre o novo olhar da seção quando ele assenta.
+          if (o && link) mirarLink(0.2)
+          let gesto = null
+          if (!semGesto && fala.gesto === 'comemorar') gesto = comemorar(svg)
+          else if (!semGesto && REACOES.includes(fala.gesto)) gesto = reagir(svg, REACOES.indexOf(fala.gesto))
+          fimParada = performance.now() + Math.min(PARADA_MAX, Math.max(o ? 0.2 : 0, gesto?.duration() || 0)) * 1000
         }),
       )
     },
@@ -97,6 +120,7 @@ export function criarMovimento(svg) {
       if (v) {
         espera?.kill()
         desmarcar()
+        this.soltarOlhar()
         return
       }
       if (antes !== true) return
@@ -104,7 +128,33 @@ export function criarMovimento(svg) {
       ctx.add(() => reagir(svg, REACOES.indexOf('piscadela')))
     },
 
+    // Olhos para o link explorado (hover de mouse/caneta ou foco visível), 0,16 s.
+    // Só uma mira por quadro e só se o link mudou; espera a parada em curso (<= 0,6 s).
+    // Reduced motion e dormindo: inerte.
+    olharLink(el) {
+      if (!el || el === link || dormindo || reduz()) return
+      link = el
+      cancelarMira()
+      quadro = requestAnimationFrame(() => {
+        quadro = 0
+        const resto = Math.max(0, fimParada - performance.now()) / 1000
+        if (resto) esperaLink = gsap.delayedCall(resto, () => mirarLink())
+        else mirarLink()
+      })
+    },
+
+    // Volta ao olhar da fala atual (o .pa-olhar nunca saiu dele): zera a mira em 0,3 s.
+    // O atraso anti-tremor de 250 ms já vem do barramento ('olhar-fim').
+    soltarOlhar() {
+      cancelarMira()
+      if (!link) return
+      link = null
+      ctx.add(() => mirarOlhos(svg, null, null, 0.3))
+    },
+
     matar() {
+      cancelarMira()
+      link = null
       espera?.kill()
       desmarcar()
       ctx.revert()

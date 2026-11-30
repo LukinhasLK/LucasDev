@@ -1,8 +1,10 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { gsap, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
 import { useOlharDoPonteiro } from '../lib/useOlharDoPonteiro'
 import Magnetic from './Magnetic'
 import Perdidinho from './Perdidinho'
+import { alegrar } from './perdidinhoGestos'
+import { emitir, ouvir } from '../lib/reacoes'
 import { perfil } from '../data/perfil'
 
 // Textos novos: o interaction-engineer pode movê-los para perfil.js
@@ -38,6 +40,20 @@ export default function Hero({ pronto }) {
 
   // Olhos seguem o ponteiro (o hook já não faz nada com movimento reduzido).
   useOlharDoPonteiro(mini)
+
+  // Currículo no Hero: só o mini reage (alegrar: pulinho e olhos alegres).
+  useEffect(() => {
+    let tl = null
+    const cancelar = ouvir('alegrar', ({ destino }) => {
+      const svg = mini.current
+      if (destino !== 'hero' || !svg || tl?.isActive()) return
+      tl = alegrar(svg)
+    })
+    return () => {
+      cancelar()
+      tl?.kill()
+    }
+  }, [])
 
   useGSAP(
     () => {
@@ -109,7 +125,13 @@ export default function Hero({ pronto }) {
           Vamos conversar
         </Magnetic>
         {perfil.curriculo && (
-          <a className="link-azul" href={perfil.curriculo} target="_blank" rel="noopener">
+          <a
+            className="link-azul"
+            href={perfil.curriculo}
+            target="_blank"
+            rel="noopener"
+            onClick={() => emitir('alegrar', { destino: 'hero' })}
+          >
             Ver currículo (PDF) <span className="seta" aria-hidden="true">›</span>
           </a>
         )}

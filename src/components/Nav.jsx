@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, irPara, navegacao, reduzMovimento, useGSAP } from '../lib/gsap'
 import Logo from './Logo'
+import { emitir } from '../lib/reacoes'
 import { perfil } from '../data/perfil'
 import { GITHUB } from './icones'
 
@@ -152,7 +153,12 @@ export default function Nav({ logoRef, pronto }) {
           </li>
           {perfil.curriculo && (
             <li>
-              <a href={perfil.curriculo} target="_blank" rel="noopener">
+              <a
+                href={perfil.curriculo}
+                target="_blank"
+                rel="noopener"
+                onClick={() => emitir('alegrar', { destino: 'logo' })}
+              >
                 Ver currículo (PDF)
               </a>
             </li>

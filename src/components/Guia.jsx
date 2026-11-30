@@ -5,6 +5,7 @@ import { falarAgora, fecharFala, reativar, silenciar, useGuia } from '../lib/gui
 import { guia as texto } from '../data/perfil'
 import './../guia.css'
 import { criarMovimento, vigiarLado } from '../lib/guiaMovimento'
+import { ouvir } from '../lib/reacoes'
 
 // Dock do Perdidinho que comenta ao rolar (fora do #smooth-wrapper). Ganchos estáveis:
 //   aside.guia[data-lado][data-fala][data-silenciado][data-origem][data-versao][data-secao]
@@ -33,6 +34,17 @@ export default function Guia() {
       mov.current = null
     }
   }, [visivel])
+
+  // Ideia 2: olhos seguem o link [data-perdidinho-olha] (guia.js só emite visível e não silenciado).
+  // olharLink/soltarOlhar são do motion-designer; no-op enquanto não existirem.
+  useEffect(() => {
+    const a = ouvir('olhar', ({ el }) => mov.current?.olharLink?.(el))
+    const b = ouvir('olhar-fim', () => mov.current?.soltarOlhar?.())
+    return () => {
+      a()
+      b()
+    }
+  }, [])
 
   // Silenciado: dorme; ao reativar, acorda com uma piscadela (antes da fala que vem junto).
   useEffect(() => {

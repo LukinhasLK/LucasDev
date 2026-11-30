@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { reduzMovimento, useGSAP } from '../lib/gsap'
 import Perdidinho from './Perdidinho'
-import { reagir } from './perdidinhoGestos'
+import { alegrar, reagir } from './perdidinhoGestos'
+import { ouvir } from '../lib/reacoes'
 
 // Logo: o Perdidinho (mesmo desenho da abertura e do rodapé).
 // Propósito do movimento: feedback de que a marca é clicável (volta ao início).
@@ -35,6 +36,22 @@ export default function Logo({ svgRef, className = '', interativo = true, titulo
     },
     { scope: ref, dependencies: [interativo] },
   )
+
+  // Currículo no menu mobile: o logo é o único Perdidinho visível. Funciona também com
+  // movimento reduzido (alegrar só troca os olhos).
+  useEffect(() => {
+    if (!interativo) return
+    let tl = null
+    const cancelar = ouvir('alegrar', ({ destino }) => {
+      const svg = ref.current
+      if (destino !== 'logo' || !svg || tl?.isActive()) return
+      tl = alegrar(svg)
+    })
+    return () => {
+      cancelar()
+      tl?.kill()
+    }
+  }, [interativo, ref])
 
   return (
     <span className="logo-marca" role="img" aria-label={titulo}>

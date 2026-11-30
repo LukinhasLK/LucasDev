@@ -384,6 +384,13 @@ export const guia = {
       // CONFIRMAR: 'Ele procura estágio ou vaga júnior em back-end. O e-mail está aqui.'
     },
   },
+  // Fala única ao chegar ao #contato depois de percorrer o site (ver lib/guia.js).
+  fim: {
+    fala: 'Você viu tudo. Agora é só dizer oi.',
+    olhos: 'alegres',
+    gesto: 'comemorar',
+    olhar: 'cta',
+  },
   // Rótulos do balão (etapa 2).
   botoes: {
     fecharAria: 'Fechar o comentário',

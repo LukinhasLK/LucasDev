@@ -260,7 +260,7 @@ export default function ProjetoParkFlash() {
           {fatos.length > 0 && (
             <p className="proj-fatos">{fatos.map((m) => `${m.valor}: ${m.legenda}`).join(' · ')}</p>
           )}
-          <a className="link-azul" href={pf.link} target="_blank" rel="noreferrer">
+          <a className="link-azul" href={pf.link} target="_blank" rel="noreferrer" data-perdidinho-olha>
             {pf.linkTexto} <span className="seta" aria-hidden="true">›</span>
           </a>
         </div>
