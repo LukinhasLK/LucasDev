@@ -33,6 +33,10 @@ const ALIAS = { '#stack': '#skills', '#o-que-faco': '#skills', '#certificados': 
 
 // Opções: focar (padrão true) move o foco até o alvo; hash (padrão true) grava a URL.
 // O tour do Perdidinho usa { focar: false, hash: false }.
+// Altura da barra do topo (token --nav-h, 72 px no desktop e 64 px no celular).
+const alturaNav = () =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72
+
 export function irPara(destino, { focar = true, hash = true } = {}) {
   navegacao.ate = performance.now() + 2500
   const smoother = ScrollSmoother.get()
@@ -57,9 +61,10 @@ export function irPara(destino, { focar = true, hash = true } = {}) {
     }
     // Nunca rola para posição negativa (ex.: #conteudo no topo): o smoother
     // pararia de seguir a rolagem no clique seguinte.
-    const y = alvo.getBoundingClientRect().top + smoother.scrollTop() - 72
+    const topo = alturaNav()
+    const y = alvo.getBoundingClientRect().top + smoother.scrollTop() - topo
     if (y <= 0) smoother.scrollTo(0, true)
-    else smoother.scrollTo(alvo, true, 'top 72px')
+    else smoother.scrollTo(alvo, true, `top ${topo}px`)
   }
   else alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' })
   // O foco vem depois da rolagem; o onFocusIn do smoother ignora este alvo.

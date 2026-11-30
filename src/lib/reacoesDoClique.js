@@ -1,47 +1,33 @@
-import { reagir, segredo } from '../components/perdidinhoGestos'
+import { acenar, confundir, ocupado } from '../components/perdidinhoGestos'
 
-// Ciclo de reações ao clique no Perdidinho (abertura e rodapé).
-// Trava: clique durante uma reação não dispara outra (não empilha).
-// Segredo: 5 cliques seguidos, cada um a menos de 2 s do anterior. TODO clique
-// conta, inclusive os ignorados durante uma reação. Se o 5º cair no meio de uma
-// reação, o segredo espera ela terminar (sem kill, então nenhum olho fica preso).
-// Chame dentro de contextSafe; parar() mata a reação em curso (cleanup).
+// Toque/clique no Perdidinho (abertura, rodapé e qualquer Perdidinho dentro de
+// um <button> sem data-pa-proprio). Propósito: feedback de que ele é tocável.
+//   1 toque: acena (olhos alegres, ~0,74 s).
+//   4 toques em 1,4 s: fica confuso ("?") e inclina. A contagem zera em seguida.
+// Toques durante o aceno não reiniciam o aceno (não empilha), mas contam.
+// Reduced motion: só o humor troca (perdidinhoGestos cuida disso).
+const JANELA = 1400
+const CONFUSO = 4
+
 export function criarReacoes(svg) {
+  let toques = []
   let tl = null
-  let indice = 0
-  let seguidos = 0
-  let ultimo = -Infinity
-  let pendente = false
   return {
-    ocupado: () => !!tl?.isActive(),
+    ocupado: () => ocupado(svg),
     clicar() {
       const agora = performance.now()
-      seguidos = agora - ultimo < 2000 ? seguidos + 1 : 1
-      ultimo = agora
-      const ativo = !!tl?.isActive()
-      if (seguidos >= 5) {
-        seguidos = 0
-        if (ativo) {
-          if (!pendente) {
-            pendente = true
-            const atual = tl
-            atual.then(() => {
-              if (!pendente || tl !== atual) return
-              pendente = false
-              tl = segredo(svg)
-            })
-          }
-          return false
-        }
-        tl = segredo(svg)
+      toques = toques.filter((t) => agora - t < JANELA).concat(agora)
+      if (toques.length >= CONFUSO) {
+        toques = []
+        tl = confundir(svg)
         return true
       }
-      if (ativo || pendente) return false
-      tl = reagir(svg, indice++)
+      if (ocupado(svg)) return false
+      tl = acenar(svg)
       return true
     },
     parar() {
-      pendente = false
+      toques = []
       tl?.kill()
       tl = null
     },

@@ -1,31 +1,49 @@
-/* Perdidinho guia: dock fixo, fora do #smooth-wrapper. Só opacity em transição. */
+/* Perdidinho guia: fixo, fora do #smooth-wrapper.
+   Desktop (>= 761 px): o <aside> é só o botão (64 px); o balão é absoluto em
+   volta dele, então o voo (transform no aside) leva os dois juntos.
+   Celular (<= 760 px): canto discreto; com fala vira uma faixa de largura total. */
 .guia {
+  --guia-ink: var(--ink, #141413);
+  --guia-linha: var(--ink, #141413);
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 90;
-  display: flex;
-  align-items: flex-end;
-  flex-direction: row-reverse;
-  gap: 12px;
-  max-width: min(420px, calc(100vw - 40px));
 }
-.guia[data-lado='esquerda'] { right: auto; left: 20px; flex-direction: row; }
+.guia[data-lado='esquerda'] { right: auto; left: 20px; }
 
 .guia-perdidinho {
+  display: grid;
+  place-items: center;
   flex: none;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 0;
-  background: none;
+  width: 64px;
+  height: 64px;
+  padding: 6px 4px 2px;
+  border: 2px solid var(--guia-linha);
+  border-radius: 18px;
+  background: var(--bg, #fff);
+  box-shadow: 3px 3px 0 var(--guia-linha);
   cursor: pointer;
-  border-radius: 50%;
-  transition: opacity 200ms ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 90%;
+  transition:
+    opacity 200ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
-.guia[data-silenciado] .guia-perdidinho { opacity: 0.5; }
-.guia[data-silenciado] .guia-perdidinho:hover,
-.guia[data-silenciado] .guia-perdidinho:focus-visible { opacity: 1; }
+/* Pousado num título: sem cartão, só o Perdidinho ao lado do texto. */
+.guia[data-pouso] .guia-perdidinho {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.guia[data-silenciado] .guia-perdidinho { border-style: dashed; box-shadow: none; }
+.guia[data-silenciado] .guia-svg { opacity: 0.55; transition: opacity 200ms ease; }
+.guia[data-silenciado] .guia-perdidinho:is(:hover, :focus-visible) .guia-svg { opacity: 1; }
+/* Silenciado dorme sem "zz" (o zz é do cochilo por inatividade). */
+.guia[data-silenciado] .guia-svg .cubinho-zzz { display: none; }
 .guia-svg { display: block; width: 100%; height: 100%; }
 
 .guia-balao {
@@ -35,35 +53,38 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   column-gap: 4px;
-  padding: 14px 6px 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg);
-  color: var(--ink);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
+  padding: 12px 4px 4px 16px;
+  border: 2px solid var(--guia-linha);
+  border-radius: 16px;
+  background: var(--bg, #fff);
+  color: var(--guia-ink);
+  box-shadow: 4px 4px 0 var(--guia-linha);
 }
-/* Rabinho apontando para o rosto */
+/* Rabinho apontando para o Perdidinho (padrão: canto, balão à esquerda dele) */
 .guia-balao::before {
   content: '';
   position: absolute;
-  right: -6px;
-  bottom: 22px;
+  right: -7px;
+  bottom: 20px;
   width: 10px;
   height: 10px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--guia-linha);
   border-bottom: 0;
   border-left: 0;
   border-top-right-radius: 3px;
-  background: var(--bg);
+  background: var(--bg, #fff);
   transform: rotate(45deg);
 }
-.guia[data-lado='esquerda'] .guia-balao::before {
-  right: auto;
-  left: -6px;
-  transform: rotate(225deg);
-}
 
-.guia-fala { grid-column: 1; margin: 0; padding-top: 2px; font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.guia-fala {
+  grid-column: 1;
+  margin: 0;
+  padding-top: 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
 
 .guia-fechar {
   grid-column: 2;
@@ -72,37 +93,58 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: -10px 0 0;
+  margin: -8px 0 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 10px;
   background: none;
-  color: var(--muted);
+  color: var(--muted, #5c5a54);
   cursor: pointer;
   transition: background-color 150ms ease;
 }
-.guia-fechar:hover { background: var(--bg-2); color: var(--ink); }
+.guia-fechar:hover { background: var(--bg-2, #f5f4f0); color: var(--guia-ink); }
 
 .guia-silenciar {
   grid-column: 1;
   justify-self: start;
-  min-height: 32px;
-  margin-top: 2px;
-  padding: 0 4px 0 0;
+  min-height: 44px;
+  padding: 0 8px 0 0;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--muted, #5c5a54);
   font: inherit;
   font-size: 0.8125rem;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.guia-silenciar:hover { color: var(--ink); }
-.guia button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+.guia-silenciar:hover { color: var(--guia-ink); }
+.guia button:focus-visible { outline: 2px solid var(--azul, #0071e3); outline-offset: 2px; }
 
-/* Espaço reservado (só com fala) para o dock não cobrir o fim da página nem o foco */
+/* Espaço reservado (só com o balão no canto) para não cobrir o fim da página nem o foco */
 html.guia-ativo { scroll-padding-bottom: calc(var(--guia-h, 0px) + 16px); }
+
+@media (min-width: 761px) {
+  .guia { width: 64px; height: 64px; }
+  .guia-balao {
+    position: absolute;
+    right: calc(100% + 14px);
+    bottom: 0;
+    width: max-content;
+    max-width: min(360px, calc(100vw - 112px));
+  }
+  .guia[data-lado='esquerda'] .guia-balao { right: auto; left: calc(100% + 14px); }
+  .guia[data-lado='esquerda'] .guia-balao::before { right: auto; left: -7px; transform: rotate(225deg); }
+
+  /* Pousado: o balão fica acima (ou abaixo, perto do topo) e cresce para a direita
+     (ou para a esquerda, perto da borda). */
+  .guia[data-pouso] .guia-balao { right: auto; left: 0; bottom: calc(100% + 12px); }
+  .guia[data-pouso~='baixo'] .guia-balao { bottom: auto; top: calc(100% + 12px); }
+  .guia[data-pouso~='esq'] .guia-balao { left: auto; right: 0; }
+  .guia[data-pouso] .guia-balao::before { right: auto; left: 22px; bottom: -7px; transform: rotate(135deg); }
+  .guia[data-pouso~='baixo'] .guia-balao::before { bottom: auto; top: -7px; transform: rotate(-45deg); }
+  .guia[data-pouso~='esq'] .guia-balao::before { left: auto; right: 22px; }
+}
 
 @media (max-width: 760px) {
   /* Sem fala: só o Perdidinho, discreto, no canto */
@@ -111,9 +153,9 @@ html.guia-ativo { scroll-padding-bottom: calc(var(--guia-h, 0px) + 16px); }
     left: auto;
     right: 8px;
     bottom: calc(8px + env(safe-area-inset-bottom));
-    max-width: none;
+    display: flex;
   }
-  .guia-perdidinho { width: 44px; height: 44px; }
+  .guia-perdidinho { width: 48px; height: 48px; border-radius: 14px; box-shadow: 2px 2px 0 var(--guia-linha); }
   /* Com fala: faixa de largura total (<= 124 px) com safe-area */
   .guia[data-fala],
   .guia[data-fala][data-lado='esquerda'] {
@@ -124,11 +166,17 @@ html.guia-ativo { scroll-padding-bottom: calc(var(--guia-h, 0px) + 16px); }
     align-items: flex-start;
     gap: 8px;
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 8px;
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+    border-top: 2px solid var(--guia-linha);
+    background: var(--bg, #fff);
   }
-  .guia[data-fala] .guia-perdidinho { width: 40px; height: 40px; margin-top: 2px; }
+  .guia[data-fala] .guia-perdidinho {
+    width: 44px;
+    height: 44px;
+    margin-top: 2px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
   .guia-balao,
   .guia-balao::before { border: 0; box-shadow: none; padding: 0; }
   .guia-balao::before { display: none; }
@@ -144,6 +192,16 @@ html.guia-ativo { scroll-padding-bottom: calc(var(--guia-h, 0px) + 16px); }
     overflow: hidden;
   }
   .guia-fechar { margin: 0; }
-  .guia-silenciar { min-height: 44px; padding: 0 12px 0 0; font-size: 0.8125rem; }
+  .guia-silenciar { padding: 0 12px 0 0; }
   html.guia-ativo #conteudo { padding-bottom: calc(var(--guia-h, 0px) + 8px); }
+}
+
+/* Pousado com o balão AO LADO do Perdidinho (margem livre ao lado do título):
+   centrado na vertical, crescendo para a direita (ou para a esquerda com 'esq').
+   translate (propriedade própria) não briga com o transform do pop. */
+@media (min-width: 761px) {
+  .guia[data-pouso~='lado'] .guia-balao { top: 50%; bottom: auto; left: calc(100% + 14px); right: auto; translate: 0 -50%; }
+  .guia[data-pouso~='lado'][data-pouso~='esq'] .guia-balao { left: auto; right: calc(100% + 14px); }
+  .guia[data-pouso~='lado'] .guia-balao::before { top: 50%; bottom: auto; left: -7px; right: auto; margin-top: -5px; transform: rotate(225deg); }
+  .guia[data-pouso~='lado'][data-pouso~='esq'] .guia-balao::before { left: auto; right: -7px; transform: rotate(45deg); }
 }

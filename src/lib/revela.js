@@ -31,7 +31,7 @@ const LIMITE_ESPERA = 5000
 
 function animarEntradas(raiz) {
   const tweens = gsap.utils.toArray('.revela', raiz).map((el) =>
-    gsap.fromTo(el, { opacity: 0, y: 12 }, {
+    gsap.fromTo(el, { opacity: 0, y: 18 }, {
       opacity: 1,
       y: 0,
       duration: 0.6,

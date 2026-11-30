@@ -1,43 +1,49 @@
 import { useRef } from 'react'
 import { useRevela } from '../lib/revela'
+import CabecalhoSecao from './CabecalhoSecao'
+import { Seta } from './Glifos'
+import { IconeTec } from './IconeTec'
 import ProjetoParkFlash from './ProjetoParkFlash'
 import { projetos, outrosProjetos } from '../data/perfil'
 
-// Depois do Park Flash (estudo de caso acima): Sobra primeiro, por causa de testes, Flyway e Docker.
-const destaques = ['Sobra', 'Comanda Digital'].map((nome) => projetos.find((p) => p.nome === nome)).filter(Boolean)
+// Depois do Park Flash: Comanda Digital e Sobra como linhas largas, e os demais em lista compacta.
+const destaques = ['Comanda Digital', 'Sobra'].map((nome) => projetos.find((p) => p.nome === nome)).filter(Boolean)
 
-// Só valor numérico ganha o estilo grande; o resto vira linha de fatos em texto.
-const ehNumero = (m) => /^\d+([.,]\d+)?$/.test(m.valor)
-
-function Cartao({ p }) {
-  const numeros = p.metricas.filter(ehNumero)
-  const fatos = p.metricas.filter((m) => !ehNumero(m))
+function Stack({ lista }) {
   return (
-    <article className="proj-card revela">
-      <h4>{p.nome}</h4>
-      <p className="proj-selo">{p.selo}</p>
-      {numeros.length > 0 && (
-        <dl className="proj-numeros">
-          {numeros.map((m) => (
-            <div key={m.legenda}>
-              <dt>{m.legenda}</dt>
-              <dd>{m.valor}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {fatos.length > 0 && (
-        <p className="proj-fatos">{fatos.map((m) => `${m.valor}: ${m.legenda}`).join(' · ')}</p>
-      )}
-      <p>{p.resumo}</p>
-      <ul className="proj-stack" aria-label="Tecnologias" translate="no">
-        {p.stack.map((s) => (
-          <li key={s}>{s}</li>
+    <ul className="stack-mono" aria-label="Tecnologias" translate="no">
+      {lista.map((s) => (
+        <li key={s}>{s}</li>
+      ))}
+    </ul>
+  )
+}
+
+function Linha({ p }) {
+  return (
+    <article className="proj-row revela">
+      <div>
+        <p className="selo mono">{p.selo}</p>
+        <h3>{p.nome}</h3>
+      </div>
+      <div>
+        <p>{p.resumo}</p>
+        <Stack lista={p.stack} />
+        <a className="link-arrow" href={p.link} target="_blank" rel="noopener" data-perdidinho-olha>
+          {p.linkTexto || 'Ver código no GitHub'}
+          <Seta />
+          <span className="sr-only">({p.nome}, abre em nova aba)</span>
+        </a>
+      </div>
+      <div className="pr-metrics">
+        {p.metricas.map((m) => (
+          <p key={m.legenda}>
+            <span className="v">{m.valor}</span>
+            <br />
+            <span className="l">{m.legenda}</span>
+          </p>
         ))}
-      </ul>
-      <a className="link-azul" href={p.link} target="_blank" rel="noreferrer" data-perdidinho-olha>
-        {p.linkTexto || 'Ver código no GitHub'} <span className="seta" aria-hidden="true">›</span>
-      </a>
+      </div>
     </article>
   )
 }
@@ -47,42 +53,50 @@ export default function Projetos() {
   useRevela(root)
 
   return (
-    <section className="capitulo capitulo-cinza projetos" id="projetos" aria-labelledby="projetos-titulo" ref={root}>
-      <h2 className="titulo revela" id="projetos-titulo">
-        Projetos.
-      </h2>
-      <p className="titulo-lead revela">Do primeiro endpoint ao sistema em produção.</p>
+    <section className="section" id="projetos" aria-labelledby="projetos-titulo" ref={root}>
+      <div className="wrap">
+        <CabecalhoSecao rota="/projetos" id="projetos-titulo">
+          Projetos
+        </CabecalhoSecao>
 
-      <ProjetoParkFlash />
+        <ProjetoParkFlash />
 
-      <div className="outros" id="mais-projetos">
-        <h3 className="revela">Outros projetos em destaque</h3>
-        <div className="proj-grade">
+        <div className="proj-list" id="mais-projetos">
           {destaques.map((p) => (
-            <Cartao key={p.nome} p={p} />
+            <Linha key={p.nome} p={p} />
           ))}
         </div>
-      </div>
 
-      <div className="outros">
-        <h3 className="revela">Mais no GitHub</h3>
-        <ul className="lista">
-          {outrosProjetos.map((p) => (
-            <li key={p.nome} className="revela">
-              <span className="quando">{p.papel}</span>
-              <span className="oque">
-                <strong>{p.nome}</strong>
-                <span>{p.resumo}</span>
-              </span>
-              <span className="onde" translate="no">
-                {p.stack.join(', ')}
-              </span>
-              <a className="acao" href={p.link} target="_blank" rel="noreferrer" data-perdidinho-olha>
-                GitHub
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="outros revela">
+          <h3>outros projetos</h3>
+          <ul>
+            {outrosProjetos.map((p) => (
+              <li key={p.nome}>
+                <p className="o-name">
+                  {p.nome}
+                  <span className="o-role mono">{p.papel}</span>
+                </p>
+                <div className="o-text">
+                  <p>{p.resumo}</p>
+                  <Stack lista={p.stack} />
+                </div>
+                <a
+                  className="o-link"
+                  href={p.link}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`${p.nome} no GitHub (abre em nova aba)`}
+                  data-perdidinho-olha
+                >
+                  <span className="ic">
+                    <IconeTec nome="GitHub" />
+                  </span>
+                  GitHub
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )

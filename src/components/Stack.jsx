@@ -1,91 +1,65 @@
-import { useRef } from 'react'
-import { gsap, reduzMovimento, useGSAP } from '../lib/gsap'
-import { skills, projetos, outrosProjetos, usoCurriculo, tambemUso, conceitos, estudando } from '../data/perfil'
-import { ICONES, LOGOS_STACK } from './icones'
+import { skills, tambemUso, conceitos, estudando } from '../data/perfil'
+import { projetosCom } from '../lib/uso'
+import { COR_TEC, IconeTec } from './IconeTec'
 
-function LogoTec({ nome }) {
-  let ic = LOGOS_STACK[nome]
-  if (!ic) return null
-  if (ic.ref) ic = ICONES[ic.ref]
+// Só entra quem aparece na stack de algum projeto em destaque (ou no currículo, via usoCurriculo).
+const camadas = skills
+  .map((s) => ({
+    camada: s.camada,
+    itens: s.itens.map((item) => ({ item, onde: projetosCom([item]) })).filter((i) => i.onde.length > 0),
+  }))
+  .filter((c) => c.itens.length > 0)
+
+function Linha({ rotulo, lista, classe }) {
   return (
-    <span className="tec-logo" aria-hidden="true">
-      {ic.img ? (
-        <img src={ic.img} alt="" width="30" height="30" />
-      ) : (
-        <svg viewBox={ic.viewBox || '0 0 24 24'}>
-          <path d={ic.path} />
-        </svg>
-      )}
-    </span>
-  )
-}
-
-// "Java 21" conta como "Java" ao cruzar com a stack dos projetos.
-const base = (t) => t.replace(/\s+\d+(\.\d+)*$/, '').toLowerCase()
-
-// Nomes dos projetos cuja stack tem alguma das tecnologias (principais primeiro).
-export function projetosCom(techs) {
-  const alvo = techs.map((t) => t.toLowerCase())
-  const nomes = [...projetos, ...outrosProjetos]
-    .filter((p) => p.stack.some((s) => alvo.includes(base(s))))
-    .map((p) => p.nome)
-  for (const t of techs) nomes.push(...(usoCurriculo[t] || []))
-  return [...new Set(nomes)]
-}
-
-// Só entra quem aparece na stack de algum projeto (ou no currículo, via usoCurriculo).
-const itens = skills
-  .flatMap((s) => s.itens.map((item) => ({ item, camada: s.camada, onde: projetosCom([item]) })))
-  .filter((i) => i.onde.length > 0)
-
-function Pilulas({ titulo, lista, tracejada }) {
-  return (
-    <div className="grupo revela">
-      <h3>{titulo}</h3>
-      <ul className={`pilulas${tracejada ? ' pilulas-estudo' : ''}`} translate="no">
+    <div className="pill-row revela">
+      <p className="mono">{rotulo}</p>
+      <ul className={`pills ${classe || ''}`} translate="no">
         {lista.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-export default function Stack() {
-  const root = useRef(null)
-  useGSAP(
-    () => {
-      if (reduzMovimento) return
-      gsap.fromTo('.stack-item', { autoAlpha: 0 }, {
-        autoAlpha: 1,
-        duration: 0.6,
-        stagger: { amount: 0.3 },
-        ease: 'power2.out',
-        scrollTrigger: { trigger: '.stack-grid', start: 'top 85%', once: true },
-      })
-    },
-    { scope: root },
-  )
-
-  return (
-    <div className="skills-bloco stack" id="stack" ref={root}>
-      <h3 className="sub-titulo revela">Uso em projeto</h3>
-      <ul className="stack-grid" translate="no">
-        {itens.map(({ item, onde }) => (
-          <li className="stack-item" key={item}>
-            <LogoTec nome={item} />
-            <strong>{item}</strong>
-            <span className="stack-camada">
-              em <b>{onde.join(' · ')}</b>
-            </span>
+          <li key={t} className="pill">
+            {t}
           </li>
         ))}
       </ul>
-      <div className="grupos">
-        <Pilulas titulo="Também uso" lista={tambemUso} />
-        <Pilulas titulo="Como trabalho" lista={conceitos} />
-        <Pilulas titulo="Estudando agora" lista={estudando} tracejada />
-      </div>
     </div>
+  )
+}
+
+// Skills por camada, cada uma com "usado em", e três linhas de pílulas
+// (estudando em contorno tracejado, para não parecer domínio).
+export default function Stack() {
+  return (
+    <>
+      <div className="skills-grid" translate="no">
+        {camadas.map(({ camada, itens }, i) => (
+          <section className="layer revela" key={camada} aria-labelledby={`camada-${i}`}>
+            <h3 className="layer-t mono" id={`camada-${i}`}>
+              {camada}
+            </h3>
+            <ul>
+              {itens.map(({ item, onde }) => (
+                <li className="skill" key={item}>
+                  <div className="skill-top">
+                    <span className="skill-ic" style={{ background: COR_TEC[item] || 'var(--surface-2)' }}>
+                      <IconeTec nome={item} />
+                    </span>
+                    <span className="skill-n">{item}</span>
+                  </div>
+                  <span className="skill-u mono">
+                    usado em: <b>{onde.join(', ')}</b>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <div className="pill-rows">
+        <Linha rotulo="também uso" lista={tambemUso} />
+        <Linha rotulo="conceitos" lista={conceitos} classe="pills--concept" />
+        <Linha rotulo="estudando" lista={estudando} classe="pills--study" />
+      </div>
+    </>
   )
 }

@@ -9,6 +9,7 @@ import Skills from './components/Skills'
 import Trajetoria from './components/Trajetoria'
 import Certificados from './components/Certificados'
 import Contato from './components/Contato'
+import Rodape from './components/Rodape'
 // O guia (Perdidinho que comenta ao rolar) é um chunk à parte: só é pedido
 // na 1ª rolagem real da pessoa, nunca no load nem no clique de um botão.
 const Guia = lazy(() => import('./components/Guia'))
@@ -247,6 +248,7 @@ export default function App() {
             <Certificados />
             <Contato />
           </main>
+          <Rodape />
         </div>
       </div>
     </>

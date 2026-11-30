@@ -1,61 +1,20 @@
-import { useEffect, useRef } from 'react'
-import { reduzMovimento, useGSAP } from '../lib/gsap'
+import { useRef } from 'react'
 import Perdidinho from './Perdidinho'
-import { alegrar, reagir } from './perdidinhoGestos'
-import { ouvir } from '../lib/reacoes'
+import { perfil } from '../data/perfil'
 
-// Logo: o Perdidinho (mesmo desenho da abertura e do rodapé).
-// Propósito do movimento: feedback de que a marca é clicável (volta ao início).
-// Hover ou foco no link que contém o logo: uma piscadela curta (~0,4 s).
-// Com prefers-reduced-motion: reduce, nada se move.
+// Logo: o Perdidinho (mesmo desenho do Hero, do contato e do guia).
+// Toda a vida vem do perdidinhoVida: hover/foco no link que contém o logo
+// mostra o susto "!" (feedback de que a marca é clicável), os olhos seguem o
+// ponteiro, ele cochila com o resto do site e pula com 'alegrar' {destino:'logo'}
+// (currículo no menu mobile). Reduced motion: só o humor troca.
+// interativo={false}: sem olhar vivo e sem reações do barramento.
 // svgRef continua apontando para o <svg> (o .pa do Perdidinho).
-export default function Logo({ svgRef, className = '', interativo = true, titulo = 'Lucas Rodrigues' }) {
+export default function Logo({ svgRef, className = '', interativo = true, titulo = perfil.nome }) {
   const local = useRef(null)
   const ref = svgRef || local
-
-  useGSAP(
-    () => {
-      const svg = ref.current
-      if (!svg || !interativo || reduzMovimento) return
-      // O .pa tem pointer-events: none; quem recebe hover/foco é o link.
-      const alvo = svg.closest('a, button') || svg.parentElement
-      if (!alvo) return
-      let tl = null
-      const piscar = () => {
-        if (tl?.isActive()) return
-        tl?.kill()
-        tl = reagir(svg, 0)
-      }
-      alvo.addEventListener('mouseenter', piscar)
-      alvo.addEventListener('focusin', piscar)
-      return () => {
-        alvo.removeEventListener('mouseenter', piscar)
-        alvo.removeEventListener('focusin', piscar)
-        tl?.kill()
-      }
-    },
-    { scope: ref, dependencies: [interativo] },
-  )
-
-  // Currículo no menu mobile: o logo é o único Perdidinho visível. Funciona também com
-  // movimento reduzido (alegrar só troca os olhos).
-  useEffect(() => {
-    if (!interativo) return
-    let tl = null
-    const cancelar = ouvir('alegrar', ({ destino }) => {
-      const svg = ref.current
-      if (destino !== 'logo' || !svg || tl?.isActive()) return
-      tl = alegrar(svg)
-    })
-    return () => {
-      cancelar()
-      tl?.kill()
-    }
-  }, [interativo, ref])
-
   return (
     <span className="logo-marca" role="img" aria-label={titulo}>
-      <Perdidinho ref={ref} className={`logo ${className}`} />
+      <Perdidinho ref={ref} className={`logo ${className}`} destino={interativo ? 'logo' : 'nenhum'} segue={interativo} />
     </span>
   )
 }

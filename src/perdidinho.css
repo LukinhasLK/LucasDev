@@ -1,0 +1,102 @@
+/* ───────────── Perdidinho (desenho completo do pacote, em azul) ─────────────
+   Importado pelo Perdidinho.jsx. No bundle ele entra ANTES do styles.css (o
+   main.jsx importa o App primeiro), então as regras daqui vencem as antigas
+   .pa-* de lá por especificidade (.pa .c-*), não por ordem. Tamanho e posição de cada Perdidinho continuam com
+   quem o usa (.hero-mini, .nav-logo, .perdidinho-rodape, .cortina-nome > .pa).
+   Movimento só com [data-vivo] (na tela e sem reduced motion / ?estatico). */
+.pa {
+  --cubinho-face: #0071e3;
+  --cubinho-face-hi: #4ea3f5;
+  --cubinho-side: #00468f;
+  --cubinho-edge: #b9d9fb;
+  --cubinho-eye: #ffffff;
+  --cubinho-mark: #0062c4;
+  --pa-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+.pa .c-hi { stop-color: var(--cubinho-face-hi); }
+.pa .c-face { stop-color: var(--cubinho-face); }
+.pa .c-side { fill: var(--cubinho-side); }
+.pa .c-edge { stroke: var(--cubinho-edge); }
+.pa .c-gloss { stroke: var(--cubinho-eye); }
+.pa .c-shadow { fill: #141413; opacity: 0.16; }
+.pa .c-eye-f { fill: var(--cubinho-eye); }
+.pa .c-eye-s { stroke: var(--cubinho-eye); fill: none; stroke-linecap: round; }
+.pa .c-mark {
+  fill: var(--cubinho-mark);
+  font-family: var(--font, system-ui, sans-serif);
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+/* Logo: o desenho fica livre (sem o disco de fundo antigo). */
+.logo-marca > .pa.logo { background: none; border-radius: 0; }
+
+/* Camadas com origem própria */
+.pa .c-body,
+.pa .c-shadow-g,
+.pa .cubinho-eyes,
+.pa .cubinho-extra,
+.pa .c-humor,
+.pa .pa-pisca { transform-box: fill-box; }
+.pa .c-body { transform-origin: 50% 100%; }
+.pa .c-shadow-g,
+.pa .cubinho-eyes,
+.pa .c-humor,
+.pa .pa-pisca { transform-origin: 50% 50%; }
+.pa .cubinho-extra { transform-origin: 50% 100%; }
+
+/* Olhar vivo (ponteiro, lookAt): o JS escreve o transform, o CSS suaviza. */
+.pa .pa-mira { transition: transform 300ms var(--pa-ease-out); }
+
+/* Humor: só os olhos e o enfeite do data-mood aparecem (sem data-mood = normal). */
+.pa .c-humor,
+.pa .cubinho-extra { display: none; }
+.pa:not([data-mood]) .c-humor[data-h='normal'],
+.pa[data-mood='normal'] [data-h='normal'],
+.pa[data-mood='happy'] [data-h='happy'],
+.pa[data-mood='sad'] [data-h='sad'],
+.pa[data-mood='surprised'] [data-h='surprised'],
+.pa[data-mood='confused'] [data-h='confused'],
+.pa[data-mood='sleepy'] [data-h='sleepy'],
+.pa[data-mood='wink'] [data-h='wink'] { display: inline; }
+
+/* Regras antigas do styles.css que não valem mais para este desenho. */
+.pa .pa-sombra { fill: #141413; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pa[data-vivo] .cubinho-eyes { animation: cubinho-blink 4.6s ease-in-out infinite; animation-delay: var(--blink-delay, 0s); }
+  .pa[data-vivo] .c-body { animation: cubinho-sway 3.6s ease-in-out infinite; }
+  .pa[data-vivo] .c-shadow-g { animation: cubinho-shadow 3.6s ease-in-out infinite; }
+  .pa[data-vivo][data-mood='sleepy'] .c-body { animation: cubinho-breathe 3.2s ease-in-out infinite; }
+  .pa[data-vivo][data-mood='sleepy'] .c-shadow-g { animation: none; }
+  /* Troca de humor: os olhos novos "abrem" (scale), o enfeite surge com mola. */
+  .pa[data-vivo] .c-humor { animation: cubinho-humor 160ms var(--pa-ease-out) both; }
+  .pa[data-vivo] .cubinho-extra { animation: cubinho-extra-in 250ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+  .pa[data-vivo] .cubinho-zzz {
+    animation:
+      cubinho-extra-in 250ms cubic-bezier(0.34, 1.5, 0.64, 1) both,
+      cubinho-zzz 2.4s ease-in-out 250ms infinite;
+  }
+}
+@keyframes cubinho-blink { 0%, 91%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } }
+@keyframes cubinho-sway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-1.4px) rotate(-1.5deg); }
+  70% { transform: translateY(-0.9px) rotate(1.5deg); }
+}
+@keyframes cubinho-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.9; } 30% { transform: scaleX(0.82); opacity: 0.6; } }
+@keyframes cubinho-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.96); } }
+@keyframes cubinho-humor { from { transform: scale(0.8); } }
+@keyframes cubinho-extra-in { from { opacity: 0; transform: scale(0.4) translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes cubinho-zzz { 0%, 100% { opacity: 0.55; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2.5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pa .pa-mira { transition: none; }
+}
+
+/* Confete (criado e removido pelo confete.js; nunca com reduced motion) */
+.pa-confete { position: fixed; inset: 0; z-index: 99; pointer-events: none; overflow: hidden; }
+.pa-confete i { position: absolute; left: 0; top: 0; display: block; opacity: 0; will-change: transform, opacity; }

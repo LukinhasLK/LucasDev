@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { useRevela } from '../lib/revela'
+import CabecalhoSecao from './CabecalhoSecao'
 import { trajetoria } from '../data/perfil'
 
 // Da mais recente para a mais antiga: pelo fim do período e, no empate, pelo início.
@@ -10,29 +11,31 @@ const ordenadas = [...trajetoria].sort((a, b) => {
   return bf - af || bi - ai
 })
 
+// Linha do tempo vertical: período em mono à esquerda, o marco à direita.
 export default function Trajetoria() {
   const root = useRef(null)
   useRevela(root)
 
   return (
-    <section className="capitulo trajetoria" id="trajetoria" aria-labelledby="trajetoria-titulo" ref={root}>
-      <h2 className="titulo revela" id="trajetoria-titulo">
-        Trajetória.
-      </h2>
-      <p className="titulo-lead revela">Onde estudo e onde já ensinei.</p>
-      <ul className="lista lista-bloco">
-        {ordenadas.map((t) => (
-          <li key={t.titulo + t.periodo} className="revela">
-            <span className="quando">{t.periodo}</span>
-            <span className="oque">
-              <strong>{t.titulo}</strong>
-              <span>{t.descricao}</span>
-            </span>
-            <span className="onde">{t.lugar}</span>
-            <span className="acao">{t.tipo}</span>
-          </li>
-        ))}
-      </ul>
+    <section className="section" id="trajetoria" aria-labelledby="trajetoria-titulo" ref={root}>
+      <div className="wrap">
+        <CabecalhoSecao rota="/trajetoria" id="trajetoria-titulo">
+          Trajetória
+        </CabecalhoSecao>
+        <ol className="timeline">
+          {ordenadas.map((t) => (
+            <li key={t.titulo + t.periodo} className="tl-item revela">
+              <p className="tl-when mono">{t.periodo}</p>
+              <div className="tl-body">
+                <span className="tl-type">{t.tipo}</span>
+                <h3>{t.titulo}</h3>
+                <p className="tl-where">{t.lugar}</p>
+                <p className="tl-desc">{t.descricao}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }

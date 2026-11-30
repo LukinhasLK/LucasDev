@@ -1,274 +1,187 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { gsap, ScrollSmoother, irPara, reduzMovimento, useGSAP } from '../lib/gsap'
-import Celular from './Celular'
-import ParkFlashComputador from './ParkFlashComputador'
+import { useRef } from 'react'
+import { gsap, reduzMovimento, ScrollTrigger, useGSAP } from '../lib/gsap'
+import { COR_TEC, IconeTec } from './IconeTec'
+import { Seta } from './Glifos'
+import Terminal from './Terminal'
 import { projetos, tourParkFlash as tour } from '../data/perfil'
 
-// Estudo de caso do Park Flash: cabeçalho, palco do celular e as telas do computador.
-// Desktop (>= 761 px): celular fixado ao lado do texto, telas trocam com a rolagem.
-// Celular (< 761 px): carrossel nativo com scroll-snap, sem pin e sem GSAP.
+// Estudo de caso do Park Flash: abertura, moldura escura com o mosaico (bento) de peças claras
+// e o terminal com a resposta de GET /projetos/park-flash.
 const pf = projetos.find((p) => /park flash/i.test(p.nome))
-const passos = tour.passos
-const n = passos.length
-// Mesma regra de Projetos.jsx: só valor numérico ganha o estilo grande.
-const ehNumero = (m) => /^\d+([.,]\d+)?$/.test(m.valor)
-const numeros = pf.metricas.filter(ehNumero)
-const fatos = pf.metricas.filter((m) => !ehNumero(m))
-const telas = passos.map((p) => ({ src: p.celular, alt: p.celularAlt }))
-
-const LARGO = '(min-width: 761px)'
-const assinarLargo = (avisar) => {
-  const mq = window.matchMedia(LARGO)
-  mq.addEventListener('change', avisar)
-  return () => mq.removeEventListener('change', avisar)
+const [passo1, passo2, passo3] = tour.passos
+const [metricaGrande, metricaPequena] = pf.metricas
+const slug = pf.nome.toLowerCase().replace(/\s+/g, '-')
+const COMANDO = `GET /projetos/${slug}`
+const DADOS = {
+  nome: pf.nome,
+  selo: pf.selo,
+  papel: pf.papel,
+  resumo: pf.resumo,
+  stack: pf.stack,
+  metricas: pf.metricas,
+  link: pf.link,
 }
-const lerLargo = () => window.matchMedia(LARGO).matches
-const lerLargoServidor = () => true
+
+// De onde cada peça chega ao montar o mosaico (cada uma de um lado, nunca iguais).
+const DE = {
+  'p-desk': { x: -28, y: 8, scale: 0.97 },
+  'p-ph1': { y: 40 },
+  'p-ph2': { y: 56 },
+  'p-ph3': { y: 72 },
+  'p-met': { x: -20, y: 28, scale: 0.96 },
+  'p-stk': { y: 28, scale: 0.96 },
+  'p-cfg': { x: 24, y: 28, scale: 0.97 },
+}
+
+function Celular({ passo, classe }) {
+  return (
+    <figure className={`piece ${classe}`} tabIndex={0}>
+      <div className="phone celular">
+        <img src={passo.celular} width="780" height="1600" loading="lazy" decoding="async" alt={passo.celularAlt} />
+      </div>
+      <figcaption>
+        <strong>{passo.titulo}</strong>
+        {passo.legendaCurta}
+      </figcaption>
+    </figure>
+  )
+}
 
 export default function ProjetoParkFlash() {
   const root = useRef(null)
-  const palco = useRef(null)
-  const trilho = useRef(null)
-  const linha = useRef(null)
-  const atualRef = useRef(0)
-  const [atual, setAtual] = useState(0)
-  const largo = useSyncExternalStore(assinarLargo, lerLargo, lerLargoServidor)
 
-  const marcar = (i) => {
-    if (i === atualRef.current) return
-    atualRef.current = i
-    setAtual(i)
-  }
-
-  // Ao trocar de layout, o passo volta ao início (cada layout recalcula o seu).
-  const largoAntes = useRef(largo)
-  useEffect(() => {
-    if (largoAntes.current === largo) return
-    largoAntes.current = largo
-    atualRef.current = 0
-    setAtual(0)
-  }, [largo])
-
-  // Desktop: pin + troca de telas. O matchMedia reverte tudo (pin, spacer, estilos)
-  // assim que a largura cai abaixo de 761 px, antes mesmo do React trocar o markup.
+  // Montagem do mosaico: a moldura sobe e as peças chegam de direções diferentes (uma vez, ao entrar).
+  // Só opacity e transform; sem movimento (ou modo estático) tudo já aparece pronto.
   useGSAP(
     () => {
-      if (reduzMovimento || !largo) return
-      const mm = gsap.matchMedia()
-      mm.add(LARGO, () => {
-        const stage = palco.current
-        if (!stage) return
-        const fones = gsap.utils.toArray(stage.querySelectorAll('.celular-tela img'))
-        gsap.set(fones, { y: 0, yPercent: 0, scale: 1 })
-        gsap.set(fones.slice(1), { yPercent: 100 })
-
-        const tl = gsap.timeline({
-          defaults: { ease: 'power2.inOut' },
-          scrollTrigger: {
-            trigger: stage,
-            start: 'top top',
-            end: `+=${n * 70}%`,
-            pin: true,
-            // Calcula antes dos .revela que vêm depois, para eles contarem o espaço do pin.
-            refreshPriority: 1,
-            // Com a rolagem suave ligada, ela já suaviza: sem atraso extra.
-            scrub: ScrollSmoother.get() ? true : 0.3,
-            onToggle: (self) => {
-              fones.forEach((f) => (f.style.willChange = self.isActive ? 'transform' : ''))
-            },
-            onUpdate: (self) => {
-              // Pela posição da rolagem (não pela animação, que chega com atraso).
-              marcar(Math.min(n - 1, Math.max(0, Math.floor(self.progress * tl.duration()))))
-            },
-          },
-        })
-        linha.current = tl
-
-        for (let i = 1; i < n; i++) {
-          const t = i - 0.25
-          tl.to(fones[i - 1], { yPercent: -26, scale: 0.94, duration: 0.5 }, t)
-          tl.fromTo(fones[i], { yPercent: 100 }, { yPercent: 0, duration: 0.5 }, t)
-        }
-        tl.to({}, { duration: 0.25 })
-
-        return () => {
-          linha.current = null
-          fones.forEach((f) => (f.style.willChange = ''))
-        }
+      if (reduzMovimento) return
+      const aparelho = root.current.querySelector('.device')
+      const mosaico = root.current.querySelector('.bento')
+      const pecas = [...mosaico.querySelectorAll('.piece')]
+      const estreito = window.matchMedia('(max-width: 640px)').matches
+      gsap.set(aparelho, { opacity: 0, y: 32, scale: 0.985 })
+      gsap.set(pecas, { opacity: 0 })
+      ScrollTrigger.create({
+        trigger: aparelho,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+          mosaico.classList.add('is-montando')
+          const tl = gsap.timeline({ onComplete: () => mosaico.classList.remove('is-montando') })
+          tl.to(aparelho, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform' }, 0)
+          pecas.forEach((p, i) => {
+            const chave = Object.keys(DE).find((c) => p.classList.contains(c))
+            const de = estreito ? { y: 24 } : DE[chave]
+            tl.fromTo(
+              p,
+              { opacity: 0, x: 0, y: 0, scale: 1, ...de },
+              { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.64, ease: 'power3.out', clearProps: 'transform,opacity' },
+              0.14 + Math.min(i, 5) * 0.06,
+            )
+          })
+        },
       })
-      return () => mm.revert()
     },
-    { scope: root, dependencies: [largo], revertOnUpdate: true },
+    { scope: root },
   )
 
-  // Celular: o indicador segue a tela mais perto do centro do trilho.
-  useEffect(() => {
-    const el = trilho.current
-    if (largo || !el) return
-    let raf = 0
-    const medir = () => {
-      raf = 0
-      const caixa = el.getBoundingClientRect()
-      const meio = caixa.left + caixa.width / 2
-      let melhor = 0
-      let menor = Infinity
-      el.querySelectorAll('.pf-item').forEach((item, i) => {
-        const r = item.getBoundingClientRect()
-        const d = Math.abs(r.left + r.width / 2 - meio)
-        if (d < menor) {
-          menor = d
-          melhor = i
-        }
-      })
-      marcar(melhor)
-    }
-    const aoRolar = () => {
-      if (!raf) raf = requestAnimationFrame(medir)
-    }
-    medir()
-    el.addEventListener('scroll', aoRolar, { passive: true })
-    return () => {
-      el.removeEventListener('scroll', aoRolar)
-      if (raf) cancelAnimationFrame(raf)
-    }
-  }, [largo])
-
-  const irParaPasso = (i) => {
-    if (!largo) {
-      // Rola só o trilho (nunca a página): nada de scrollIntoView com o smoother.
-      const el = trilho.current
-      const item = el?.querySelectorAll('.pf-item')[i]
-      if (!item) return
-      const alvo = item.offsetLeft - (el.clientWidth - item.offsetWidth) / 2
-      el.scrollTo({ left: Math.max(0, alvo), behavior: reduzMovimento ? 'auto' : 'smooth' })
-      return
-    }
-    const tl = linha.current
-    const st = tl?.scrollTrigger
-    if (!st) return
-    // Para no meio da pausa de cada tela, nunca no meio de uma troca.
-    const t = i === 0 ? 0 : i + 0.5
-    irPara(st.start + (st.end - st.start) * (t / tl.duration()))
-  }
-
-  const anuncio = (
-    <p className="sr-only" aria-live="polite" aria-atomic="true">
-      {`Passo ${atual + 1} de ${n}: ${passos[atual].titulo}`}
-    </p>
-  )
-  const pontos = (
-    <div className="tour-dots" role="group" aria-label="Telas do Park Flash">
-      {passos.map((p, i) => (
-        <button
-          key={p.titulo}
-          type="button"
-          className={i === atual ? 'is-active' : ''}
-          aria-label={`Tela ${i + 1} de ${n}: ${p.titulo}`}
-          aria-current={i === atual ? 'true' : undefined}
-          onClick={() => irParaPasso(i)}
-        />
-      ))}
-    </div>
-  )
-
-  let palcoCelular
-  if (largo && reduzMovimento) {
-    // Sem animação no desktop: as três telas lado a lado, estáticas.
-    palcoCelular = (
-      <ol className="tour-lista" aria-label={tour.titulo}>
-        {passos.map((p, i) => (
-          <li key={p.titulo}>
-            <Celular telas={[telas[i]]} />
-            <h4>{p.titulo}</h4>
-            <p>{p.texto}</p>
-          </li>
-        ))}
-      </ol>
-    )
-  } else if (largo) {
-    palcoCelular = (
-      <div className="tour tour-stage pf-palco" ref={palco}>
-        <Celular telas={telas} ativa={atual} />
-        <div className="pf-palco-texto">
-          {anuncio}
-          <div className="tour-passo">
-            {passos.map((p, i) => (
-              <div key={p.titulo} className={i === atual ? 'is-active' : ''} aria-hidden={i !== atual}>
-                <h4>{p.titulo}</h4>
-                <p>{p.texto}</p>
-              </div>
-            ))}
-          </div>
-          {pontos}
-        </div>
-      </div>
-    )
-  } else {
-    // Celular: carrossel nativo. Todos os passos ficam no DOM e legíveis.
-    palcoCelular = (
-      <div className="pf-carrossel">
-        {anuncio}
-        <div
-          className="pf-trilho"
-          ref={trilho}
-          role="region"
-          aria-label="Telas do Park Flash no celular"
-          tabIndex={0}
-        >
-          <ol className="pf-lista">
-            {passos.map((p, i) => (
-              <li key={p.titulo} className="pf-item">
-                <Celular telas={[telas[i]]} />
-                <h4>{p.titulo}</h4>
-                <p>{p.texto}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="pf-carrossel-rodape">
-          {pontos}
-        </div>
-      </div>
-    )
-  }
-
+  const desktop = passo1.desktop
   return (
-    <article className="caso" id="park-flash" aria-labelledby="pf-titulo" ref={root}>
-      <header className="caso-topo">
-        <div className="caso-texto revela">
-          <h3 id="pf-titulo">{pf.nome}</h3>
-          <p className="proj-selo">{pf.selo}</p>
-          <p className="caso-papel">{pf.papel}</p>
-          <p>{pf.resumo}</p>
-          <ul className="proj-stack" aria-label="Tecnologias" translate="no">
-            {pf.stack.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+    <div id="park-flash" ref={root}>
+      <div className="pf-intro revela">
+        <div>
+          <p className="selo mono">{pf.selo}</p>
+          <h3 className="pf-name">{pf.nome}</h3>
         </div>
-        <div className="caso-lado revela">
-          {numeros.length > 0 && (
-            <dl className="proj-numeros">
-              {numeros.map((m) => (
-                <div key={m.legenda}>
-                  <dt>{m.legenda}</dt>
-                  <dd>{m.valor}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {fatos.length > 0 && (
-            <p className="proj-fatos">{fatos.map((m) => `${m.valor}: ${m.legenda}`).join(' · ')}</p>
-          )}
-          <a className="link-azul" href={pf.link} target="_blank" rel="noreferrer" data-perdidinho-olha>
-            {pf.linkTexto} <span className="seta" aria-hidden="true">›</span>
+        <div className="pf-text">
+          <p className="lead">{pf.resumo}</p>
+          <p className="muted">{pf.papel}</p>
+          <a className="link-arrow" href={pf.link} target="_blank" rel="noopener" data-perdidinho-olha>
+            {pf.linkTexto}
+            <Seta />
+            <span className="sr-only">(abre em nova aba)</span>
           </a>
         </div>
-      </header>
+      </div>
 
-      {palcoCelular}
+      <div className="device" role="group" aria-label="Telas e dados do Park Flash">
+        <div className="device-bar mono">
+          <span className="live">{tour.titulo}</span>
+          <span>{tour.url}</span>
+        </div>
+        <div className="bento">
+          <figure className="piece p-desk" tabIndex={0}>
+            <div className="browser">
+              <div className="browser-bar">
+                <span className="url">{tour.url}</span>
+              </div>
+              <img
+                src={desktop.replace('.webp', '-1280.jpg')}
+                srcSet={`${desktop.replace('.webp', '-1280.jpg')} 1280w, ${desktop} 2560w`}
+                sizes="(max-width: 640px) 90vw, (max-width: 1000px) 85vw, 560px"
+                width="2560"
+                height="1600"
+                loading="lazy"
+                decoding="async"
+                alt={passo1.desktopAlt}
+              />
+            </div>
+            <figcaption>
+              <strong>{passo1.titulo}</strong>
+              {passo1.texto}
+            </figcaption>
+          </figure>
+          <Celular passo={passo1} classe="p-ph1" />
+          <Celular passo={passo2} classe="p-ph2" />
+          <Celular passo={passo3} classe="p-ph3" />
 
-      <ParkFlashComputador />
-    </article>
+          <div className="piece p-met" tabIndex={0} role="group" aria-label={`Métricas do ${pf.nome}`}>
+            <div className="metric">
+              <span className="metric-v">{metricaGrande.valor}</span>
+              <span className="metric-l">{metricaGrande.legenda}</span>
+            </div>
+            <div className="metric">
+              <span className="metric-v metric-v--sm">{metricaPequena.valor}</span>
+              <span className="metric-l">{metricaPequena.legenda}</span>
+            </div>
+          </div>
+
+          <div className="piece p-stk" tabIndex={0} role="group" aria-label={`Stack do ${pf.nome}`}>
+            <p className="piece-t">stack</p>
+            <ul className="swatches" translate="no">
+              {pf.stack.map((s) => (
+                <li className="swatch" key={s} style={{ background: COR_TEC[s] || 'var(--surface-2)' }}>
+                  <span className="ic">
+                    <IconeTec nome={s} />
+                  </span>
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="piece p-cfg" tabIndex={0} role="group" aria-label={`Configurações do ${pf.nome}`}>
+            <p className="piece-t">configurações</p>
+            <ul className="cfg-list">
+              {pf.configuracoes.map((c) => (
+                <li className="cfg-row" key={c.rotulo}>
+                  <span className="cfg-k">{c.rotulo}</span>
+                  {c.ligado ? (
+                    <>
+                      <span className="toggle" aria-hidden="true" />
+                      <span className="sr-only">ativado</span>
+                    </>
+                  ) : (
+                    <span className="cfg-v">{c.valor}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <Terminal comando={COMANDO} dados={DADOS} />
+    </div>
   )
 }

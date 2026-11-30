@@ -23,6 +23,26 @@ export const perfil = {
   curriculo: '/curriculo-lucas-rodrigues.pdf',
 }
 
+// Primeira tela: a frase com palavras que o visitante pode trocar (clique, Enter ou Espaço).
+// "frase" usa {troca}; as tecnologias viram chips e o "usado em" sai do cruzamento com os projetos.
+export const hero = {
+  prefixo: 'Construo',
+  trocas: ['APIs REST', 'logins por perfil', 'relatórios em PDF e Excel'],
+  tecnologias: ['Java', 'Spring Boot', 'PostgreSQL'],
+  frase: 'Construo {troca} em Java e Spring Boot, com PostgreSQL.',
+  subfrase: 'Uma delas já roda em produção.',
+  dica: 'Toque numa palavra destacada para ver outra opção.',
+  ctaProjetos: 'Ver projetos',
+  ctaEmail: 'Enviar e-mail',
+}
+
+// Perguntas rápidas do Contato: só respostas que já estão no perfil.
+export const faq = [
+  { pergunta: 'Onde você estuda?', resposta: 'ADS na UNASP, conclusão prevista para 2026.' },
+  { pergunta: 'O que você procura?', resposta: 'Estágio ou vaga júnior em back-end.' },
+  { pergunta: 'Onde você mora?', resposta: 'São Paulo, SP.' },
+]
+
 // Monta o endereço em tempo de execução, para não deixá-lo escrito no HTML nem no bundle.
 export const montarEmail = () => [perfil.emailUsuario, perfil.emailDominio].join('@')
 
@@ -68,6 +88,13 @@ export const projetos = [
     ],
     link: 'https://hitmanpark.com/conheca',
     linkTexto: 'Conhecer o produto',
+    // Painel "configurações" do mosaico (só fatos do projeto). "ligado" vira o interruptor.
+    configuracoes: [
+      { rotulo: 'Login por perfil de acesso', ligado: true },
+      { rotulo: 'Perfis de acesso', valor: '3' },
+      { rotulo: 'Relatórios mensais', valor: 'PDF · Excel' },
+      { rotulo: 'Onde roda', valor: 'computador e celular' },
+    ],
   },
   {
     nome: 'Comanda Digital',
@@ -235,6 +262,7 @@ export const tourParkFlash = {
         'Cada turno vira uma ficha com tickets, cancelamentos, recebimentos e equipe. Os totais do mês ficam no topo.',
       celular: '/telas/parkflash/celular-lista.webp',
       celularAlt: 'Lista de fichas no celular com totais de carros e faturamento',
+      legendaCurta: 'no celular',
       desktop: '/telas/parkflash/fichas.webp',
       desktopAlt: 'Painel de fichas do Park Flash no computador',
     },
@@ -244,6 +272,7 @@ export const tourParkFlash = {
         'Dinheiro, cartão, Pix, taxas e custo da equipe: o saldo final sai calculado e a ficha segue para conferência.',
       celular: '/telas/parkflash/celular-ficha.webp',
       celularAlt: 'Detalhe de uma ficha com caixa e saldo final',
+      legendaCurta: 'saldo final calculado',
       desktop: '/telas/parkflash/ficha-detalhe.webp',
       desktopAlt: 'Ficha aberta no computador com tickets, caixa e saldo final',
     },
@@ -253,6 +282,7 @@ export const tourParkFlash = {
         'O calendário mostra os eventos de cada dia para planejar a equipe, e tudo aparece também no Google Calendar.',
       celular: '/telas/parkflash/celular-calendario.webp',
       celularAlt: 'Calendário de eventos do mês no celular',
+      legendaCurta: 'no Google Calendar',
     },
   ],
 }
