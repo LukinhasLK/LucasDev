@@ -1,0 +1,191 @@
+/* ───────────── Park Flash: "A viagem da requisição" e números que decodificam ─────────────
+   Sem JS (ou movimento reduzido / ?estatico) o diagrama aparece inteiro e legível.
+   O JS só adiciona estados iniciais (via GSAP, revertidos na limpeza). */
+
+.vj {
+  position: relative;
+  margin-top: 16px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-box);
+  background: var(--bg);
+}
+.vj-kicker {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--ok);
+  margin-bottom: 8px;
+}
+.vj-titulo {
+  font-size: var(--fs-h4);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.vj-legenda {
+  margin-top: 8px;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+.vj-legenda code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  color: var(--ink);
+}
+
+/* Palco: as caixas e as duas pistas (ida em cima, volta embaixo). */
+.vj-palco {
+  position: relative;
+  margin-top: 24px;
+}
+.vj-camadas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+}
+.vj-camada {
+  position: relative;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-piece);
+  background: var(--bg);
+}
+/* Luz da camada ativa: uma camada própria, só opacity anima. */
+.vj-luz {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--ok-fill);
+  border-radius: inherit;
+  background: var(--ok-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+.vj-camada > :not(.vj-luz):not(.vj-fio) {
+  position: relative;
+}
+.vj-n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.vj-nome {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.vj-nota {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+/* Fio cinza que liga uma camada à anterior. */
+.vj-fio {
+  position: absolute;
+  background: var(--line-2);
+  pointer-events: none;
+}
+.vj-pacote,
+.vj-pistas {
+  display: none;
+}
+.vj-chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--ok-fill);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.vj-ponta {
+  margin: 12px 0;
+}
+
+/* Celular e tablet: sequência vertical. */
+@media (max-width: 899px) {
+  .vj {
+    padding: 24px 16px;
+  }
+  .vj-camadas {
+    gap: 16px;
+  }
+  .vj-fio {
+    left: 28px;
+    top: -17px;
+    width: 2px;
+    height: 16px;
+    transform-origin: top;
+  }
+  .vj-chip {
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Desktop: linha horizontal de 5 caixas. */
+@media (min-width: 900px) {
+  .vj-camadas {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .vj-fio {
+    top: 50%;
+    left: -25px;
+    width: 24px;
+    height: 2px;
+  }
+  .vj-ponta {
+    display: none;
+  }
+  /* Só com a animação ligada: pistas acima e abaixo das caixas e o pacote que viaja. */
+  .vj.is-viagem .vj-palco {
+    padding: 56px 0 64px;
+  }
+  .vj.is-viagem .vj-pistas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .vj.is-viagem .vj-pacote {
+    display: grid;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .vj-pacote {
+    justify-items: center;
+  }
+  .vj-pacote > span {
+    grid-area: 1 / 1;
+  }
+}
+.vj-pista {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vj-pista--ativa {
+  stroke: var(--ok-fill);
+}
+
+/* Números que decodificam: a cópia visível usa algarismos de largura fixa. */
+.scr-vis {
+  font-variant-numeric: tabular-nums;
+}

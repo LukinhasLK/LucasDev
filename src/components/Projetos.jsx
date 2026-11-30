@@ -1,9 +1,10 @@
 import { useRef } from 'react'
+import { useGSAP } from '../lib/gsap'
 import { useRevela } from '../lib/revela'
 import CabecalhoSecao from './CabecalhoSecao'
 import { Seta } from './Glifos'
 import { IconeTec } from './IconeTec'
-import ProjetoParkFlash from './ProjetoParkFlash'
+import ProjetoParkFlash, { Decodifica, decodificarAoEntrar } from './ProjetoParkFlash'
 import { projetos, outrosProjetos } from '../data/perfil'
 
 // Depois do Park Flash: Comanda Digital e Sobra como linhas largas, e os demais em lista compacta.
@@ -38,7 +39,9 @@ function Linha({ p }) {
       <div className="pr-metrics">
         {p.metricas.map((m) => (
           <p key={m.legenda}>
-            <span className="v">{m.valor}</span>
+            <span className="v">
+              <Decodifica texto={m.valor} />
+            </span>
             <br />
             <span className="l">{m.legenda}</span>
           </p>
@@ -51,6 +54,8 @@ function Linha({ p }) {
 export default function Projetos() {
   const root = useRef(null)
   useRevela(root)
+  // Números das métricas (ex.: 4, 22, 10) decodificam uma vez ao entrar na tela.
+  useGSAP(() => decodificarAoEntrar(root.current.querySelector('#mais-projetos')), { scope: root })
 
   return (
     <section className="section" id="projetos" aria-labelledby="projetos-titulo" ref={root}>

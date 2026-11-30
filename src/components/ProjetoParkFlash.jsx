@@ -1,9 +1,14 @@
 import { useRef } from 'react'
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { gsap, reduzMovimento, ScrollTrigger, useGSAP } from '../lib/gsap'
 import { COR_TEC, IconeTec } from './IconeTec'
 import { Seta } from './Glifos'
 import Terminal from './Terminal'
 import { projetos, tourParkFlash as tour } from '../data/perfil'
+import '../efeitos-parkflash.css'
+
+gsap.registerPlugin(DrawSVGPlugin, ScrambleTextPlugin)
 
 // Estudo de caso do Park Flash: abertura, moldura escura com o mosaico (bento) de peças claras
 // e o terminal com a resposta de GET /projetos/park-flash.
@@ -33,6 +38,230 @@ const DE = {
   'p-cfg': { x: 24, y: 28, scale: 0.97 },
 }
 
+// ───── "Dados que decodificam" ─────
+// Números curtos (ex.: 3, 22, 10) embaralham uma vez ao entrar na tela e assentam no valor real.
+// O leitor de tela lê só a cópia .sr-only (valor final); a cópia visível é aria-hidden.
+// Textos que não são números (ex.: "PDF e Excel") ficam como estão.
+export function Decodifica({ texto }) {
+  if (!/^\d{1,4}$/.test(texto)) return texto
+  return (
+    <>
+      <span className="sr-only">{texto}</span>
+      <span className="scr-vis" aria-hidden="true" data-scramble={texto}>
+        {texto}
+      </span>
+    </>
+  )
+}
+
+// Chame dentro de um useGSAP (com scope). Sem movimento: nada acontece, o valor já está lá.
+export function decodificarAoEntrar(raiz, { atraso = 0 } = {}) {
+  if (reduzMovimento || !raiz) return
+  gsap.utils.toArray('[data-scramble]', raiz).forEach((el) => {
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 85%',
+      once: true,
+      onEnter: () =>
+        gsap.to(el, {
+          delay: atraso,
+          duration: 0.55,
+          ease: 'none',
+          scrambleText: { text: el.dataset.scramble, chars: '0123456789', revealDelay: 0.2, speed: 0.5 },
+        }),
+    })
+  })
+}
+
+// ───── "A viagem da requisição" ─────
+// Uma linha por camada, só com fatos do Park Flash (perfil.js): login por perfil de acesso,
+// caixa e fichas por turno, relatórios mensais em PDF e Excel, PostgreSQL.
+const CAMADAS = [
+  { nome: 'Cliente', nota: `O app, no computador ou no celular, pede os dados do ${pf.nome}.` },
+  { nome: 'Controller', nota: 'Recebe o pedido e confere o login por perfil de acesso.' },
+  { nome: 'Service', nota: `Aplica as regras: caixa de cada turno e relatórios do mês em ${metricaPequena.valor}.` },
+  { nome: 'Repository', nota: 'Busca as fichas de cada turno, com tickets, caixa e equipe.' },
+  { nome: 'PostgreSQL', nota: 'Guarda turnos, veículos, caixa e pagamento da equipe.' },
+]
+const RESPOSTA = '200 OK'
+
+function Viagem() {
+  return (
+    <section className="vj" aria-labelledby="vj-titulo">
+      <p className="vj-kicker">a viagem da requisição</p>
+      <h4 className="vj-titulo" id="vj-titulo">
+        O caminho de um pedido dentro do {pf.nome}
+      </h4>
+      <p className="vj-legenda">
+        O pedido <code>{COMANDO}</code> desce camada por camada até o banco e volta como <code>{RESPOSTA}</code>, a
+        resposta que aparece no terminal logo abaixo.
+      </p>
+      <div className="vj-palco">
+        <svg className="vj-pistas" aria-hidden="true" focusable="false">
+          <path className="vj-pista vj-pista--base" />
+          <path className="vj-pista vj-pista--ativa vj-ida" />
+          <path className="vj-pista vj-pista--ativa vj-volta" />
+        </svg>
+        <p className="vj-ponta vj-ponta--ida" aria-hidden="true">
+          <span className="vj-chip">{COMANDO} ↓</span>
+        </p>
+        <ol className="vj-camadas">
+          {CAMADAS.map((c, i) => (
+            <li className="vj-camada" key={c.nome}>
+              <span className="vj-luz" aria-hidden="true" />
+              {i > 0 && <span className="vj-fio" aria-hidden="true" />}
+              <span className="vj-n" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span className="vj-nome" translate="no">
+                {c.nome}
+              </span>
+              <p className="vj-nota">{c.nota}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="vj-ponta vj-ponta--volta" aria-hidden="true">
+          <span className="vj-chip">{RESPOSTA} ↑</span>
+        </p>
+        <div className="vj-pacote" aria-hidden="true">
+          <span className="vj-chip">{COMANDO}</span>
+          <span className="vj-chip">{RESPOSTA}</span>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// Desktop (>= 900 px): pin + scrub curto (110% da tela). O pacote desce pelas camadas na pista de
+// cima (linha azul com DrawSVG), cada camada acende com a sua nota; no banco ele vira 200 OK e volta
+// pela pista de baixo até o cliente, caindo em direção ao terminal, que então começa a digitar.
+// Celular: sem pin, as camadas entram uma a uma ao rolar. Sem movimento / ?estatico: nada roda.
+function animarViagem(vj, sinal) {
+  const mm = gsap.matchMedia()
+
+  mm.add('(min-width: 900px)', () => {
+    const palco = vj.querySelector('.vj-palco')
+    const lista = vj.querySelector('.vj-camadas')
+    const caixas = gsap.utils.toArray('.vj-camada', vj)
+    const luzes = caixas.map((c) => c.querySelector('.vj-luz'))
+    const notas = caixas.map((c) => c.querySelector('.vj-nota'))
+    const pacote = vj.querySelector('.vj-pacote')
+    const [tIda, tVolta] = pacote.children
+    const svg = vj.querySelector('.vj-pistas')
+    const base = vj.querySelector('.vj-pista--base')
+    const ida = vj.querySelector('.vj-ida')
+    const volta = vj.querySelector('.vj-volta')
+
+    vj.classList.add('is-viagem')
+    sinal.current.aguardar = true
+
+    // Geometria medida no DOM (relativa ao palco); refeita a cada refresh.
+    const g = { xs: [], yIda: 28, yVolta: 0, yFim: 0, meio: 0, W: 0 }
+    const medir = () => {
+      const W = palco.offsetWidth
+      const H = palco.offsetHeight
+      const topo = lista.offsetTop
+      const fundo = topo + lista.offsetHeight
+      g.W = W
+      g.xs = caixas.map((c) => c.offsetLeft + c.offsetWidth / 2)
+      g.yVolta = H - 32
+      g.yFim = H + 24
+      g.meio = pacote.offsetWidth / 2 + 4
+      const [x0, , , , x4] = g.xs
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+      const ticks = g.xs.map((x) => `M${x} ${g.yIda}V${topo}M${x} ${fundo}V${g.yVolta}`).join('')
+      base.setAttribute('d', `M${x0} ${g.yIda}H${x4}${ticks}M${x4} ${g.yVolta}H${x0}V${g.yFim}`)
+      ida.setAttribute('d', `M${x0} ${g.yIda}H${x4}`)
+      volta.setAttribute('d', `M${x4} ${g.yVolta}H${x0}V${g.yFim}`)
+    }
+    // O pacote nunca passa da borda do palco (sem rolagem lateral).
+    const x = (i) => () => Math.min(Math.max(g.xs[i], g.meio), g.W - g.meio)
+    medir()
+    ScrollTrigger.addEventListener('refreshInit', medir)
+
+    const chegar = () => sinal.current.iniciar?.()
+    const alturaNav = () =>
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72
+
+    gsap.set(pacote, { xPercent: -50, yPercent: -50, x: x(0), y: g.yIda, opacity: 0 })
+    gsap.set(tVolta, { opacity: 0 })
+    gsap.set(luzes, { opacity: 0 })
+    gsap.set(notas, { opacity: 0, y: 6 })
+    gsap.set([ida, volta], { drawSVG: '0% 0%' })
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        id: 'viagem-requisicao',
+        trigger: vj,
+        pin: true,
+        start: () => `top ${Math.round(Math.max(alturaNav() + 16, (window.innerHeight - vj.offsetHeight) / 2))}px`,
+        end: () => `+=${Math.round(window.innerHeight * 1.1)}`,
+        scrub: 0.5,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onLeave: chegar,
+        onUpdate: (self) => self.progress > 0.985 && chegar(),
+      },
+    })
+
+    const acende = (i, pos) => {
+      tl.to(luzes[i], { opacity: 1, duration: 0.3 }, pos)
+      tl.to(notas[i], { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '<')
+    }
+    const passa = (i, pos) => tl.to(luzes[i], { opacity: 0.35, duration: 0.3 }, pos)
+
+    // Ida: Cliente → Controller → Service → Repository → PostgreSQL
+    tl.to(pacote, { opacity: 1, duration: 0.25 })
+    acende(0, '<')
+    for (let i = 1; i < 5; i++) {
+      tl.to(pacote, { x: x(i), duration: 1, ease: 'power1.inOut' }, '+=0.15')
+      tl.to(ida, { drawSVG: () => `0 ${g.xs[i] - g.xs[0]}`, duration: 1, ease: 'power1.inOut' }, '<')
+      passa(i - 1, '-=0.3')
+      acende(i, '-=0.15')
+    }
+    // No banco: o pedido vira resposta e troca de pista.
+    tl.to(pacote, { opacity: 0, duration: 0.25 }, '+=0.2')
+    tl.set(pacote, { y: () => g.yVolta })
+    tl.set(tIda, { opacity: 0 })
+    tl.set(tVolta, { opacity: 1 })
+    tl.to(pacote, { opacity: 1, duration: 0.25 })
+    // Volta: PostgreSQL → ... → Cliente, e desce até o terminal.
+    for (let i = 3; i >= 0; i--) {
+      tl.to(pacote, { x: x(i), duration: 0.7, ease: 'power1.inOut' }, '+=0.05')
+      tl.to(volta, { drawSVG: () => `0 ${g.xs[4] - g.xs[i]}`, duration: 0.7, ease: 'power1.inOut' }, '<')
+      tl.to(luzes[i + 1], { opacity: 0.35, duration: 0.2 }, '-=0.25')
+      tl.to(luzes[i], { opacity: 1, duration: 0.2 }, '<')
+    }
+    tl.to(volta, { drawSVG: '0% 100%', duration: 0.5, ease: 'power1.in' }, '+=0.1')
+    tl.to(pacote, { y: () => g.yFim, duration: 0.5, ease: 'power1.in' }, '<')
+    tl.to(pacote, { opacity: 0, duration: 0.2 }, '-=0.15')
+    tl.to({}, { duration: 0.3 })
+
+    return () => {
+      ScrollTrigger.removeEventListener('refreshInit', medir)
+      vj.classList.remove('is-viagem')
+      sinal.current.aguardar = false
+      // Saiu do desktop com o terminal já na tela: começa pelo gatilho normal.
+      const term = vj.parentNode?.querySelector('.terminal')
+      const r = term?.getBoundingClientRect()
+      if (r && r.top < window.innerHeight && r.bottom > 0) sinal.current.iniciar?.()
+    }
+  })
+
+  mm.add('(max-width: 899px)', () => {
+    const caixas = gsap.utils.toArray('.vj-camada, .vj-ponta', vj)
+    caixas.forEach((c) => {
+      const fio = c.querySelector('.vj-fio')
+      const tl = gsap.timeline({ scrollTrigger: { trigger: c, start: 'top 88%', once: true } })
+      if (fio) tl.from(fio, { scaleY: 0, duration: 0.2, ease: 'power2.out' })
+      tl.from(c, { opacity: 0, y: 16, duration: 0.4, ease: 'power3.out', clearProps: 'transform,opacity' }, fio ? '-=0.05' : 0)
+    })
+  })
+
+  return mm
+}
+
 function Celular({ passo, classe }) {
   return (
     <figure className={`piece ${classe}`} tabIndex={0}>
@@ -49,6 +278,8 @@ function Celular({ passo, classe }) {
 
 export default function ProjetoParkFlash() {
   const root = useRef(null)
+  // Ponte com o Terminal: no desktop a digitação espera a resposta do diagrama chegar.
+  const sinal = useRef({ aguardar: false, iniciar: null })
 
   // Montagem do mosaico: a moldura sobe e as peças chegam de direções diferentes (uma vez, ao entrar).
   // Só opacity e transform; sem movimento (ou modo estático) tudo já aparece pronto.
@@ -81,6 +312,18 @@ export default function ProjetoParkFlash() {
           })
         },
       })
+      // As peças do mosaico entram ~0,3 s depois do gatilho: o número decodifica quando já está visível.
+      decodificarAoEntrar(mosaico, { atraso: 0.35 })
+    },
+    { scope: root },
+  )
+
+  // Criado depois do mosaico (ordem do DOM): o pin vem antes de tudo que está abaixo dele.
+  useGSAP(
+    () => {
+      if (reduzMovimento) return
+      const mm = animarViagem(root.current.querySelector('.vj'), sinal)
+      return () => mm.revert()
     },
     { scope: root },
   )
@@ -137,7 +380,9 @@ export default function ProjetoParkFlash() {
 
           <div className="piece p-met" tabIndex={0} role="group" aria-label={`Métricas do ${pf.nome}`}>
             <div className="metric">
-              <span className="metric-v">{metricaGrande.valor}</span>
+              <span className="metric-v">
+                <Decodifica texto={metricaGrande.valor} />
+              </span>
               <span className="metric-l">{metricaGrande.legenda}</span>
             </div>
             <div className="metric">
@@ -181,7 +426,9 @@ export default function ProjetoParkFlash() {
         </div>
       </div>
 
-      <Terminal comando={COMANDO} dados={DADOS} />
+      <Viagem />
+
+      <Terminal comando={COMANDO} dados={DADOS} sinal={sinal} />
     </div>
   )
 }

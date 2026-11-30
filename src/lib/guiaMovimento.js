@@ -1,4 +1,5 @@
 import { gsap, reduzMovimento, ScrollTrigger } from './gsap'
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import {
   direcao,
   fazerGesto,
@@ -11,6 +12,8 @@ import {
   pousar,
 } from '../components/perdidinhoGestos'
 import '../guia-movimento.css'
+
+gsap.registerPlugin(MotionPathPlugin)
 
 // ─────────────────────────────────────────────────────────────
 // Movimento do Perdidinho guia (só no chunk lazy).
@@ -356,6 +359,58 @@ export function criarMovimento(svg, { raiz, botao, aoPouso, aoBalao, aoSair }) {
     entrar() {
       if (reduzMovimento) return
       const entrada = svg.querySelector('.pa-entrada')
+      // Continuidade: com o Perdidinho do Hero na tela, o guia "viaja" dele até o canto
+      // por uma curva (MotionPath); sem ele na tela, vale a entrada normal abaixo.
+      const hero = document.querySelector('.hero-mascote')?.getBoundingClientRect()
+      const vw = larguraTela()
+      if (hero && hero.width > 0 && hero.bottom > 0 && hero.top < innerHeight && hero.right > 0 && hero.left < vw) {
+        const b = base()
+        const r = raiz.getBoundingClientRect()
+        const ini = {
+          x: hero.left + hero.width / 2 - (b.x + r.width / 2),
+          y: hero.top + hero.height / 2 - (b.y + r.height / 2),
+        }
+        if (Math.hypot(ini.x, ini.y) > 40) {
+          const p = { x: ini.x, y: ini.y }
+          const meio = { x: ini.x * 0.35, y: Math.min(ini.y, 0) - Math.min(120, Math.abs(ini.y) * 0.5 + 40) }
+          const dur = 0.85
+          G.voando = true
+          raiz.style.willChange = 'transform'
+          fimEntrada = performance.now() + dur * 1000 + 120
+          // Mantém o guia inteiro na tela (com a escala do voo) e abaixo da barra do topo.
+          const colocar = () => {
+            const e = ((gsap.getProperty(botao, 'scale') || 1) * r.width) / 2
+            const topo = (document.querySelector('.nav')?.getBoundingClientRect().bottom || 0) + 8
+            const cx = clamp(16 + e, vw - 16 - e, b.x + r.width / 2 + p.x)
+            const cy = clamp(topo + e, Math.max(topo + e, innerHeight - 16 - e), b.y + r.height / 2 + p.y)
+            setG(cx - b.x - r.width / 2, cy - b.y - r.height / 2)
+          }
+          ctx.add(() => {
+            gsap.set(botao, { scale: 2.2, transformOrigin: '50% 50%' })
+            colocar()
+            gsap
+              .timeline({
+                onComplete: () => {
+                  G.voando = false
+                  raiz.style.willChange = ''
+                  setG(0, 0)
+                },
+              })
+              .fromTo(botao, { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: dur, ease: 'power2.inOut', clearProps: 'transform,transformOrigin,opacity' }, 0)
+              .to(
+                p,
+                {
+                  duration: dur,
+                  ease: 'power2.inOut',
+                  motionPath: { path: [{ x: ini.x, y: ini.y }, meio, { x: 0, y: 0 }], curviness: 1.4 },
+                  onUpdate: colocar,
+                },
+                0,
+              )
+          })
+          return
+        }
+      }
       ctx.add(() => {
         const tl = gsap
           .timeline()

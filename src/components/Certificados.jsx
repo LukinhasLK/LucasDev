@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
-import { gsap, reduzMovimento } from '../lib/gsap'
+import { flushSync } from 'react-dom'
+import { Flip } from 'gsap/Flip'
+import { gsap, reduzMovimento, useGSAP } from '../lib/gsap'
 import { useRevela } from '../lib/revela'
 import CabecalhoSecao from './CabecalhoSecao'
 import { Seta } from './Glifos'
@@ -13,6 +15,8 @@ const quando = (c) => {
 }
 // Só entra o que tem data confirmada (o curso sem data/horas segue como CONFIRMAR no perfil).
 const lista = cursos.filter((c) => c.data).sort((a, b) => quando(b) - quando(a))
+
+gsap.registerPlugin(Flip)
 
 const FILTROS = [
   ['todos', 'Todos'],
@@ -28,20 +32,32 @@ export default function Certificados() {
   const [anuncio, setAnuncio] = useState('')
   useRevela(root)
 
-  const escolher = (f) => {
-    setFiltro(f)
+  // Flip: quem sai encolhe e some, quem fica desliza para o novo lugar e a altura da lista acompanha.
+  const { contextSafe } = useGSAP({ scope: root })
+  const escolher = contextSafe((f) => {
     const visiveis = lista.filter((c) => f === 'todos' || c.area === f).length
     setAnuncio(`${visiveis} ${visiveis === 1 ? 'curso' : 'cursos'}`)
-    if (reduzMovimento) return
-    // Os que ficam entram em cascata curta, depois de o React atualizar a lista.
-    requestAnimationFrame(() => {
-      gsap.fromTo(
-        root.current.querySelectorAll('.log li'),
-        { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.32, stagger: 0.04, ease: 'power3.out', overwrite: true, clearProps: 'transform' },
-      )
+    const ol = root.current.querySelector('.log')
+    if (reduzMovimento || !ol || f === filtro) {
+      setFiltro(f)
+      return
+    }
+    const itens = ol.querySelectorAll('li')
+    gsap.killTweensOf([ol, ...itens])
+    gsap.set(ol, { clearProps: 'height' })
+    const de = ol.offsetHeight
+    const estado = Flip.getState(itens)
+    flushSync(() => setFiltro(f))
+    const para = ol.offsetHeight
+    gsap.fromTo(ol, { height: de }, { height: para, duration: 0.35, ease: 'power2.inOut', clearProps: 'height', overwrite: true })
+    Flip.from(estado, {
+      duration: 0.35,
+      ease: 'power2.inOut',
+      absolute: true,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.3, clearProps: 'opacity,transform' }),
+      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.96, duration: 0.25, ease: 'power2.in' }),
     })
-  }
+  })
 
   return (
     <section className="section" id="cursos" aria-labelledby="cursos-titulo" ref={root}>

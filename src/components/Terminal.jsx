@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { reduzMovimento } from '../lib/gsap'
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
+import { gsap, reduzMovimento } from '../lib/gsap'
 import { copiarTexto } from '../lib/copiar'
 import { CopiarIcone } from './Glifos'
+
+gsap.registerPlugin(ScrambleTextPlugin)
+
+const STATUS = 'HTTP/1.1 200 OK'
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
@@ -16,8 +21,12 @@ function colorir(json) {
 // Terminal do Park Flash: o comando digita (~600 ms) ao entrar na tela, a resposta aparece de uma
 // vez e o cursor pisca no prompt seguinte. Sem movimento: já aparece pronto. O corpo da resposta
 // ocupa o lugar desde o início (invisível), então nada empurra a página quando ela chega.
-export default function Terminal({ comando, dados }) {
+// "sinal" (opcional, do ProjetoParkFlash): no desktop a digitação começa quando a resposta do
+// diagrama "A viagem da requisição" chega aqui (sinal.current.aguardar = true enquanto o pin existe;
+// o diagrama chama sinal.current.iniciar()). Sem sinal, vale o gatilho de sempre (entrar na tela).
+export default function Terminal({ comando, dados, sinal }) {
   const raiz = useRef(null)
+  const statusRef = useRef(null)
   const [fase, setFase] = useState(reduzMovimento ? 'pronto' : 'espera')
   const [digitados, setDigitados] = useState(reduzMovimento ? comando.length : 0)
   const [rotulo, setRotulo] = useState('Copiar')
@@ -34,32 +43,55 @@ export default function Terminal({ comando, dados }) {
       return
     }
     let t
+    let comecou = false
+    const iniciar = () => {
+      if (comecou) return
+      comecou = true
+      io.disconnect()
+      setFase('digitando')
+      let n = 0
+      const tic = () => {
+        n += 1
+        setDigitados(n)
+        if (n < comando.length) t = setTimeout(tic, 18 + Math.random() * 28)
+        else t = setTimeout(() => setFase('pronto'), 180)
+      }
+      t = setTimeout(tic, 200)
+    }
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
-        setFase('digitando')
-        let n = 0
-        const tic = () => {
-          n += 1
-          setDigitados(n)
-          if (n < comando.length) t = setTimeout(tic, 18 + Math.random() * 28)
-          else t = setTimeout(() => setFase('pronto'), 180)
-        }
-        t = setTimeout(tic, 200)
+        if (!e.isIntersecting || sinal?.current?.aguardar) return
+        iniciar()
       },
       // Dispara quando o topo do terminal (a barra) entra na tela; a resposta é alta e nunca chegaria a 35% visível.
       { threshold: 0, rootMargin: '0px 0px -12% 0px' },
     )
     io.observe(raiz.current)
+    if (sinal) sinal.current.iniciar = iniciar
     return () => {
       io.disconnect()
       clearTimeout(t)
+      if (sinal?.current.iniciar === iniciar) sinal.current.iniciar = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [comando])
 
   useEffect(() => () => clearTimeout(timerCopia.current), [])
+
+  // "Dados que decodificam": quando a resposta aparece, o status embaralha ~0,6 s e assenta no valor real.
+  // Só a cópia visual (aria-hidden) anima; o texto acessível é sempre o valor final.
+  useEffect(() => {
+    if (reduzMovimento || fase !== 'pronto' || !statusRef.current) return
+    const tw = gsap.to(statusRef.current, {
+      duration: 0.6,
+      ease: 'none',
+      scrambleText: { text: STATUS, chars: '0123456789ABCDEF', revealDelay: 0.2, speed: 0.6 },
+    })
+    return () => {
+      tw.kill()
+      if (statusRef.current) statusRef.current.textContent = STATUS
+    }
+  }, [fase])
 
   const copiar = async () => {
     const ok = await copiarTexto(json)
@@ -89,7 +121,12 @@ export default function Terminal({ comando, dados }) {
           {!pronto && <span className="t-caret" />}
           {'\n'}
           <span className={`t-res${pronto ? ' is-on' : ''}`} aria-hidden={!pronto}>
-            <span className="t-status">HTTP/1.1 200 OK</span>
+            <span className="t-status">
+              <span className="sr-only">{STATUS}</span>
+              <span aria-hidden="true" ref={statusRef}>
+                {STATUS}
+              </span>
+            </span>
             {'\n'}
             <span className="t-dim">content-type: application/json</span>
             {'\n\n'}
