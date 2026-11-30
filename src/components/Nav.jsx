@@ -15,13 +15,12 @@ const LINKS = [
 const IDS = LINKS.map(([h]) => h.slice(1))
 
 // Barra do topo: wordmark em pílula (com o Perdidinho mini na ponta), links com uma pílula
-// que desliza até a seção ativa, barra de progresso de leitura e menu no celular.
+// que desliza até a seção ativa e menu no celular.
 export default function Nav({ logoRef, pronto }) {
   const root = useRef(null)
   const botao = useRef(null)
   const secao = useRef(null)
   const pilula = useRef(null)
-  const progresso = useRef(null)
   const painel = useRef(null)
   const [aberto, setAberto] = useState(false)
   const [ativo, setAtivo] = useState(null) // id da seção em leitura (null no Hero)
@@ -109,26 +108,21 @@ export default function Nav({ logoRef, pronto }) {
     return () => window.removeEventListener('resize', mover)
   }, [ativo])
 
-  // Borda ao rolar e progresso de leitura.
+  // Borda ao rolar.
   useEffect(() => {
     let quadro = 0
     const atualizar = () => {
       quadro = 0
       root.current.classList.toggle('is-scrolled', window.scrollY > 8)
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
-      progresso.current.style.transform = `scaleX(${p.toFixed(4)})`
     }
     const aoRolar = () => {
       if (!quadro) quadro = requestAnimationFrame(atualizar)
     }
     window.addEventListener('scroll', aoRolar, { passive: true })
-    window.addEventListener('resize', aoRolar)
     atualizar()
     return () => {
       cancelAnimationFrame(quadro)
       window.removeEventListener('scroll', aoRolar)
-      window.removeEventListener('resize', aoRolar)
     }
   }, [])
 
@@ -179,7 +173,6 @@ export default function Nav({ logoRef, pronto }) {
           {aberto ? 'Fechar' : 'Menu'}
         </button>
       </div>
-      <span className="nav-progress" ref={progresso} aria-hidden="true" />
 
       <div id="menu-celular" ref={painel} inert={!aberto} className={`nav-painel ${aberto ? 'is-open' : ''}`}>
         <ul>
