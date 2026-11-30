@@ -1,47 +1,50 @@
 import { useEffect, useRef, useState } from 'react'
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
-import { gsap, reduzMovimento } from '../lib/gsap'
-import { copiarTexto } from '../lib/copiar'
-import { CopiarIcone } from './Glifos'
+import { reduzMovimento } from '../lib/gsap'
 
-gsap.registerPlugin(ScrambleTextPlugin)
-
-const STATUS = 'HTTP/1.1 200 OK'
-
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-
-// Pinta o JSON: chaves em cinza, textos em azul claro, números em tinta.
-function colorir(json) {
-  return esc(json)
-    .replace(/^(\s*)"([^"]+)":/gm, '$1<span class="t-key">"$2"</span>:')
-    .replace(/: "([^"]*)"/g, ': <span class="t-str">"$1"</span>')
-    .replace(/^(\s+)"([^"]*)"(,?)$/gm, '$1<span class="t-str">"$2"</span>$3')
+// Texto que se escreve: o leitor de tela lê só a cópia .sr-only (texto completo, desde o início).
+// A cópia visível é aria-hidden e fica sobre um "fantasma" invisível do texto inteiro, que já ocupa
+// o espaço final: nada empurra a página enquanto as letras chegam.
+function Digitado({ texto, n, cursor }) {
+  if (reduzMovimento) return texto
+  return (
+    <>
+      <span className="sr-only">{texto}</span>
+      <span className="res-txt" aria-hidden="true">
+        <span className="res-fant">
+          {texto}
+          <span className="t-caret" />
+        </span>
+        <span className="res-vis">
+          {texto.slice(0, n)}
+          {cursor && <span className={`t-caret${cursor === 'pisca' ? ' is-blink' : ''}`} />}
+        </span>
+      </span>
+    </>
+  )
 }
 
-// Terminal do Park Flash: o comando digita (~600 ms) ao entrar na tela, a resposta aparece de uma
-// vez e o cursor pisca no prompt seguinte. Sem movimento: já aparece pronto. O corpo da resposta
-// ocupa o lugar desde o início (invisível), então nada empurra a página quando ela chega.
-// "sinal" (opcional, do ProjetoParkFlash): no desktop a digitação começa quando a resposta do
-// diagrama "A viagem da requisição" chega aqui (sinal.current.aguardar = true enquanto o pin existe;
-// o diagrama chama sinal.current.iniciar()). Sem sinal, vale o gatilho de sempre (entrar na tela).
-export default function Terminal({ comando, dados, sinal }) {
+// Cartão escuro do Park Flash ("Terminal"): um resumo em português simples que se escreve linha por
+// linha. O título digita no ritmo de uma pessoa (~600 ms); cada fato digita mais rápido, um depois do
+// outro (~2 s no total), e o cursor pisca 4 vezes no fim. Sem movimento / ?estatico: já aparece pronto.
+// "sinal" (opcional, do ProjetoParkFlash): no desktop a escrita começa quando a resposta do diagrama
+// "Por trás de um toque" chega aqui (sinal.current.aguardar = true enquanto o pin existe; o diagrama
+// chama sinal.current.iniciar()). Sem sinal, vale o gatilho de sempre (entrar na tela).
+export default function Terminal({ titulo, linhas, sinal }) {
   const raiz = useRef(null)
-  const statusRef = useRef(null)
+  const textos = [titulo, ...linhas.map((l) => l.v)]
+  const total = textos.reduce((s, t) => s + t.length, 0)
   const [fase, setFase] = useState(reduzMovimento ? 'pronto' : 'espera')
-  const [digitados, setDigitados] = useState(reduzMovimento ? comando.length : 0)
-  const [rotulo, setRotulo] = useState('Copiar')
-  const [feito, setFeito] = useState(false)
-  const timerCopia = useRef(null)
-
-  const json = JSON.stringify(dados, null, 2)
+  const [n, setN] = useState(reduzMovimento ? total : 0)
 
   useEffect(() => {
     if (reduzMovimento) return
     if (!('IntersectionObserver' in window)) {
       setFase('pronto')
-      setDigitados(comando.length)
+      setN(total)
       return
     }
+    // Onde cada texto termina na contagem total de letras.
+    const fins = textos.reduce((a, t) => [...a, (a.at(-1) || 0) + t.length], [])
     let t
     let comecou = false
     const iniciar = () => {
@@ -49,12 +52,16 @@ export default function Terminal({ comando, dados, sinal }) {
       comecou = true
       io.disconnect()
       setFase('digitando')
-      let n = 0
+      let k = 0
       const tic = () => {
-        n += 1
-        setDigitados(n)
-        if (n < comando.length) t = setTimeout(tic, 18 + Math.random() * 28)
-        else t = setTimeout(() => setFase('pronto'), 180)
+        const noTitulo = k < fins[0]
+        // Título: 1 letra por vez, ritmo humano. Fatos: 2 letras por quadro, sem atropelar o fim da linha.
+        const fim = fins.find((f) => f > k)
+        k = Math.min(k + (noTitulo ? 1 : 2), fim)
+        setN(k)
+        if (k >= total) t = setTimeout(() => setFase('pronto'), 120)
+        else if (k === fim) t = setTimeout(tic, noTitulo ? 220 : 140)
+        else t = setTimeout(tic, noTitulo ? 18 + Math.random() * 28 : 16)
       }
       t = setTimeout(tic, 200)
     }
@@ -63,7 +70,7 @@ export default function Terminal({ comando, dados, sinal }) {
         if (!e.isIntersecting || sinal?.current?.aguardar) return
         iniciar()
       },
-      // Dispara quando o topo do terminal (a barra) entra na tela; a resposta é alta e nunca chegaria a 35% visível.
+      // Dispara quando o topo do cartão (a barra) entra na tela.
       { threshold: 0, rootMargin: '0px 0px -12% 0px' },
     )
     io.observe(raiz.current)
@@ -74,68 +81,48 @@ export default function Terminal({ comando, dados, sinal }) {
       if (sinal?.current.iniciar === iniciar) sinal.current.iniciar = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [comando])
-
-  useEffect(() => () => clearTimeout(timerCopia.current), [])
-
-  // "Dados que decodificam": quando a resposta aparece, o status embaralha ~0,6 s e assenta no valor real.
-  // Só a cópia visual (aria-hidden) anima; o texto acessível é sempre o valor final.
-  useEffect(() => {
-    if (reduzMovimento || fase !== 'pronto' || !statusRef.current) return
-    const tw = gsap.to(statusRef.current, {
-      duration: 0.6,
-      ease: 'none',
-      scrambleText: { text: STATUS, chars: '0123456789ABCDEF', revealDelay: 0.2, speed: 0.6 },
-    })
-    return () => {
-      tw.kill()
-      if (statusRef.current) statusRef.current.textContent = STATUS
-    }
-  }, [fase])
-
-  const copiar = async () => {
-    const ok = await copiarTexto(json)
-    setRotulo(ok ? 'Copiado' : 'Não copiou')
-    setFeito(ok)
-    clearTimeout(timerCopia.current)
-    timerCopia.current = setTimeout(() => {
-      setRotulo('Copiar')
-      setFeito(false)
-    }, 1500)
-  }
+  }, [titulo])
 
   const pronto = fase === 'pronto'
+  // Quanto de cada texto já foi escrito, e qual deles está com o cursor.
+  let resta = n
+  const feitos = textos.map((tx) => {
+    const v = Math.max(0, Math.min(tx.length, resta))
+    resta -= tx.length
+    return v
+  })
+  const atual = pronto ? textos.length - 1 : Math.max(0, feitos.findIndex((v, i) => v < textos[i].length))
 
   return (
-    <div className="terminal revela" ref={raiz} role="region" aria-label={`Terminal: resposta de ${comando}`}>
-      <div className="term-bar">
-        <span className="mono">terminal</span>
-        <button type="button" className={`term-copy${feito ? ' is-done' : ''}`} aria-live="polite" onClick={copiar}>
-          <CopiarIcone />
-          <span>{rotulo}</span>
-        </button>
+    <div className="terminal res revela" ref={raiz} role="region" aria-label={titulo}>
+      <div className="term-bar res-bar">
+        <span className="mono">resumo</span>
+        <span className={`res-estado mono${pronto ? ' is-pronto' : ''}`} aria-hidden="true">
+          {reduzMovimento ? '' : pronto ? 'pronto' : fase === 'digitando' ? 'escrevendo…' : ''}
+        </span>
       </div>
-      <pre className="term-body" tabIndex={0} aria-label="Saída do terminal (role para os lados)">
-        <code>
-          <span className="t-prompt">$</span> <span className="t-cmd">{comando.slice(0, digitados)}</span>
-          {!pronto && <span className="t-caret" />}
-          {'\n'}
-          <span className={`t-res${pronto ? ' is-on' : ''}`} aria-hidden={!pronto}>
-            <span className="t-status">
-              <span className="sr-only">{STATUS}</span>
-              <span aria-hidden="true" ref={statusRef}>
-                {STATUS}
-              </span>
-            </span>
-            {'\n'}
-            <span className="t-dim">content-type: application/json</span>
-            {'\n\n'}
-            <span dangerouslySetInnerHTML={{ __html: colorir(json) }} />
-            {'\n\n'}
-            <span className="t-prompt">$</span> {pronto && <span className="t-caret is-blink" />}
+      <div className="res-corpo">
+        <p className="res-titulo mono">
+          <span className="t-prompt" aria-hidden="true">
+            ›{' '}
           </span>
-        </code>
-      </pre>
+          <Digitado texto={titulo} n={feitos[0]} cursor={fase === 'digitando' && atual === 0} />
+        </p>
+        <dl className="res-lista">
+          {linhas.map((l, i) => (
+            <div className={`res-linha${pronto || (fase === 'digitando' && atual > i) ? ' is-on' : ''}`} key={l.k}>
+              <dt className="mono">{l.k}</dt>
+              <dd>
+                <Digitado
+                  texto={l.v}
+                  n={feitos[i + 1]}
+                  cursor={pronto ? i === linhas.length - 1 && 'pisca' : fase === 'digitando' && atual === i + 1}
+                />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
   )
 }

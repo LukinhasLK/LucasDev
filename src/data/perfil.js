@@ -75,7 +75,7 @@ export const projetos = [
     selo: 'Projeto Integrador',
     // CONFIRMAR: papel e decisões técnicas (modelo: "Fiz [o back-end inteiro] em Java e Spring Boot: [decisão 1],
     // [decisão 2]. Está no ar desde [data]."). Até lá, só o que o site já afirmava.
-    papel: 'Back-end com login por perfil de acesso e relatórios mensais em PDF e Excel.',
+    papel: 'Parte do servidor (back-end): o login de cada tipo de usuário e os relatórios do mês em PDF e Excel.',
     resumo:
       'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
     stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'React'],
@@ -85,32 +85,20 @@ export const projetos = [
     // ATENÇÃO: parte disso ainda não estava commitada (HEAD faee57b: 30 endpoints, 15 testes, 1 migration). Commitar antes de publicar.
     // 42 = anotações @Test em src/test (JUnit 5, AssertJ, Mockito/MockMvc), em 5 classes.
     metricas: [
-      { valor: '81', legenda: 'endpoints REST' },
-      { valor: '16', legenda: 'migrations Flyway' },
-      { valor: '42', legenda: 'testes automatizados' },
-      { valor: 'PDF e Excel', legenda: 'relatórios mensais' },
+      // Legendas em português simples (para quem não é da área): 81 endpoints REST, 16 migrations Flyway,
+      // 42 testes automatizados. "Ações que ... pode fazer" é o mesmo termo usado no Sobra.
+      { valor: '81', legenda: 'ações que o sistema pode fazer' },
+      { valor: '16', legenda: 'atualizações seguras no banco de dados' },
+      { valor: '42', legenda: 'testes que conferem se tudo funciona' },
+      { valor: 'PDF e Excel', legenda: 'relatórios do mês' },
     ],
-    // Trecho real e literal de backend/src/main/java/com/parkflash/config/SecurityConfig.java
-    // (linhas cortadas com "// ..."). Sem segredos nem dados pessoais.
-    codigo: {
-      arquivo: 'backend/src/main/java/com/parkflash/config/SecurityConfig.java',
-      linguagem: 'java',
-      legenda: 'Regras de acesso por nível (Proprietário, Gerente, Operador) definidas no servidor; tudo que não foi liberado é negado.',
-      trecho: `.authorizeHttpRequests(auth -> auth
-        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-        // ...
-        .requestMatchers("/api/usuarios/**", "/api/unidades/*/auditoria", "/api/relatorios/divisao-lucro").hasRole(PROPRIETARIO)
-        .requestMatchers("/api/notificacoes/**", "/api/despesas/**", "/api/relatorios/**", "/api/pagamentos-manobristas/**", "/api/eventos/**", "/api/escalas/**").hasAnyRole(GESTAO)
-        // ...
-        .anyRequest().denyAll())`,
-    },
     link: 'https://hitmanpark.com/conheca',
     linkTexto: 'Conhecer o produto',
     // Painel "configurações" do mosaico (só fatos do projeto). "ligado" vira o interruptor.
     configuracoes: [
-      { rotulo: 'Login por perfil de acesso', ligado: true },
-      { rotulo: 'Perfis de acesso', valor: '3' },
-      { rotulo: 'Relatórios mensais', valor: 'PDF · Excel' },
+      { rotulo: 'Cada um vê só o que pode', ligado: true },
+      { rotulo: 'Tipos de usuário', valor: '3' },
+      { rotulo: 'Relatórios do mês', valor: 'PDF · Excel' },
       { rotulo: 'Onde roda', valor: 'computador e celular' },
     ],
   },
@@ -121,7 +109,7 @@ export const projetos = [
       'Sistema para restaurantes: o garçom anota o pedido, a cozinha vê numa tela o que preparar e o caixa fecha a conta. Também controla estoque e mostra relatórios.',
     stack: ['Spring Boot', 'PostgreSQL', 'Flyway', 'JWT', 'Angular'],
     metricas: [
-      { valor: '4', legenda: 'perfis de acesso' },
+      { valor: '4', legenda: 'tipos de usuário, cada um com seu acesso' },
       { valor: 'Cozinha', legenda: 'tela que acompanha os pedidos' },
     ],
     link: 'https://github.com/LukinhasLK/Delivery---fullstack',
@@ -136,7 +124,7 @@ export const projetos = [
     stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Docker'],
     metricas: [
       { valor: '22', legenda: 'ações que o app pode fazer' },
-      { valor: '10', legenda: 'tabelas no banco' },
+      { valor: '10', legenda: 'tabelas que guardam os dados do app' },
     ],
     link: 'https://github.com/LukinhasLK/Sobra-back-end',
     linkTexto: 'Ver código no GitHub',

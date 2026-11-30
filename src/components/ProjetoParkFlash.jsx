@@ -10,23 +10,27 @@ import '../efeitos-parkflash.css'
 
 gsap.registerPlugin(DrawSVGPlugin, ScrambleTextPlugin)
 
-// Estudo de caso do Park Flash: abertura, moldura escura com o mosaico (bento) de peças claras
-// e o terminal com a resposta de GET /projetos/park-flash.
+// Estudo de caso do Park Flash: abertura, moldura escura com o mosaico (bento) de peças claras,
+// o caminho de um toque por dentro do sistema e o cartão escuro com o resumo que se escreve sozinho.
+// Texto pensado para quem não é da área: nomes técnicos só como etiquetas pequenas.
 const pf = projetos.find((p) => /park flash/i.test(p.nome))
 const [passo1, passo2, passo3] = tour.passos
 const [metricaGrande, ...metricasMenores] = pf.metricas
 const formatos = pf.metricas.find((m) => /pdf/i.test(m.valor))
-const { codigo } = pf
-const slug = pf.nome.toLowerCase().replace(/\s+/g, '-')
-const COMANDO = `GET /projetos/${slug}`
-const DADOS = {
-  nome: pf.nome,
-  selo: pf.selo,
-  papel: pf.papel,
-  resumo: pf.resumo,
-  stack: pf.stack,
-  metricas: pf.metricas,
-  link: pf.link,
+const cfg = (re) => pf.configuracoes.find((c) => re.test(c.rotulo))
+const perfis = cfg(/tipos de usu/i)
+const ondeRoda = cfg(/onde roda/i)
+
+// Resumo do cartão escuro: uma linha por fato, tudo vindo de perfil.js.
+const RESUMO = {
+  titulo: `${pf.nome}, em poucas palavras`,
+  linhas: [
+    { k: 'o que faz', v: 'caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês' },
+    { k: 'onde roda', v: `no ${ondeRoda.valor.replace(' e ', ' e no ')}` },
+    { k: 'quem usa', v: `${perfis.valor} tipos de usuário, e cada um vê só o que pode` },
+    { k: 'relatórios', v: `todo mês, em ${formatos.valor}` },
+    { k: 'site', v: tour.url },
+  ],
 }
 
 // De onde cada peça chega ao montar o mosaico (cada uma de um lado, nunca iguais).
@@ -75,28 +79,29 @@ export function decodificarAoEntrar(raiz, { atraso = 0 } = {}) {
   })
 }
 
-// ───── "A viagem da requisição" ─────
-// Uma linha por camada, só com fatos do Park Flash (perfil.js): login por perfil de acesso,
-// caixa e fichas por turno, relatórios mensais em PDF e Excel, PostgreSQL.
+// ───── "Por trás de um toque" (antes: a viagem da requisição) ─────
+// Uma etapa por camada, em português simples e só com fatos do Park Flash (perfil.js): login por
+// tipo de usuário, caixa e fichas por turno, banco de dados. "tec" é a etiqueta técnica, pequena.
 const CAMADAS = [
-  { nome: 'Cliente', nota: `O app, no computador ou no celular, pede os dados do ${pf.nome}.` },
-  { nome: 'Controller', nota: 'Recebe o pedido e confere o login por perfil de acesso.' },
-  { nome: 'Service', nota: `Aplica as regras: caixa de cada turno e relatórios do mês em ${formatos.valor}.` },
-  { nome: 'Repository', nota: 'Busca as fichas de cada turno, com tickets, caixa e equipe.' },
-  { nome: 'PostgreSQL', nota: 'Guarda turnos, veículos, caixa e pagamento da equipe.' },
+  { nome: 'Alguém toca em Fechar caixa', nota: `No celular ou no computador, no fim do turno.`, tec: 'app' },
+  { nome: 'O sistema confere quem é', nota: 'E se essa pessoa pode fechar o caixa.', tec: 'Controller' },
+  { nome: 'Faz as contas do turno', nota: 'Dinheiro, cartão, Pix, taxas e custo da equipe.', tec: 'Service' },
+  { nome: 'Organiza a ficha do turno', nota: 'Tickets, caixa e equipe, cada coisa no seu lugar.', tec: 'Repository' },
+  { nome: 'Guarda tudo no banco de dados', nota: 'Fica salvo para os relatórios do mês.', tec: 'PostgreSQL' },
 ]
-const RESPOSTA = '200 OK'
+const PEDIDO = 'Fechar caixa'
+const RESPOSTA = 'Pronto: caixa fechado ✓'
 
 function Viagem() {
   return (
     <section className="vj" aria-labelledby="vj-titulo">
-      <p className="vj-kicker">a viagem da requisição</p>
+      <p className="vj-kicker">por dentro do {pf.nome}</p>
       <h4 className="vj-titulo" id="vj-titulo">
-        O caminho de um pedido dentro do {pf.nome}
+        O que acontece por trás de um toque
       </h4>
       <p className="vj-legenda">
-        O pedido <code>{COMANDO}</code> desce camada por camada até o banco e volta como <code>{RESPOSTA}</code>, a
-        resposta que aparece no terminal logo abaixo.
+        Um toque em “{PEDIDO}” passa por cinco etapas até ficar guardado e volta com a resposta:{' '}
+        <strong>{RESPOSTA}</strong>
       </p>
       <div className="vj-palco">
         <svg className="vj-pistas" aria-hidden="true" focusable="false">
@@ -105,7 +110,7 @@ function Viagem() {
           <path className="vj-pista vj-pista--ativa vj-volta" />
         </svg>
         <p className="vj-ponta vj-ponta--ida" aria-hidden="true">
-          <span className="vj-chip">{COMANDO} ↓</span>
+          <span className="vj-chip">{PEDIDO} ↓</span>
         </p>
         <ol className="vj-camadas">
           {CAMADAS.map((c, i) => (
@@ -115,10 +120,12 @@ function Viagem() {
               <span className="vj-n" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
-              <span className="vj-nome" translate="no">
-                {c.nome}
-              </span>
+              <span className="vj-nome">{c.nome}</span>
               <p className="vj-nota">{c.nota}</p>
+              <span className="vj-tec" translate="no">
+                <span className="sr-only">Nome técnico: </span>
+                {c.tec}
+              </span>
             </li>
           ))}
         </ol>
@@ -126,7 +133,7 @@ function Viagem() {
           <span className="vj-chip">{RESPOSTA} ↑</span>
         </p>
         <div className="vj-pacote" aria-hidden="true">
-          <span className="vj-chip">{COMANDO}</span>
+          <span className="vj-chip">{PEDIDO}</span>
           <span className="vj-chip">{RESPOSTA}</span>
         </div>
       </div>
@@ -134,9 +141,9 @@ function Viagem() {
   )
 }
 
-// Desktop (>= 900 px): pin + scrub curto (110% da tela). O pacote desce pelas camadas na pista de
-// cima (linha azul com DrawSVG), cada camada acende com a sua nota; no banco ele vira 200 OK e volta
-// pela pista de baixo até o cliente, caindo em direção ao terminal, que então começa a digitar.
+// Desktop (>= 900 px): pin + scrub curto (110% da tela). O toque "Fechar caixa" percorre as etapas na
+// pista de cima (linha azul com DrawSVG), cada etapa acende com a sua nota; no banco ele vira
+// "Pronto: caixa fechado" e volta pela pista de baixo, caindo no cartão do resumo, que então se escreve.
 // Celular: sem pin, as camadas entram uma a uma ao rolar. Sem movimento / ?estatico: nada roda.
 function animarViagem(vj, sinal) {
   const mm = gsap.matchMedia()
@@ -264,56 +271,6 @@ function animarViagem(vj, sinal) {
   return mm
 }
 
-// ───── Trecho de código real ─────
-// Coloração simples por regex (sem dependência): comentário, texto entre aspas, anotação/método e constante.
-const TOKEN = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(\.[a-z][A-Za-z]*(?=\())|(\b[A-Z][A-Z_]{3,}\b)/gm
-function colorir(linha) {
-  const partes = []
-  let ultimo = 0
-  for (const m of linha.matchAll(TOKEN)) {
-    if (m.index > ultimo) partes.push(linha.slice(ultimo, m.index))
-    const classe = m[1] ? 'tk-c' : m[2] ? 'tk-s' : m[3] ? 'tk-m' : 'tk-k'
-    partes.push(
-      <span className={classe} key={m.index}>
-        {m[0]}
-      </span>,
-    )
-    ultimo = m.index + m[0].length
-  }
-  if (ultimo < linha.length) partes.push(linha.slice(ultimo))
-  return partes
-}
-
-function CartaoCodigo() {
-  const linhas = codigo.trecho.split('\n')
-  const nome = codigo.arquivo.split('/').pop()
-  return (
-    <figure className="cod" aria-labelledby="cod-legenda">
-      <div className="cod-bar mono">
-        <span className="cod-arq" translate="no">
-          {nome}
-        </span>
-        <span className="cod-lang" translate="no">
-          {codigo.linguagem}
-        </span>
-      </div>
-      <pre className="cod-pre" tabIndex={0} aria-label={`Código de ${nome}`}>
-        <code translate="no">
-          {linhas.map((l, i) => (
-            <span className="cod-l" key={i}>
-              {colorir(l)}
-              {'\n'}
-            </span>
-          ))}
-        </code>
-      </pre>
-      <figcaption className="cod-leg" id="cod-legenda">
-        {codigo.legenda} <span className="mono" translate="no">{codigo.arquivo}</span>
-      </figcaption>
-    </figure>
-  )
-}
-
 function Celular({ passo, classe }) {
   return (
     <figure className={`piece ${classe}`} tabIndex={0}>
@@ -330,7 +287,7 @@ function Celular({ passo, classe }) {
 
 export default function ProjetoParkFlash() {
   const root = useRef(null)
-  // Ponte com o Terminal: no desktop a digitação espera a resposta do diagrama chegar.
+  // Ponte com o resumo (Terminal): no desktop a digitação espera a resposta do diagrama chegar.
   const sinal = useRef({ aguardar: false, iniciar: null })
 
   // Montagem do mosaico: a moldura sobe e as peças chegam de direções diferentes (uma vez, ao entrar).
@@ -449,8 +406,8 @@ export default function ProjetoParkFlash() {
             </div>
           </div>
 
-          <div className="piece p-stk" tabIndex={0} role="group" aria-label={`Stack do ${pf.nome}`}>
-            <p className="piece-t">stack</p>
+          <div className="piece p-stk" tabIndex={0} role="group" aria-label={`Tecnologias usadas no ${pf.nome}`}>
+            <p className="piece-t">feito com</p>
             <ul className="swatches" translate="no">
               {pf.stack.map((s) => (
                 <li className="swatch" key={s} style={{ background: COR_TEC[s] || 'var(--surface-2)' }}>
@@ -484,11 +441,9 @@ export default function ProjetoParkFlash() {
         </div>
       </div>
 
-      <CartaoCodigo />
-
       <Viagem />
 
-      <Terminal comando={COMANDO} dados={DADOS} sinal={sinal} />
+      <Terminal titulo={RESUMO.titulo} linhas={RESUMO.linhas} sinal={sinal} />
     </div>
   )
 }
