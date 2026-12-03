@@ -576,16 +576,16 @@ h3 {
   }
 }
 
-/* ───────────── Hero (centrado; fundo: HeroConstelacao) ───────────── */
+/* ───────────── Hero ───────────── */
 .hero {
-  position: relative;
-  isolation: isolate;
-  text-align: center;
-  padding-top: calc(var(--nav-h) + 64px);
+  padding-top: calc(var(--nav-h) + 72px);
   padding-bottom: var(--section);
 }
+.hero {
+  text-align: center;
+}
+/* Coluna única centrada (como o graphicalui.com): Perdidinho em cima, depois a frase. */
 .hero-grid {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -597,131 +597,164 @@ h3 {
   flex-direction: column;
   align-items: center;
 }
-.eyebrow {
-  display: inline-block;
-  max-width: 100%;
-  margin-bottom: 32px;
-  padding: 8px 16px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--ink-2);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  line-height: 1.4;
+.hero .eyebrow,
+.hero .hint,
+.hero .hero-ctas {
+  justify-content: center;
+}
+.hero .hint {
   text-wrap: balance;
 }
-.hero-sub {
-  margin-top: 28px;
-  max-width: 62ch;
-  font-size: clamp(18px, 1.6vw, 21px);
-  line-height: 1.5;
-  color: var(--ink-2);
+/* Dica: o ícone acompanha a primeira linha do texto quando ele quebra (celular). */
+.hero .hint {
+  display: block;
 }
-.hint {
-  margin-top: 16px;
-  max-width: 62ch;
-  color: var(--ink-2);
-  font-size: var(--fs-meta);
+.hero .hint svg {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 8px;
 }
-.hint-pausa {
+.eyebrow {
+  color: var(--ink-2);
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.eyebrow .tag {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  margin-left: 4px;
-  padding: 0 14px;
-  border: 1px solid var(--line-2);
+  padding: 6px 12px;
   border-radius: var(--r-pill);
-  background: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color var(--t-fast) var(--ease);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 500;
 }
-.hint-pausa:hover {
-  border-color: var(--ink);
+.eyebrow .tag::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
 }
-.hint-pausa svg {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
+.hero-title {
+  font-size: clamp(44px, 6vw, 92px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.hero-sub {
+  margin-top: 20px;
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+.hero-sub strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.hint {
+  margin-top: 24px;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hint svg {
+  width: 16px;
+  height: 16px;
+  color: var(--ok);
+  flex: none;
 }
 .hero-ctas {
-  margin-top: 32px;
+  margin-top: 40px;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 12px;
 }
-.hero .btn {
-  transform: none !important; /* sem efeito de cursor no Hero */
-  font-size: 16px;
-  font-weight: 600;
-}
-.hero-meta {
-  margin-top: 32px;
-  color: var(--ink-2);
-  font-size: var(--fs-meta);
-}
-.hero-meta .sep {
-  margin-inline: 8px;
-  color: var(--line-2);
-}
 .hero-proof {
-  margin-top: 8px;
+  margin-top: 28px;
   color: var(--ink-2);
-  font-size: var(--fs-meta);
 }
 .hero-proof a {
-  color: var(--ok);
+  color: var(--ink);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   display: inline-block;
   padding-block: 12px;
   margin-block: -12px;
 }
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  overflow: hidden;
-}
-.hero-bg svg {
-  width: min(1100px, 130%);
-  height: auto;
-}
 
-/* Perdidinho do Hero: pequeno, como guia */
-.hero-mascote {
-  width: 64px;
-  margin-bottom: 16px;
-}
-.mascote-btn {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
+/* Palavra trocável */
+.sw {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
   padding: 0;
+  margin: 0;
   border: 0;
   background: none;
   cursor: pointer;
-  border-radius: 16px;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: left;
+  color: var(--ok);
+  border-radius: 8px;
 }
-.mascote-btn .pa {
+.sw-word {
+  display: inline;
+  text-decoration: underline;
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.12em;
+  text-decoration-color: var(--ok);
+  text-decoration-skip-ink: none;
+}
+.sw.is-swapping {
+  clip-path: inset(-0.05em -0.2em -0.22em -0.05em);
+}
+.sw.is-swapping .sw-word {
+  display: inline-block;
+  text-decoration: none;
+}
+.sw.is-swapping .sw-w {
+  display: inline-block;
+  white-space: pre;
+  text-decoration: underline;
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.12em;
+  text-decoration-color: var(--ok);
+  text-decoration-skip-ink: none;
+}
+.sw .sw-old {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.sw:hover .sw-word {
+  text-decoration-color: var(--ink);
+}
+.sw:focus-visible {
+  outline: 3px solid var(--ok);
+  outline-offset: 4px;
+}
+.sw-icon {
+  display: inline-block;
+  width: 0.32em;
+  height: 0.32em;
+  margin-left: 0.08em;
+  vertical-align: 0.55em;
+  color: var(--ok);
+}
+.sw-icon svg {
   width: 100%;
   height: 100%;
-}
-@media (max-width: 860px) {
-  .hero {
-    padding-top: calc(var(--nav-h) + 32px);
-  }
+  display: block;
 }
 
 /* Chips inline */
@@ -807,6 +840,40 @@ h3 {
 }
 .nw {
   white-space: nowrap;
+}
+
+/* Perdidinho grande do Hero (o desenho vem do componente; aqui só o espaço dele) */
+.hero-mascote {
+  width: 124px;
+  margin-bottom: 12px;
+}
+.mascote-btn {
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 24px;
+}
+.mascote-btn .pa {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 860px) {
+  .hero {
+    padding-top: calc(var(--nav-h) + 40px);
+  }
+  .hero-mascote {
+    width: 88px;
+    margin-bottom: 4px;
+  }
+  .mascote-btn {
+    width: 88px;
+    height: 88px;
+  }
 }
 
 /* ───────────── Projetos ───────────── */
