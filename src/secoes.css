@@ -190,7 +190,9 @@
   line-height: 1.45;
 }
 
-/* Outros projetos: lista com divisórias */
+/* Outros projetos: lista com divisórias.
+   Os seletores usam classes próprias (.sx-o-item): antes era ".sx-outros li", que também
+   pegava os <li> dos chips e os transformava em blocos de grade com borda e 28px de padding. */
 .sx-outros {
   margin-top: 96px;
 }
@@ -198,33 +200,103 @@
   margin-bottom: 24px;
   font-size: clamp(28px, 3vw, 40px);
 }
-.sx-outros ul {
+.sx-o-lista {
   border-top: 1px solid var(--line);
 }
-.sx-outros li {
+.sx-o-item {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) auto;
-  gap: 16px 40px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) auto;
+  gap: 16px 48px;
   align-items: start;
-  padding-block: 28px;
+  padding: 28px 20px;
+  margin-inline: -20px;
   border-bottom: 1px solid var(--line);
+  border-radius: var(--r-piece);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.sx-o-item:hover,
+.sx-o-item:focus-within {
+  background: var(--surface);
+}
+.sx-o-cab {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: baseline;
+}
+.sx-o-num {
+  grid-row: span 2;
+  font-size: 13px;
+  color: var(--ok);
 }
 .sx-o-nome {
-  display: grid;
-  gap: 4px;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
-.sx-o-nome .mono {
+.sx-o-papel {
+  grid-column: 2;
   font-size: 13px;
-  font-weight: 400;
   color: var(--ink-2);
 }
 .sx-o-txt {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   max-width: 62ch;
   color: var(--ink-2);
+}
+/* Chips compactos (linha, não blocos) */
+.sx-chips--sm {
+  gap: 6px;
+}
+.sx-chips--sm li {
+  padding: 3px 10px;
+  border-color: var(--line-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.sx-o-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+.sx-o-link svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.sx-o-link svg:last-child {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.sx-o-link:hover {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.sx-o-link:hover svg:last-child {
+  transform: translate(2px, -2px);
+}
+.sx-o-link:focus-visible {
+  outline: 2px solid var(--ok-fill);
+  outline-offset: 3px;
 }
 
 /* ── Sobre ── */
@@ -296,26 +368,144 @@
 }
 
 /* ── Skills ── */
-.sx-linha {
+.sx-skills {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 12px 32px;
-  align-items: baseline;
-  padding-block: 20px;
-  border-top: 1px solid var(--line);
+  gap: 56px;
 }
-.sx-linha:last-child {
-  border-bottom: 1px solid var(--line);
-}
-.sx-linha h3 {
-  font-size: 13px;
+.sx-bento-rot {
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
 }
-.sx-linha--texto p {
-  max-width: 62ch;
+
+/* Bento: 12 colunas. Linha 1: Linguagens (5) + Frameworks (7). Linha 2: Dados (6) + Infra (3) + Segurança (3). */
+.sx-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.sx-bento-card {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-box);
+  background: var(--surface);
+  grid-column: span 3;
+}
+.sx-bento-card:nth-child(1) {
+  grid-column: span 5;
+}
+.sx-bento-card:nth-child(2) {
+  grid-column: span 7;
+}
+.sx-bento-card:nth-child(3) {
+  grid-column: span 6;
+}
+/* Cartões com mais de uma skill: itens lado a lado quando há espaço */
+.sx-sk-lista {
+  display: grid;
+  gap: 20px;
+}
+.sx-bento-card[data-n='2'] .sx-sk-lista {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.sx-sk {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.sx-sk-ic {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-piece);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.06);
+}
+.sx-sk-ic svg {
+  width: 24px;
+  height: 24px;
+}
+.sx-sk-txt {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.sx-sk-nome {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.sx-sk-uso {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.sx-sk-proj {
+  white-space: nowrap;
+}
+.sx-sk-uso .mono {
+  margin-right: 4px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+/* Java, sozinho no primeiro cartão, ganha mais presença */
+.sx-bento-card:nth-child(1)[data-n='1'] .sx-sk {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+.sx-bento-card:nth-child(1)[data-n='1'] .sx-sk-ic {
+  width: 64px;
+  height: 64px;
+}
+.sx-bento-card:nth-child(1)[data-n='1'] .sx-sk-ic svg {
+  width: 34px;
+  height: 34px;
+}
+.sx-bento-card:nth-child(1)[data-n='1'] .sx-sk-nome {
+  font-size: 26px;
+}
+
+/* Também uso, Conceitos, Estudando: nuvens de chips, mais leves */
+.sx-extras {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+  gap: 32px 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.sx-extra {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.sx-nuvem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sx-nuvem li {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+/* Em estudo: tracejado, para não se confundir com o que já é prática */
+.sx-nuvem--estudo li {
+  border-style: dashed;
+  border-color: var(--line-2);
   color: var(--ink-2);
 }
 
@@ -572,6 +762,22 @@ footer.footer a {
 
 /* ── Responsivo ── */
 @media (max-width: 1000px) {
+  .sx-o-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sx-o-txt {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .sx-bento-card:nth-child(n) {
+    grid-column: span 6;
+  }
+  .sx-bento-card:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .sx-extras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .sx-passos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -588,7 +794,26 @@ footer.footer a {
   .section .sec-head {
     margin-bottom: 40px;
   }
-  .sx-outros li {
+  .sx-o-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 24px 0;
+    margin-inline: 0;
+    border-radius: 0;
+  }
+  .sx-o-item:hover,
+  .sx-o-item:focus-within {
+    background: none;
+  }
+  .sx-o-link {
+    justify-self: start;
+  }
+  .sx-bento-card,
+  .sx-bento-card:nth-child(n) {
+    grid-column: 1 / -1;
+    padding: 22px 20px;
+  }
+  .sx-extras {
     grid-template-columns: minmax(0, 1fr);
   }
   .sx-passos {
@@ -601,9 +826,6 @@ footer.footer a {
   }
   .sx-fatos > div {
     grid-template-columns: 96px minmax(0, 1fr);
-  }
-  .sx-linha {
-    grid-template-columns: minmax(0, 1fr);
   }
   .sx-marco {
     grid-template-columns: minmax(0, 1fr);
@@ -635,5 +857,10 @@ footer.footer a {
 @media (prefers-reduced-motion: reduce) {
   .sx-painel:not([hidden]) {
     animation: none;
+  }
+  .sx-o-item,
+  .sx-o-link,
+  .sx-o-link svg {
+    transition: none;
   }
 }

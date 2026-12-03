@@ -4,6 +4,7 @@ import { useFade } from './useFade'
 import CabecalhoSecao from './CabecalhoSecao'
 import { Seta } from './Glifos'
 import ProjetoParkFlash from './ProjetoParkFlash'
+import { IconeTec } from './IconeTec'
 import { projetos, outrosProjetos } from '../data/perfil'
 
 // Abas (padrão ARIA tabs): Park Flash / Comanda Digital / Sobra.
@@ -14,9 +15,9 @@ const abas = projetos.map((p, i) => ({
   painel: i === 0 ? 'park-flash' : `painel-${i}`,
 }))
 
-function Chips({ lista }) {
+function Chips({ lista, compacto }) {
   return (
-    <ul className="sx-chips" aria-label="Tecnologias" translate="no">
+    <ul className={`sx-chips${compacto ? ' sx-chips--sm' : ''}`} aria-label="Tecnologias" translate="no">
       {lista.map((s) => (
         <li key={s}>{s}</li>
       ))}
@@ -133,25 +134,29 @@ export default function Projetos() {
           <h3 className="sx-serif" data-fade>
             Outros projetos
           </h3>
-          <ul>
-            {outrosProjetos.map((p) => (
-              <li key={p.nome} data-fade>
-                <p className="sx-o-nome">
-                  {p.nome}
-                  <span className="mono">{p.papel}</span>
-                </p>
+          <ul className="sx-o-lista">
+            {outrosProjetos.map((p, k) => (
+              <li className="sx-o-item" key={p.nome} data-fade>
+                <div className="sx-o-cab">
+                  <span className="sx-o-num mono" aria-hidden="true">
+                    {String(k + 1).padStart(2, '0')}
+                  </span>
+                  <h4 className="sx-o-nome">{p.nome}</h4>
+                  <p className="sx-o-papel mono">{p.papel}</p>
+                </div>
                 <div className="sx-o-txt">
                   <p>{p.resumo}</p>
-                  <Chips lista={p.stack} />
+                  <Chips lista={p.stack} compacto />
                 </div>
                 <a
-                  className="sx-link"
+                  className="sx-o-link"
                   href={p.link}
                   target="_blank"
                   rel="noopener"
                   aria-label={`${p.nome} no GitHub (abre em nova aba)`}
                   data-perdidinho-olha
                 >
+                  <IconeTec nome="GitHub" />
                   GitHub
                   <Seta />
                 </a>
