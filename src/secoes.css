@@ -1,0 +1,639 @@
+/* ───────────── Seções: Projetos, Sobre, Skills, Trajetória, Cursos, Contato, Rodapé ─────────────
+   Editorial e calmo: serifa nos títulos e números, azul só em CTA, números e links.
+   Regras antigas do styles.css (.proj-*, .device, .bento, .props, .timeline, .log, .faq...) ficam
+   sem uso; aqui tudo usa o prefixo sx-. */
+
+.sx-serif {
+  font-family: var(--serif, Georgia, serif);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* ── Cabeçalho de seção ── */
+.section .sec-head {
+  gap: 16px;
+  margin-bottom: 56px;
+  justify-items: start;
+}
+.sec-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.sec-eyebrow .sec-num {
+  color: var(--ok);
+}
+.sec-head h2,
+.sx-contato h2 {
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(34px, 4vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.sec-sub {
+  max-width: 62ch;
+  color: var(--ink-2);
+}
+
+/* ── Chips e links ── */
+.sx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sx-chips li {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.sx-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--ok);
+  text-decoration: none;
+}
+.sx-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sx-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Projetos: abas ── */
+.sx-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 40px;
+}
+.sx-tablist [role='tab'] {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.sx-tablist [role='tab']:hover {
+  border-color: var(--ink);
+}
+.sx-tablist [role='tab'][aria-selected='true'] {
+  background: var(--ok-fill);
+  border-color: var(--ok-fill);
+  color: #fff;
+}
+.sx-painel {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas: 'txt aside';
+  gap: 40px 64px;
+  align-items: start;
+}
+.sx-painel[hidden] {
+  display: none;
+}
+.sx-painel:not([hidden]) {
+  animation: sx-cross 240ms ease-out both;
+}
+@keyframes sx-cross {
+  from {
+    opacity: 0;
+  }
+}
+.sx-painel--telas {
+  grid-template-areas: 'txt aside' 'met met';
+}
+.sx-painel-txt {
+  grid-area: txt;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.sx-painel > .sx-telas {
+  grid-area: aside;
+}
+.sx-painel > .sx-metricas {
+  grid-area: aside;
+}
+.sx-painel--telas > .sx-metricas {
+  grid-area: met;
+}
+.sx-selo {
+  color: var(--ink-2);
+}
+.sx-painel-txt h3 {
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: 1.05;
+}
+.sx-lead {
+  max-width: 62ch;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.sx-papel {
+  display: grid;
+  gap: 4px;
+  max-width: 62ch;
+  color: var(--ink-2);
+}
+.sx-papel .mono {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.sx-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 24px 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.sx-painel:not(.sx-painel--telas) .sx-metricas {
+  padding: 32px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+}
+.sx-metricas dt {
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+  color: var(--ok);
+  overflow-wrap: anywhere;
+}
+.sx-metricas dd {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Outros projetos: lista com divisórias */
+.sx-outros {
+  margin-top: 96px;
+}
+.sx-outros h3 {
+  margin-bottom: 24px;
+  font-size: clamp(28px, 3vw, 40px);
+}
+.sx-outros ul {
+  border-top: 1px solid var(--line);
+}
+.sx-outros li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) auto;
+  gap: 16px 40px;
+  align-items: start;
+  padding-block: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.sx-o-nome {
+  display: grid;
+  gap: 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.sx-o-nome .mono {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.sx-o-txt {
+  display: grid;
+  gap: 14px;
+  max-width: 62ch;
+  color: var(--ink-2);
+}
+
+/* ── Sobre ── */
+.sx-abertura {
+  max-width: 24em;
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(30px, 4.2vw, 52px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+.sx-sobre-p {
+  display: grid;
+  gap: 16px;
+  max-width: 62ch;
+  margin-top: 32px;
+  color: var(--ink-2);
+}
+.sx-passos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 72px;
+}
+.sx-passos li {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.sx-passo-n {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 44px;
+  line-height: 1;
+  color: var(--ok);
+}
+.sx-passos h3 {
+  margin-bottom: 8px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.sx-passos p {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.sx-fatos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 64px;
+  margin-top: 72px;
+}
+.sx-fatos > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.sx-fatos dt {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.sx-fatos dd {
+  margin: 0;
+}
+
+/* ── Skills ── */
+.sx-linha {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 12px 32px;
+  align-items: baseline;
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+}
+.sx-linha:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.sx-linha h3 {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.sx-linha--texto p {
+  max-width: 62ch;
+  color: var(--ink-2);
+}
+
+/* ── Trajetória ── */
+.sx-lista {
+  border-top: 1px solid var(--line);
+}
+.sx-marco {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 12px 48px;
+  padding-block: 32px;
+  border-bottom: 1px solid var(--line);
+}
+.sx-quando {
+  color: var(--ink-2);
+}
+.sx-tipo {
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+.sx-marco h3 {
+  font-size: 24px;
+  font-weight: 600;
+}
+.sx-onde {
+  margin-top: 4px;
+  color: var(--ink-2);
+}
+.sx-desc {
+  max-width: 62ch;
+  margin-top: 12px;
+}
+
+/* ── Cursos ── */
+.sx-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.sx-filtros button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.sx-filtros button:hover {
+  border-color: var(--ink);
+}
+.sx-filtros button[aria-pressed='true'] {
+  background: var(--ok-fill);
+  border-color: var(--ok-fill);
+  color: #fff;
+}
+.sx-cursos {
+  border-top: 1px solid var(--line);
+}
+.sx-cursos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 64px 88px 132px;
+  gap: 8px 24px;
+  align-items: center;
+  min-height: 64px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.sx-cursos li[hidden] {
+  display: none;
+}
+.sx-c-nome {
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sx-c-nome small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.sx-c-meta {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.sx-c-act {
+  justify-self: end;
+}
+.sx-c-act a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--ok);
+  text-decoration: none;
+}
+.sx-c-act a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sx-c-act svg {
+  width: 16px;
+  height: 16px;
+}
+.sx-c-act .mono {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ── Contato ── */
+.contact-card.sx-contato {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 32px 48px;
+  align-items: end;
+  padding: 64px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+}
+.sx-contato .sec-eyebrow {
+  margin-bottom: 20px;
+  background: #fff;
+}
+.sx-contato .sx-lead {
+  margin-top: 20px;
+  max-width: 40ch;
+  color: var(--ink-2);
+}
+.sx-contato .cc-actions {
+  margin-top: 32px;
+}
+.sx-contato .btn {
+  border-radius: var(--r-pill);
+  font-size: 16px;
+  font-weight: 600;
+}
+.sx-contato .btn.sx-cta {
+  background: var(--ok-fill);
+  border-color: var(--ok-fill);
+  color: #fff;
+}
+.sx-contato .btn.sx-cta:hover {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.sx-contato .btn.sx-sec {
+  border-width: 1px;
+  background: transparent;
+}
+.sx-contato .btn.sx-sec:hover {
+  background: #fff;
+}
+.sx-contato .btn.sx-sec.is-done {
+  border-color: var(--ok);
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+.sx-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 28px;
+}
+.sx-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--ok);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sx-links a:hover {
+  color: var(--ink);
+}
+.sx-links .ic,
+.sx-links svg {
+  width: 18px;
+  height: 18px;
+}
+.sx-links svg {
+  fill: currentColor;
+}
+
+/* FAQ em <details> com + / − em CSS */
+.sx-faq {
+  max-width: 760px;
+  margin-top: 96px;
+}
+.sx-faq h3 {
+  margin-bottom: 24px;
+  font-size: clamp(28px, 3vw, 40px);
+}
+.sx-faq details {
+  border-top: 1px solid var(--line);
+}
+.sx-faq details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.sx-faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 18px;
+  font-weight: 600;
+}
+.sx-faq summary::-webkit-details-marker {
+  display: none;
+}
+.sx-faq summary::after {
+  content: '+';
+  flex: none;
+  width: 44px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ok);
+}
+.sx-faq details[open] summary::after {
+  content: '\2212';
+}
+.sx-faq details p {
+  padding-bottom: 20px;
+  color: var(--ink-2);
+}
+
+/* ── Rodapé: uma linha ── */
+footer.footer {
+  padding-block: 28px 40px;
+}
+footer.footer .footer-in {
+  font-size: 14px;
+}
+footer.footer a {
+  font-family: var(--sans);
+}
+
+/* ── Responsivo ── */
+@media (max-width: 1000px) {
+  .sx-passos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sx-painel,
+  .sx-painel--telas {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'txt' 'aside';
+  }
+  .sx-painel--telas {
+    grid-template-areas: 'txt' 'aside' 'met';
+  }
+}
+@media (max-width: 760px) {
+  .section .sec-head {
+    margin-bottom: 40px;
+  }
+  .sx-outros li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sx-passos {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 48px;
+  }
+  .sx-fatos {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 48px;
+  }
+  .sx-fatos > div {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .sx-linha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sx-marco {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 24px;
+  }
+  .sx-cursos li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sx-c-nome {
+    grid-column: 1 / -1;
+  }
+  .sx-c-act {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+  .contact-card.sx-contato {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 32px 20px;
+  }
+  .sx-faq,
+  .sx-outros {
+    margin-top: 64px;
+  }
+  .sx-painel:not(.sx-painel--telas) .sx-metricas {
+    padding: 24px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-painel:not([hidden]) {
+    animation: none;
+  }
+}

@@ -1,18 +1,22 @@
-import { useRef } from 'react'
-import { useGSAP } from '../lib/gsap'
-import { useRevela } from '../lib/revela'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { useFade } from './useFade'
 import CabecalhoSecao from './CabecalhoSecao'
 import { Seta } from './Glifos'
-import { IconeTec } from './IconeTec'
-import ProjetoParkFlash, { Decodifica, decodificarAoEntrar } from './ProjetoParkFlash'
+import ProjetoParkFlash from './ProjetoParkFlash'
 import { projetos, outrosProjetos } from '../data/perfil'
 
-// Depois do Park Flash: Comanda Digital e Sobra como linhas largas, e os demais em lista compacta.
-const destaques = ['Comanda Digital', 'Sobra'].map((nome) => projetos.find((p) => p.nome === nome)).filter(Boolean)
+// Abas (padrão ARIA tabs): Park Flash / Comanda Digital / Sobra.
+// O painel do Park Flash mantém o id #park-flash (Nav, Hero e o guia apontam para ele).
+const abas = projetos.map((p, i) => ({
+  p,
+  tab: `aba-${i}`,
+  painel: i === 0 ? 'park-flash' : `painel-${i}`,
+}))
 
-function Stack({ lista }) {
+function Chips({ lista }) {
   return (
-    <ul className="stack-mono" aria-label="Tecnologias" translate="no">
+    <ul className="sx-chips" aria-label="Tecnologias" translate="no">
       {lista.map((s) => (
         <li key={s}>{s}</li>
       ))}
@@ -20,83 +24,136 @@ function Stack({ lista }) {
   )
 }
 
-function Linha({ p }) {
+function Painel({ aba, ativo, children }) {
+  const { p, tab, painel } = aba
   return (
-    <article className="proj-row revela">
-      <div>
-        <p className="selo mono">{p.selo}</p>
-        <h3>{p.nome}</h3>
-      </div>
-      <div>
-        <p>{p.resumo}</p>
-        <Stack lista={p.stack} />
-        <a className="link-arrow" href={p.link} target="_blank" rel="noopener" data-perdidinho-olha>
+    <div
+      className={`sx-painel${children ? ' sx-painel--telas' : ''}`}
+      role="tabpanel"
+      id={painel}
+      aria-labelledby={tab}
+      hidden={!ativo}
+    >
+      <div className="sx-painel-txt">
+        <p className="sx-selo mono">{p.selo}</p>
+        <h3 className="sx-serif">{p.nome}</h3>
+        <p className="sx-lead">{p.resumo}</p>
+        {p.papel && (
+          <p className="sx-papel">
+            <span className="mono">Meu papel</span>
+            {p.papel}
+          </p>
+        )}
+        <Chips lista={p.stack} />
+        <a className="sx-link" href={p.link} target="_blank" rel="noopener" data-perdidinho-olha>
           {p.linkTexto || 'Ver código no GitHub'}
           <Seta />
           <span className="sr-only">({p.nome}, abre em nova aba)</span>
         </a>
       </div>
-      <div className="pr-metrics">
+      {children}
+      <dl className="sx-metricas">
         {p.metricas.map((m) => (
-          <p key={m.legenda}>
-            <span className="v">
-              <Decodifica texto={m.valor} />
-            </span>
-            <br />
-            <span className="l">{m.legenda}</span>
-          </p>
+          <div key={m.legenda}>
+            <dt className="sx-serif">{m.valor}</dt>
+            <dd>{m.legenda}</dd>
+          </div>
         ))}
-      </div>
-    </article>
+      </dl>
+    </div>
   )
 }
 
 export default function Projetos() {
   const root = useRef(null)
-  useRevela(root)
-  // Números das métricas (ex.: 4, 22, 10) decodificam uma vez ao entrar na tela.
-  useGSAP(() => decodificarAoEntrar(root.current.querySelector('#mais-projetos')), { scope: root })
+  const botoes = useRef([])
+  const [i, setI] = useState(0)
+  useFade(root)
+
+  // Links para #park-flash (Hero, guia) abrem a aba do Park Flash antes de rolar.
+  useEffect(() => {
+    const aoClicar = (e) => {
+      const a = e.target.closest?.('a[href="#park-flash"]')
+      if (a) flushSync(() => setI(0))
+    }
+    document.addEventListener('click', aoClicar, true)
+    return () => document.removeEventListener('click', aoClicar, true)
+  }, [])
+
+  const ir = (n) => {
+    const novo = (n + abas.length) % abas.length
+    setI(novo)
+    botoes.current[novo]?.focus()
+  }
+  const aoTeclar = (e) => {
+    const mapa = {
+      ArrowRight: i + 1,
+      ArrowLeft: i - 1,
+      Home: 0,
+      End: abas.length - 1,
+    }
+    if (!(e.key in mapa)) return
+    e.preventDefault()
+    ir(mapa[e.key])
+  }
 
   return (
     <section className="section" id="projetos" aria-labelledby="projetos-titulo" ref={root}>
       <div className="wrap">
-        <CabecalhoSecao rota="/projetos" id="projetos-titulo">
+        <CabecalhoSecao numero="01" rotulo="Projetos" id="projetos-titulo">
           Projetos
         </CabecalhoSecao>
 
-        <ProjetoParkFlash />
-
-        <div className="proj-list" id="mais-projetos">
-          {destaques.map((p) => (
-            <Linha key={p.nome} p={p} />
+        <div className="sx-abas" data-fade>
+          <div className="sx-tablist" role="tablist" aria-label="Projetos" onKeyDown={aoTeclar}>
+            {abas.map((a, n) => (
+              <button
+                key={a.tab}
+                ref={(el) => (botoes.current[n] = el)}
+                type="button"
+                role="tab"
+                id={a.tab}
+                aria-selected={i === n}
+                aria-controls={a.painel}
+                tabIndex={i === n ? 0 : -1}
+                onClick={() => setI(n)}
+              >
+                {a.p.nome}
+              </button>
+            ))}
+          </div>
+          {abas.map((a, n) => (
+            <Painel key={a.tab} aba={a} ativo={i === n}>
+              {n === 0 ? <ProjetoParkFlash /> : null}
+            </Painel>
           ))}
         </div>
 
-        <div className="outros revela">
-          <h3>outros projetos</h3>
+        <div className="sx-outros" id="mais-projetos">
+          <h3 className="sx-serif" data-fade>
+            Outros projetos
+          </h3>
           <ul>
             {outrosProjetos.map((p) => (
-              <li key={p.nome}>
-                <p className="o-name">
+              <li key={p.nome} data-fade>
+                <p className="sx-o-nome">
                   {p.nome}
-                  <span className="o-role mono">{p.papel}</span>
+                  <span className="mono">{p.papel}</span>
                 </p>
-                <div className="o-text">
+                <div className="sx-o-txt">
                   <p>{p.resumo}</p>
-                  <Stack lista={p.stack} />
+                  <Chips lista={p.stack} />
                 </div>
                 <a
-                  className="o-link"
+                  className="sx-link"
                   href={p.link}
                   target="_blank"
                   rel="noopener"
                   aria-label={`${p.nome} no GitHub (abre em nova aba)`}
                   data-perdidinho-olha
                 >
-                  <span className="ic">
-                    <IconeTec nome="GitHub" />
-                  </span>
                   GitHub
+                  <Seta />
                 </a>
               </li>
             ))}

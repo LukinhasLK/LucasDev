@@ -1,4 +1,4 @@
-/* ───────────── Efeitos de texto (Hero, cabeçalhos de seção, Sobre) ─────────────
+/* ───────────── Efeitos de texto (Hero) ─────────────
    Só estilos de apoio às animações em GSAP. Sem JS (movimento reduzido ou ?estatico)
    nada aqui esconde conteúdo. */
 
@@ -12,22 +12,4 @@
 .hero-title .hl {
   white-space: nowrap; /* a linha medida não pode quebrar de novo dentro da máscara */
   will-change: transform;
-}
-
-/* Cabeçalho de seção: a rota "responde" com um 200. */
-.route .rota {
-  display: inline-block;
-  white-space: pre;
-}
-.route .status {
-  display: inline-grid;
-  place-items: center;
-  padding: 0 7px;
-  border: 1px solid currentColor;
-  border-radius: var(--r-pill);
-  color: var(--ok);
-  font-size: 0.86em;
-  font-weight: 500;
-  line-height: 1.6;
-  font-variant-numeric: tabular-nums;
 }

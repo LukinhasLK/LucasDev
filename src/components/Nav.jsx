@@ -14,13 +14,10 @@ const LINKS = [
 ]
 const IDS = LINKS.map(([h]) => h.slice(1))
 
-// Barra do topo: wordmark em pílula (com o Perdidinho mini na ponta), links com uma pílula
-// que desliza até a seção ativa e menu no celular.
+// Barra do topo sóbria: logo, âncoras, botão de contorno (currículo) e menu no celular.
 export default function Nav({ logoRef, pronto }) {
   const root = useRef(null)
   const botao = useRef(null)
-  const secao = useRef(null)
-  const pilula = useRef(null)
   const painel = useRef(null)
   const [aberto, setAberto] = useState(false)
   const [ativo, setAtivo] = useState(null) // id da seção em leitura (null no Hero)
@@ -82,32 +79,6 @@ export default function Nav({ logoRef, pronto }) {
     return () => io.disconnect()
   }, [])
 
-  // Pílula ativa: posição por transform, largura num elemento absoluto (não mexe no layout).
-  useEffect(() => {
-    const pil = pilula.current
-    const sec = secao.current
-    const mover = () => {
-      const a = ativoRef.current && sec.querySelector(`a[href="#${ativoRef.current}"]`)
-      if (!a || !a.offsetParent) {
-        pil.classList.remove('is-on')
-        return
-      }
-      const n = sec.getBoundingClientRect()
-      const r = a.getBoundingClientRect()
-      const primeira = !pil.classList.contains('is-on')
-      if (primeira || reduzMovimento) pil.classList.add('no-anim')
-      pil.style.width = `${r.width}px`
-      pil.style.transform = `translate3d(${(r.left - n.left).toFixed(1)}px, ${(r.top - n.top).toFixed(1)}px, 0)`
-      if (primeira) void pil.offsetWidth
-      pil.classList.remove('no-anim')
-      pil.classList.add('is-on')
-    }
-    mover()
-    window.addEventListener('resize', mover)
-    document.fonts?.ready.then(mover)
-    return () => window.removeEventListener('resize', mover)
-  }, [ativo])
-
   // Borda ao rolar.
   useEffect(() => {
     let quadro = 0
@@ -146,8 +117,7 @@ export default function Nav({ logoRef, pronto }) {
             <Logo svgRef={logoRef} className={`nav-logo ${pronto ? '' : 'is-waiting'}`} />
           </span>
         </a>
-        <nav className="nav-sec" aria-label="Seções" ref={secao}>
-          <span className="nav-pill" ref={pilula} aria-hidden="true" />
+        <nav className="nav-sec" aria-label="Seções">
           <ul className="nav-links">
             {LINKS.map(([href, texto]) => (
               <li key={href} className="nav-reveal">
@@ -162,6 +132,17 @@ export default function Nav({ logoRef, pronto }) {
             ))}
           </ul>
         </nav>
+        {perfil.curriculo && (
+          <a
+            className="nav-cta nav-reveal"
+            href={perfil.curriculo}
+            target="_blank"
+            rel="noopener"
+            onClick={() => emitir('alegrar', { destino: 'logo' })}
+          >
+            Currículo
+          </a>
+        )}
         <button
           ref={botao}
           type="button"
