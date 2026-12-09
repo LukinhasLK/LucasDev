@@ -502,11 +502,10 @@
   line-height: 1.4;
   color: var(--ink);
 }
-/* Em estudo: tracejado, para não se confundir com o que já é prática */
+/* Em estudo: mesmo chip dos outros (borda sólida); a diferença fica só no rótulo do grupo */
 .sx-nuvem--estudo li {
-  border-style: dashed;
   border-color: var(--line-2);
-  color: var(--ink-2);
+  color: var(--ink);
 }
 
 /* ── Trajetória ── */
@@ -704,7 +703,6 @@
 
 /* FAQ em <details> com + / − em CSS */
 .sx-faq {
-  max-width: 760px;
   margin-top: 96px;
 }
 .sx-faq h3 {
@@ -747,6 +745,24 @@
 .sx-faq details p {
   padding-bottom: 20px;
   color: var(--ink-2);
+}
+
+@media (min-width: 1001px) {
+  /* Título à esquerda, perguntas à direita: ocupa a mesma largura do cartão de contato */
+  .sx-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 0 48px;
+    align-items: start;
+  }
+  .sx-faq h3 {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    margin-bottom: 0;
+  }
+  .sx-faq details {
+    grid-column: 2;
+  }
 }
 
 /* ── Rodapé: uma linha ── */
@@ -831,19 +847,59 @@ footer.footer a {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 24px;
   }
+  /* Nome em cima; embaixo uma linha só: "plataforma · horas · data" e "Verificar" ao lado */
   .sx-cursos li {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    gap: 0 8px;
+    align-items: center;
   }
   .sx-c-nome {
     grid-column: 1 / -1;
+    margin-bottom: 4px;
+  }
+  .sx-c-meta:empty {
+    display: none;
+  }
+  .sx-c-nome + .sx-c-meta ~ .sx-c-meta::before {
+    content: '\00b7';
+    margin-right: 8px;
   }
   .sx-c-act {
-    grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-column: 4;
+    grid-row: 2;
+  }
+  /* Skills curtas (Infra e Segurança) lado a lado */
+  .sx-bento-card:nth-child(n + 4) {
+    grid-column: span 1;
+    padding: 18px 14px;
+  }
+  .sx-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sx-bento-card:nth-child(n + 4) .sx-sk {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 10px;
   }
   .contact-card.sx-contato {
     grid-template-columns: minmax(0, 1fr);
     padding: 32px 20px;
+  }
+  /* Mascote menor e botões com a mesma largura (empilhados, largura total) */
+  .contact-card.sx-contato .cc-mascote,
+  .contact-card.sx-contato .cc-mascote .perdidinho-rodape {
+    --pr-tam: 72px;
+    width: 72px;
+    height: 72px;
+  }
+  .sx-contato .cc-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sx-contato .cc-actions .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
   }
   .sx-faq,
   .sx-outros {

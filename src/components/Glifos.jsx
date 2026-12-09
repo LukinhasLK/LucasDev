@@ -17,12 +17,6 @@ export const Trocar = ({ espessura = 1.6 }) => (
     <path d="M12.6 1.2v2.9H9.7M3.4 14.8v-2.9h2.9" />
   </svg>
 )
-export const CopiarIcone = () => (
-  <svg viewBox="0 0 16 16" {...base} strokeWidth="1.5">
-    <rect x="5" y="5" width="9" height="9" rx="2" />
-    <path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" />
-  </svg>
-)
 export const Check = () => (
   <svg viewBox="0 0 16 16" {...base} strokeWidth="2.2">
     <path d="m3 8.5 3.2 3L13 4.5" />
@@ -38,11 +32,6 @@ export const Documento = () => (
   <svg viewBox="0 0 20 20" {...base} strokeWidth="1.8">
     <path d="M5 2h7l4 4v12H5z" />
     <path d="M12 2v4h4M8 11h5M8 14h5" />
-  </svg>
-)
-export const Mais = () => (
-  <svg viewBox="0 0 20 20" {...base} strokeWidth="2">
-    <path d="M10 3v14M3 10h14" />
   </svg>
 )
 export const LinkedIn = () => (

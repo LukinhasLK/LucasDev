@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Component, useEffect, useRef, useState } from 'react'
 import { ScrollSmoother, ScrollTrigger, irPara, layout, navegacao, reduzMovimento, useGSAP } from './lib/gsap'
 import Intro from './components/Intro'
 import Nav from './components/Nav'
@@ -10,44 +10,6 @@ import Trajetoria from './components/Trajetoria'
 import Certificados from './components/Certificados'
 import Contato from './components/Contato'
 import Rodape from './components/Rodape'
-// O guia (Perdidinho que comenta ao rolar) é um chunk à parte: só é pedido
-// na 1ª rolagem real da pessoa, nunca no load nem no clique de um botão.
-const Guia = lazy(() => import('./components/Guia'))
-
-const TECLAS_ROLAGEM = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Spacebar'])
-
-// Devolve true depois da 1ª rolagem do usuário (roda, toque, tecla ou barra de
-// rolagem). A rolagem programática do irPara (navegacao.ate) não conta.
-function usePrimeiraRolagem(liberado) {
-  const [rolou, setRolou] = useState(false)
-  useEffect(() => {
-    if (!liberado || rolou) return
-    const ouvir = (tipo, fn) => window.addEventListener(tipo, fn, { passive: true, capture: true })
-    const fns = {
-      wheel: (e) => !e.ctrlKey && e.deltaY !== 0 && feito(),
-      touchmove: () => feito(),
-      keydown: (e) => {
-        if (e.ctrlKey || e.metaKey || e.altKey || !TECLAS_ROLAGEM.has(e.key)) return
-        const t = e.target
-        if (t?.closest?.('input, textarea, select, button, a, [contenteditable="true"]') && e.key === ' ') return
-        if (t?.closest?.('input, textarea, select, [contenteditable="true"]')) return
-        feito()
-      },
-      scroll: () => performance.now() > navegacao.ate && window.scrollY > 8 && feito(),
-    }
-    function feito() {
-      parar()
-      setRolou(true)
-    }
-    function parar() {
-      for (const [tipo, fn] of Object.entries(fns)) window.removeEventListener(tipo, fn, { capture: true })
-    }
-    for (const [tipo, fn] of Object.entries(fns)) ouvir(tipo, fn)
-    return parar
-  }, [liberado, rolou])
-  return rolou
-}
-
 // Criado antes de qualquer ScrollTrigger (efeitos de irmãos rodam em ordem).
 function RolagemSuave() {
   useGSAP(() => {
@@ -115,7 +77,6 @@ export default function App() {
   const navLogo = useRef(null)
   const prontoRef = useRef(pronto)
   prontoRef.current = pronto && !introAtiva
-  const rolou = usePrimeiraRolagem(pronto && !introAtiva)
 
   const revelar = () => {
     setPronto(true)
@@ -232,11 +193,6 @@ export default function App() {
         Pular para o conteúdo
       </a>
       <Nav logoRef={navLogo} pronto={pronto} />
-      {rolou && (
-        <Suspense fallback={null}>
-          <Guia />
-        </Suspense>
-      )}
       <div id="smooth-wrapper">
         <div id="smooth-content">
           <main id="conteudo" tabIndex={-1}>

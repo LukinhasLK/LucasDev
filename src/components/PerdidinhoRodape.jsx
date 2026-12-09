@@ -1,13 +1,9 @@
 import { useRef } from 'react'
-import { Draggable } from 'gsap/Draggable'
-import { InertiaPlugin } from 'gsap/InertiaPlugin'
 import { gsap, reduzMovimento, ScrollTrigger, useGSAP } from '../lib/gsap'
 import { criarReacoes } from '../lib/reacoesDoClique'
 import Perdidinho from './Perdidinho'
 import { chegarEAcenar, comemorar, ocupado, poseFinalRodape, prepararRodape } from './perdidinhoGestos'
 import { ouvir } from '../lib/reacoes'
-
-gsap.registerPlugin(Draggable, InertiaPlugin)
 
 // Perdidinho do contato: chega (cai, pousa, acena) uma vez quando entra na tela
 // ou recebe foco, depois olha para o botão de e-mail. Toque: acena; 4 toques
@@ -85,31 +81,41 @@ export default function PerdidinhoRodape() {
       })
       const focou = () => chegar()
 
+      // Draggable e Inertia só entram quando há ponteiro fino e movimento normal (import dinâmico).
       let arrasto = null
+      let vivo = true
       const card = el.closest('.contact-card')
       if (!reduzMovimento && card && matchMedia('(pointer: fine)').matches) {
-        arrasto = Draggable.create(el, {
-          type: 'x,y',
-          bounds: card,
-          inertia: true,
-          edgeResistance: 0.8,
-          snap: { x: () => 0, y: () => 0 },
-          cursor: 'grab',
-          activeCursor: 'grabbing',
-          minimumMovement: 6,
-          onDragStart() {
-            arrastou = true
-            clearTimeout(solta)
-            if (!chegou) parar()
-          },
-          onRelease() {
-            // O clique nativo vem logo após soltar: ainda conta como arrasto.
-            clearTimeout(solta)
-            solta = setTimeout(() => {
-              arrastou = false
-            }, 60)
-          },
-        })[0]
+        Promise.all([import('gsap/Draggable'), import('gsap/InertiaPlugin')])
+          .then(([{ Draggable }, { InertiaPlugin }]) => {
+            if (!vivo) return // desmontou (ou StrictMode refez o efeito) antes de carregar
+            gsap.registerPlugin(Draggable, InertiaPlugin)
+            arrasto = Draggable.create(el, {
+              type: 'x,y',
+              bounds: card,
+              inertia: true,
+              edgeResistance: 0.8,
+              snap: { x: () => 0, y: () => 0 },
+              cursor: 'grab',
+              activeCursor: 'grabbing',
+              minimumMovement: 6,
+              onDragStart() {
+                arrastou = true
+                clearTimeout(solta)
+                if (!chegou) parar()
+              },
+              onRelease() {
+                // O clique nativo vem logo após soltar: ainda conta como arrasto.
+                clearTimeout(solta)
+                solta = setTimeout(() => {
+                  arrastou = false
+                }, 60)
+              },
+            })[0]
+          })
+          .catch(() => {
+            /* arrastar é só enfeite */
+          })
       }
 
       el.addEventListener('click', clicar)
@@ -119,6 +125,7 @@ export default function PerdidinhoRodape() {
       }
 
       return () => {
+        vivo = false
         clearTimeout(solta)
         arrasto?.kill()
         gsap.set(el, { clearProps: 'transform' })
