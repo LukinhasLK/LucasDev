@@ -9,9 +9,9 @@ export const perfil = {
   frase: 'Construo APIs em Java e Spring Boot. Uma delas já roda em produção.',
   rotulo: 'Desenvolvedor back-end · Java e Spring Boot',
   prova: 'Park Flash, sistema de gestão de estacionamentos.',
-  sobre: 'Estudante de ADS na UNASP, em São Paulo. Procuro estágio ou vaga júnior em back-end.',
+  sobre: 'Tecnólogo em ADS pela UNASP (2026), em São Paulo. Procuro vaga júnior ou trainee em back-end Java.',
   local: 'São Paulo, SP',
-  // Confirmado pelo Lucas (30/11/2026): procura estágio ou vaga júnior.
+  // Atualizado em 11/12/2026: formado em 2026, procura vaga júnior ou trainee (estágio exige matrícula).
   disponivel: true, // true mostra "Disponível para novos projetos" na primeira tela
   // O endereço fica em duas partes e só é montado no clique (veja montarEmail).
   emailUsuario: 'lucasrodrigues.10',
@@ -38,8 +38,8 @@ export const hero = {
 
 // Perguntas rápidas do Contato: só respostas que já estão no perfil.
 export const faq = [
-  { pergunta: 'Onde você estuda?', resposta: 'ADS na UNASP, conclusão prevista para 2026.' },
-  { pergunta: 'O que você procura?', resposta: 'Estágio ou vaga júnior em back-end, presencial ou híbrido.' },
+  { pergunta: 'Qual é a sua formação?', resposta: 'Tecnólogo em ADS pela UNASP, concluído em 2026.' },
+  { pergunta: 'O que você procura?', resposta: 'Vaga júnior ou trainee em back-end Java, presencial, híbrida ou remota.' },
   { pergunta: 'Onde você mora?', resposta: 'São Paulo, SP.' },
 ]
 
@@ -53,18 +53,16 @@ export const sobreMim = {
   abertura: 'Há dois anos explico Java para outros alunos. Foi depurando o código deles que aprendi os fundamentos de verdade.',
   paragrafos: [
     // Currículo: formação e foco. O Park Flash entra aqui, numa frase só.
-    'Estudo Análise e Desenvolvimento de Sistemas na UNASP, em São Paulo. Meu foco é back-end: APIs REST, banco de dados relacional e código organizado em camadas. É esse o trabalho por trás do Park Flash.',
+    'Sou tecnólogo em Análise e Desenvolvimento de Sistemas pela UNASP, em São Paulo, formado em 2026. Meu foco é back-end: APIs REST, banco de dados relacional e código organizado em camadas. É esse o trabalho por trás do Park Flash.',
     // CONFIRMAR (pode entrar, consta no currículo): "Também fui supervisor de equipe no Hitman Park,
     // a operação onde o Park Flash roda hoje." Depende de o Lucas confirmar que o Park Flash foi feito para lá.
   ],
   fatos: [
-    // CONFIRMAR: semestre atual e previsão real de conclusão (o currículo diz 5º semestre, 2026).
-    { rotulo: 'Estudo', valor: 'ADS na UNASP, conclusão prevista para 2026' },
+    { rotulo: 'Formação', valor: 'ADS na UNASP, concluído em 2026' },
     { rotulo: 'Ensino', valor: 'Reforço de Java, de 2024 a 2026' },
-    // CONFIRMAR (opcional): { rotulo: 'Trabalho', valor: 'Supervisor no Hitman Park, 2025 a 2026' },
     { rotulo: 'Moro em', valor: 'São Paulo, SP' },
-    { rotulo: 'Procuro', valor: 'Estágio ou vaga júnior em back-end' },
-    { rotulo: 'Formato', valor: 'Presencial ou híbrido, em São Paulo' },
+    { rotulo: 'Procuro', valor: 'Vaga júnior ou trainee em back-end Java' },
+    { rotulo: 'Formato', valor: 'Presencial ou híbrido em São Paulo, ou remoto' },
   ],
 }
 
@@ -78,11 +76,12 @@ export const projetos = [
     papel: 'Parte do servidor (back-end): o login de cada tipo de usuário e os relatórios do mês em PDF e Excel.',
     resumo:
       'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
-    stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'React'],
+    // O front-end do Park Flash é Angular 19 (package.json do repositório), não React.
+    stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'Angular'],
     // Números medidos na árvore de trabalho do back-end (ParkFlash/backend), em 2026-11-30:
     // 81 = linhas com @Get/Post/Put/Delete/PatchMapping nos 11 controllers (src/main);
     // 16 = arquivos .sql em src/main/resources/db/migration (Flyway; o "32" inicial contava target/ também);
-    // ATENÇÃO: parte disso ainda não estava commitada (HEAD faee57b: 30 endpoints, 15 testes, 1 migration). Commitar antes de publicar.
+    // Reconferido em 2026-12-11 no commit 44df66e (main do ParkFlash): 81 endpoints, 16 migrations e 42 testes, tudo commitado.
     // 42 = anotações @Test em src/test (JUnit 5, AssertJ, Mockito/MockMvc), em 5 classes.
     metricas: [
       // Legendas em português simples (para quem não é da área): 81 endpoints REST, 16 migrations Flyway,
@@ -143,12 +142,12 @@ export const skills = [
 
 // Skills do currículo sem projeto na stack dos cartões: nome do projeto onde aparecem.
 export const usoCurriculo = {
-  'Spring Data JPA': ['API REST com Spring Boot'],
+  'Spring Data JPA': ['Gestão de Restaurante'],
 }
 
 // Currículo: "Ferramentas", "Frameworks e bibliotecas" e "Bancos de dados".
 export const tambemUso = [
-  'Spring Web', 'Hibernate', 'Bean Validation', 'Maven', 'MySQL', 'SQL', 'REST',
+  'Spring Web', 'Spring Security', 'Hibernate', 'Bean Validation', 'Maven', 'MySQL', 'SQL', 'REST',
   'Git', 'GitHub', 'Postman', 'Insomnia', 'IntelliJ IDEA',
 ]
 
@@ -164,11 +163,18 @@ export const estudando = ['Kotlin', 'MongoDB', 'T-SQL', 'Python', 'Quarkus', 'Ka
 export const trajetoria = [
   {
     tipo: 'Formação',
-    // CONFIRMAR: semestre atual e previsão real de conclusão (currículo: 5º semestre, 2026).
-    periodo: '2024 — 2026 (previsão)',
+    periodo: '2024 — 2026',
     titulo: 'Análise e Desenvolvimento de Sistemas',
     lugar: 'UNASP',
-    descricao: 'Cursando o 5º semestre. Projetos de back-end e mobile, como a API do app Sobra.',
+    descricao: 'Tecnólogo, concluído em 2026. Projetos de back-end e mobile, como a API do app Sobra.',
+  },
+  {
+    // Do currículo de 11/12/2026 (jan/2025 a jun/2026).
+    tipo: 'Experiência',
+    periodo: '2025 — 2026',
+    titulo: 'Supervisor',
+    lugar: 'Hitman Park',
+    descricao: 'Supervisão da equipe, organização de rotinas e distribuição de tarefas na operação.',
   },
   {
     tipo: 'Experiência',
@@ -179,8 +185,6 @@ export const trajetoria = [
     lugar: 'Alunos de graduação',
     descricao: 'Lógica de programação, POO, estruturas de dados e Java, com acompanhamento individual de projetos.',
   },
-  // CONFIRMAR (consta no currículo): { tipo: 'Experiência', periodo: '2025 — 2026', titulo: 'Supervisor',
-  //   lugar: 'Hitman Park', descricao: 'Supervisão da equipe e organização das rotinas da operação.' },
 ]
 
 // Cursos e certificados. "area": backend (Java e Spring) ou outros. "icone": java, spring, kotlin ou ia.
