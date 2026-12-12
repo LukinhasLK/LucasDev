@@ -8,7 +8,7 @@ export const perfil = {
   cargo: 'Desenvolvedor Back-end',
   frase: 'Construo APIs em Java e Spring Boot. Uma delas já roda em produção.',
   rotulo: 'Desenvolvedor back-end · Java e Spring Boot',
-  prova: 'Park Flash, sistema de gestão de estacionamentos.',
+  prova: 'Park Flash, sistema de controle financeiro para estacionamentos.',
   sobre: 'Tecnólogo em ADS pela UNASP (2026), em São Paulo. Procuro vaga júnior ou trainee em back-end Java.',
   local: 'São Paulo, SP',
   // Atualizado em 11/12/2026: formado em 2026, procura vaga júnior ou trainee (estágio exige matrícula).
@@ -75,7 +75,7 @@ export const projetos = [
     // [decisão 2]. Está no ar desde [data]."). Até lá, só o que o site já afirmava.
     papel: 'Parte do servidor (back-end): o login de cada tipo de usuário e os relatórios do mês em PDF e Excel.',
     resumo:
-      'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
+      'Sistema de controle financeiro para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
     // O front-end do Park Flash é Angular 19 (package.json do repositório), não React.
     stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'Angular'],
     // Números medidos na árvore de trabalho do back-end (ParkFlash/backend), em 2026-11-30:
@@ -119,7 +119,7 @@ export const projetos = [
     selo: 'Faculdade · em grupo',
     // CONFIRMAR: os testes são JUnit? quantos? As "22 ações" são 22 endpoints? Só então entra uma linha "Testes automatizados".
     resumo:
-      'App de celular para organizar o dinheiro do mês. Fiz a parte que guarda os gastos e faz as contas, com testes que conferem se tudo continua certo.',
+      'App Android, feito para o Google Play, que ajuda as pessoas a controlar os gastos. Fiz a parte que guarda os gastos e faz as contas, com testes que conferem se tudo continua certo.',
     stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Docker'],
     metricas: [
       { valor: '22', legenda: 'ações que o app pode fazer' },
