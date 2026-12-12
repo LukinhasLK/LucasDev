@@ -117,9 +117,9 @@ export const projetos = [
   {
     nome: 'Sobra',
     selo: 'Faculdade · em grupo',
-    // CONFIRMAR: os testes são JUnit? quantos? As "22 ações" são 22 endpoints? Só então entra uma linha "Testes automatizados".
+    // Pelos commits, os testes e as rotas do Sobra são do colega; a parte do Lucas foi estrutura, entidades e repositórios.
     resumo:
-      'App Android, feito para o Google Play, que ajuda as pessoas a controlar os gastos. Fiz a parte que guarda os gastos e faz as contas, com testes que conferem se tudo continua certo.',
+      'App Android, feito para o Google Play, que ajuda as pessoas a controlar os gastos. Minha parte foi a estrutura inicial do servidor, as entidades e os repositórios.',
     stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Docker'],
     metricas: [
       { valor: '22', legenda: 'ações que o app pode fazer' },
@@ -198,12 +198,11 @@ export const cursos = [
     onde: 'Udemy',
     instrutor: 'Dougllas Sousa',
     icone: 'spring',
-    // CONFIRMAR: data, horas, link de verificação e se foi concluído (não consta no currículo).
-    // Se não foi concluído, trocar concluido para false e o texto vira "Em andamento".
+    // Em andamento: o Lucas disse em 12/12/2026 que ainda está terminando. Trocar para true quando concluir.
     horas: null,
     data: '',
     verificar: '',
-    concluido: true,
+    concluido: false,
   },
   {
     nome: 'Java COMPLETO: Programação Orientada a Objetos + Projetos',
