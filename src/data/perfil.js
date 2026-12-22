@@ -198,11 +198,12 @@ export const cursos = [
     onde: 'Udemy',
     instrutor: 'Dougllas Sousa',
     icone: 'spring',
-    // Em andamento: o Lucas disse em 12/12/2026 que ainda está terminando. Trocar para true quando concluir.
+    // Concluído: e-mail da Udemy de 21/12/2026 avisa que o certificado de conclusão foi liberado.
+    // Falta o link público do certificado (campo verificar), que o Lucas pode copiar da Udemy.
     horas: null,
-    data: '',
+    data: 'dez 2026',
     verificar: '',
-    concluido: false,
+    concluido: true,
   },
   {
     nome: 'Java COMPLETO: Programação Orientada a Objetos + Projetos',
