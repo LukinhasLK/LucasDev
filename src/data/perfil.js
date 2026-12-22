@@ -9,14 +9,14 @@ export const perfil = {
   linkedin: 'https://www.linkedin.com/in/lucas-rodrigues-alves7/',
   github: 'https://github.com/LukinhasLK',
   curriculo: '/curriculo-lucas-rodrigues.pdf',
-  procuro: 'Estágio ou vaga júnior em back-end, presencial ou híbrido, em São Paulo.',
+  procuro: 'Vaga júnior em back-end, presencial ou híbrido, em São Paulo.',
 }
 
 export const montarEmail = () => [perfil.emailUsuario, perfil.emailDominio].join('@')
 
 export const inicio = {
   titulo: 'Eu construo a parte do sistema que ninguém vê.',
-  texto: 'Sou o Lucas Rodrigues, desenvolvedor back-end em Java. Me formei na UNASP, em São Paulo, e procuro estágio ou vaga júnior.',
+  texto: 'Sou o Lucas Rodrigues, desenvolvedor back-end em Java. Me formei na UNASP, em São Paulo, e procuro vaga júnior.',
   destaque: {
     titulo: 'Park Flash',
     texto: 'Carros, caixa e equipe do estacionamento num lugar só.',
@@ -91,7 +91,7 @@ export const projetos = [
       ['O que ele faz', 'Leva o pedido da mesa à cozinha e fecha a conta no caixa.'],
       ['Além disso', 'Dá baixa no estoque a cada pedido e mostra relatórios.'],
     ],
-    fecho: { titulo: 'Gostou do que viu?', texto: 'Procuro estágio ou vaga júnior em São Paulo.', botao: 'Falar comigo', href: '/contato' },
+    fecho: { titulo: 'Gostou do que viu?', texto: 'Procuro vaga júnior em São Paulo.', botao: 'Falar comigo', href: '/contato' },
   },
 ]
 
@@ -103,7 +103,7 @@ export const paginaProjetos = {
     imagem: '/midia/projetos.jpg',
   },
   // O mesmo convite que fecha a página do último projeto.
-  fecho: { titulo: 'Gostou do que viu?', texto: 'Procuro estágio ou vaga júnior em São Paulo.', botao: 'Falar comigo', href: '/contato' },
+  fecho: { titulo: 'Gostou do que viu?', texto: 'Procuro vaga júnior em São Paulo.', botao: 'Falar comigo', href: '/contato' },
 }
 
 // Ilustração da tela da cozinha (Comanda Digital). `grande` só aparece na página do projeto.
@@ -131,7 +131,7 @@ export const sobre = {
   colunas: [
     ['Formação', 'Análise e Desenvolvimento de Sistemas, na UNASP. Concluí em 2026.'],
     ['Ensino', 'Reforço de Java para outros alunos, de 2024 a 2025.'],
-    ['Procuro', 'Estágio ou vaga júnior em back-end.'],
+    ['Procuro', 'Vaga júnior em back-end.'],
     ['Formato', 'Presencial ou híbrido, em São Paulo.'],
   ],
   parte: {
@@ -151,7 +151,7 @@ export const trajetoria = {
   paradas: [
     { ano: '2024', titulo: 'Comecei a faculdade', texto: 'Entrei em Análise e Desenvolvimento de Sistemas na UNASP, em São Paulo. Foi lá que nasceu o Sobra, um projeto em grupo.' },
     { ano: '2024', titulo: 'Comecei a ensinar', texto: 'Passei a dar reforço de Java para outros alunos. Procurando os erros no código deles, aprendi os fundamentos de verdade.' },
-    { ano: '2026', titulo: 'Meu trabalho em uso', texto: 'O Park Flash já funciona em estacionamentos e valets, me formei e terminei seis cursos. Agora procuro estágio ou vaga júnior.' },
+    { ano: '2026', titulo: 'Meu trabalho em uso', texto: 'O Park Flash já funciona em estacionamentos e valets, me formei e terminei seis cursos. Agora procuro vaga júnior.' },
   ],
   fecho: { titulo: 'Seis cursos no caminho', texto: 'Mais de 160 horas de estudo com certificado.', botao: 'Abrir as gavetas', href: '/cursos' },
 }
@@ -200,10 +200,10 @@ export const skills = {
 
 export const contato = {
   titulo: 'Vamos conversar?',
-  texto: 'Se você tem uma vaga de estágio ou júnior, me escreva. Moro em São Paulo.',
+  texto: 'Se você tem uma vaga júnior, me escreva. Moro em São Paulo.',
   imagem: '/midia/contato.jpg',
   perguntas: [
-    ['O que você procura?', 'Estágio ou vaga júnior em back-end.'],
+    ['O que você procura?', 'Vaga júnior em back-end.'],
     ['Onde você mora?', 'Em São Paulo. Posso trabalhar presencial ou híbrido.'],
     ['Onde você estuda?', 'Na UNASP, em Análise e Desenvolvimento de Sistemas.'],
   ],

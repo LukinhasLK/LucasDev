@@ -16,7 +16,7 @@ export const ROTAS = {
   '/': {
     pagina: Inicio,
     titulo: `${NOME} · Desenvolvedor back-end`,
-    resumo: 'Desenvolvedor back-end em Java. Me formei na UNASP, em São Paulo, e procuro estágio ou vaga júnior.',
+    resumo: 'Desenvolvedor back-end em Java. Me formei na UNASP, em São Paulo, e procuro vaga júnior.',
   },
   '/sobre': {
     pagina: Sobre,
@@ -46,7 +46,7 @@ export const ROTAS = {
   '/contato': {
     pagina: Contato,
     titulo: `Contato · ${NOME}`,
-    resumo: 'Fale com o Lucas Rodrigues sobre vagas de estágio ou júnior em São Paulo.',
+    resumo: 'Fale com o Lucas Rodrigues sobre vagas de desenvolvedor júnior em São Paulo.',
   },
 }
 
