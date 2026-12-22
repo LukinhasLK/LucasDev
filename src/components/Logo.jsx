@@ -1,20 +1,40 @@
-import { useRef } from 'react'
-import Perdidinho from './Perdidinho'
-import { perfil } from '../data/perfil'
+// Logo LR: o pé do L se estende e vira a base que segura o R.
+import { LETRAS, R_SIMBOLO } from './logoTracos'
 
-// Logo: o Perdidinho (mesmo desenho do Hero, do contato e do guia).
-// Toda a vida vem do perdidinhoVida: hover/foco no link que contém o logo
-// mostra o susto "!" (feedback de que a marca é clicável), os olhos seguem o
-// ponteiro, ele cochila com o resto do site e pula com 'alegrar' {destino:'logo'}
-// (currículo no menu mobile). Reduced motion: só o humor troca.
-// interativo={false}: sem olhar vivo e sem reações do barramento.
-// svgRef continua apontando para o <svg> (o .pa do Perdidinho).
-export default function Logo({ svgRef, className = '', interativo = true, titulo = perfil.nome }) {
-  const local = useRef(null)
-  const ref = svgRef || local
+const SIMBOLO = `M9.9 0H28.8V83.6H104V100H9.9Z${R_SIMBOLO}`
+
+// Só o símbolo (usado no celular, onde o nome inteiro não cabe).
+export function LogoSimbolo({ className }) {
   return (
-    <span className="logo-marca" role="img" aria-label={titulo}>
-      <Perdidinho ref={ref} className={`logo ${className}`} destino={interativo ? 'logo' : 'nenhum'} segue={interativo} />
-    </span>
+    <svg className={className} viewBox="9.9 0 94.1 100" fill="currentColor" aria-hidden="true">
+      <path fillRule="evenodd" d={SIMBOLO} />
+    </svg>
+  )
+}
+
+// O nome inteiro. Com `vivo`, ele se recolhe até virar o símbolo quando a página
+// rola (a animação fica no CSS, nas classes .tudo, .pe-l, .r-simb e .resto).
+export function LogoNome({ className, vivo = false }) {
+  return (
+    <svg className={className} viewBox="0 0 1456 106" fill="currentColor" aria-hidden="true">
+      <g className="tudo">
+        <g transform="translate(-9 3)">
+          {vivo ? (
+            <>
+              <path d="M9.9 0H28.8V100H9.9Z" />
+              <path className="pe-l" d="M9.9 83.6H104V100H9.9Z" />
+              <path className="r-simb" fillRule="evenodd" d={R_SIMBOLO} />
+            </>
+          ) : (
+            <path d="M9.9 0H28.8V83.6H76.1V100H9.9Z" />
+          )}
+          <g className="resto">
+            {LETRAS.map((d, i) => (
+              <path key={i} style={{ '--i': i }} d={d} />
+            ))}
+          </g>
+        </g>
+      </g>
+    </svg>
   )
 }

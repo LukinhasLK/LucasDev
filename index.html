@@ -3,39 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lucas Rodrigues · Desenvolvedor Back-end Java e Spring Boot</title>
-    <meta name="theme-color" content="#ffffff" />
+    <title>Lucas Rodrigues · Desenvolvedor back-end</title>
+    <meta name="theme-color" content="#FAF9F5" />
     <meta
       name="description"
-      content="Lucas Rodrigues, desenvolvedor back-end em Java e Spring Boot. Busco estágio ou vaga júnior. Conheça o Park Flash, sistema que construí e está em produção."
+      content="Desenvolvedor back-end em Java. Estudo na UNASP, em São Paulo, e procuro estágio ou vaga júnior."
     />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://lucas-dev10.vercel.app/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Wix+Madefor+Display:wght@600;700&family=Wix+Madefor+Text:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Liga as animações só para quem não pediu "reduzir movimento" no sistema -->
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('mov')
+    </script>
+    <!-- Pede as três letras principais já no começo, para chegarem antes de a página ser desenhada -->
+    <script>
+      for (const letra of ['600 1em "Wix Madefor Display"', '400 1em "Wix Madefor Text"', '400 1em Lora']) {
+        document.fonts.load(letra).catch(() => {})
+      }
+    </script>
+    <style>
+      html { background: #faf9f5; }
+    </style>
 
     <!-- Prévia do link no LinkedIn, WhatsApp e outros -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://lucas-dev10.vercel.app/" />
-    <meta property="og:title" content="Lucas Rodrigues · Desenvolvedor Back-end Java e Spring Boot" />
-    <meta property="og:description" content="Java e Spring Boot, bancos de dados e um sistema em produção: o Park Flash." />
+    <meta property="og:title" content="Lucas Rodrigues · Desenvolvedor back-end" />
+    <meta property="og:description" content="Eu construo a parte do sistema que ninguém vê. Conheça meus projetos, cursos e o que procuro agora." />
     <meta property="og:image" content="https://lucas-dev10.vercel.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:site_name" content="Lucas Rodrigues" />
-    <meta property="og:image:alt" content="Lucas Rodrigues, desenvolvedor back-end em Java e Spring Boot" />
+    <meta property="og:image:alt" content="Eu construo a parte do sistema que ninguém vê. Lucas Rodrigues, desenvolvedor back-end em Java." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Lucas Rodrigues · Desenvolvedor Back-end Java e Spring Boot" />
-    <meta name="twitter:description" content="Java e Spring Boot, bancos de dados e o Park Flash, sistema em produção. Busco estágio ou vaga júnior." />
+    <meta name="twitter:title" content="Lucas Rodrigues · Desenvolvedor back-end" />
+    <meta name="twitter:description" content="Eu construo a parte do sistema que ninguém vê. Procuro estágio ou vaga júnior em São Paulo." />
     <meta name="twitter:image" content="https://lucas-dev10.vercel.app/og.png" />
-    <meta name="twitter:image:alt" content="Lucas Rodrigues, desenvolvedor back-end em Java e Spring Boot" />
+    <meta name="twitter:image:alt" content="Eu construo a parte do sistema que ninguém vê. Lucas Rodrigues, desenvolvedor back-end em Java." />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -73,7 +87,7 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <p>Lucas Rodrigues, desenvolvedor back-end (Java e Spring Boot), São Paulo.</p>
+      <p>Lucas Rodrigues, desenvolvedor back-end em Java, São Paulo. Este site precisa de JavaScript para abrir as páginas.</p>
       <p>
         <a href="https://github.com/LukinhasLK">GitHub</a> ·
         <a href="https://www.linkedin.com/in/lucas-rodrigues-alves7/">LinkedIn</a> ·

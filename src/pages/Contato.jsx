@@ -1,0 +1,40 @@
+import { Abertura, Arte, Icone, LinkFora, semQuebra, Sobe } from '../components/Partes'
+import { contato, perfil } from '../data/perfil'
+import { enviarEmail } from '../lib/email'
+
+export default function Contato() {
+  return (
+    <section className="pagina">
+      <Abertura titulo={contato.titulo} texto={contato.texto}>
+        <div className="acoes">
+          <button className="bt preto" type="button" onClick={enviarEmail}>
+            Enviar e-mail
+          </button>
+          <LinkFora className="bt areia" href={perfil.curriculo}>
+            Currículo
+          </LinkFora>
+          <LinkFora className="bt areia" href={perfil.linkedin}>
+            LinkedIn
+          </LinkFora>
+        </div>
+      </Abertura>
+
+      <Arte src={contato.imagem} className="larga entra" largura="1920" altura="1080" />
+
+      <Sobe como="section" className="perguntas">
+        <h2>Perguntas rápidas</h2>
+        <div>
+          {contato.perguntas.map(([pergunta, resposta]) => (
+            <details key={pergunta}>
+              <summary>
+                {pergunta}
+                <Icone nome="baixo" className="sv ch" />
+              </summary>
+              <p>{semQuebra(resposta)}</p>
+            </details>
+          ))}
+        </div>
+      </Sobe>
+    </section>
+  )
+}

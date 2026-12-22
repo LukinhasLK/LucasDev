@@ -1,348 +1,229 @@
-// ─────────────────────────────────────────────────────────────
-// TODO O CONTEÚDO DO SITE FICA AQUI.
-// Para atualizar o portfólio, edite só este arquivo.
-// ─────────────────────────────────────────────────────────────
+// Todo o conteúdo do site fica aqui. Para mudar um texto, um link ou um curso,
+// edite só este arquivo: as páginas leem tudo daqui.
 
 export const perfil = {
-  nome: 'Lucas Rodrigues',
-  cargo: 'Desenvolvedor Back-end',
-  frase: 'Construo APIs em Java e Spring Boot. Uma delas já roda em produção.',
-  rotulo: 'Desenvolvedor back-end · Java e Spring Boot',
-  prova: 'Park Flash, sistema de gestão de estacionamentos.',
-  sobre: 'Estudante de ADS na UNASP, em São Paulo. Procuro estágio ou vaga júnior em back-end.',
-  local: 'São Paulo, SP',
-  // Confirmado pelo Lucas (30/11/2026): procura estágio ou vaga júnior.
-  disponivel: true, // true mostra "Disponível para novos projetos" na primeira tela
   // O endereço fica em duas partes e só é montado no clique (veja montarEmail).
   emailUsuario: 'lucasrodrigues.10',
   emailDominio: 'icloud.com',
-  emailAssunto: 'Vaga — via portfólio',
-  github: 'https://github.com/LukinhasLK',
+  emailAssunto: 'Vaga, via portfólio',
   linkedin: 'https://www.linkedin.com/in/lucas-rodrigues-alves7/',
-  // Currículo em PDF (versão sem telefone). Deixe vazio para esconder o botão.
+  github: 'https://github.com/LukinhasLK',
   curriculo: '/curriculo-lucas-rodrigues.pdf',
+  procuro: 'Estágio ou vaga júnior em back-end, presencial ou híbrido, em São Paulo.',
 }
 
-// Primeira tela: a frase com palavras que o visitante pode trocar (clique, Enter ou Espaço).
-// "frase" usa {troca}; as tecnologias viram chips e o "usado em" sai do cruzamento com os projetos.
-export const hero = {
-  prefixo: 'Construo',
-  trocas: ['APIs REST', 'logins por perfil', 'relatórios em PDF e Excel'],
-  tecnologias: ['Java', 'Spring Boot', 'PostgreSQL'],
-  frase: 'Construo {troca} em Java e Spring Boot, com PostgreSQL.',
-  subfrase: 'Uma delas já roda em produção.',
-  dica: 'Toque numa palavra destacada para ver outra opção.',
-  ctaProjetos: 'Ver projetos',
-  ctaEmail: 'Enviar e-mail',
-}
-
-// Perguntas rápidas do Contato: só respostas que já estão no perfil.
-export const faq = [
-  { pergunta: 'Onde você estuda?', resposta: 'ADS na UNASP, conclusão prevista para 2026.' },
-  { pergunta: 'O que você procura?', resposta: 'Estágio ou vaga júnior em back-end, presencial ou híbrido.' },
-  { pergunta: 'Onde você mora?', resposta: 'São Paulo, SP.' },
-]
-
-// Monta o endereço em tempo de execução, para não deixá-lo escrito no HTML nem no bundle.
 export const montarEmail = () => [perfil.emailUsuario, perfil.emailDominio].join('@')
 
-// Seção "Sobre mim". Tudo vem do currículo e do que o site já dizia.
-export const sobreMim = {
-  // CONFIRMAR: papel exato no Park Flash (back-end inteiro? sozinho ou em grupo?).
-  // Se foi em grupo: "Fiz parte do time que colocou o Park Flash em produção, cuidando de ...".
-  abertura: 'Há dois anos explico Java para outros alunos. Foi depurando o código deles que aprendi os fundamentos de verdade.',
-  paragrafos: [
-    // Currículo: formação e foco. O Park Flash entra aqui, numa frase só.
-    'Estudo Análise e Desenvolvimento de Sistemas na UNASP, em São Paulo. Meu foco é back-end: APIs REST, banco de dados relacional e código organizado em camadas. É esse o trabalho por trás do Park Flash.',
-    // CONFIRMAR (pode entrar, consta no currículo): "Também fui supervisor de equipe no Hitman Park,
-    // a operação onde o Park Flash roda hoje." Depende de o Lucas confirmar que o Park Flash foi feito para lá.
-  ],
-  fatos: [
-    // CONFIRMAR: semestre atual e previsão real de conclusão (o currículo diz 5º semestre, 2026).
-    { rotulo: 'Estudo', valor: 'ADS na UNASP, conclusão prevista para 2026' },
-    { rotulo: 'Ensino', valor: 'Reforço de Java, de 2024 a 2026' },
-    // CONFIRMAR (opcional): { rotulo: 'Trabalho', valor: 'Supervisor no Hitman Park, 2025 a 2026' },
-    { rotulo: 'Moro em', valor: 'São Paulo, SP' },
-    { rotulo: 'Procuro', valor: 'Estágio ou vaga júnior em back-end' },
-    { rotulo: 'Formato', valor: 'Presencial ou híbrido, em São Paulo' },
+export const inicio = {
+  titulo: 'Eu construo a parte do sistema que ninguém vê.',
+  texto: 'Sou o Lucas Rodrigues, desenvolvedor back-end em Java. Estudo na UNASP, em São Paulo, e procuro estágio ou vaga júnior.',
+  destaque: {
+    titulo: 'Park Flash',
+    texto: 'Carros, caixa e equipe do estacionamento num lugar só.',
+    botao: 'Ver o projeto',
+    href: '/projetos/park-flash',
+    fora: { texto: 'Conhecer o produto', href: 'https://hitmanpark.com/conheca' },
+  },
+  mais: [
+    { href: '/sobre', etiqueta: 'Quem sou', titulo: 'Sobre mim', texto: 'O que faço, onde estudo e o que procuro agora.', imagem: '/midia/sobre-600.jpg' },
+    { href: '/trajetoria', etiqueta: '2024 até hoje', titulo: 'Trajetória', texto: 'Três paradas, da faculdade ao primeiro sistema em uso.', imagem: '/midia/trajetoria-600.jpg' },
+    { href: '/cursos', etiqueta: 'Mais de 100 horas', titulo: 'Cursos', texto: 'Cinco certificados, cada um na sua gaveta.', imagem: '/midia/cursos-600.jpg' },
+    { href: '/skills', etiqueta: 'Seis portas', titulo: 'Skills', texto: 'O que sei fazer, explicado sem palavra difícil.', imagem: '/midia/skills-600.jpg' },
   ],
 }
 
-// Projetos principais. "metricas" são os dois números do cartão.
+// `tela` diz qual ilustração acompanha o projeto: 'parkflash', 'sobra' ou 'comanda'.
 export const projetos = [
   {
+    slug: 'park-flash',
     nome: 'Park Flash',
-    selo: 'Projeto Integrador',
-    // CONFIRMAR: papel e decisões técnicas (modelo: "Fiz [o back-end inteiro] em Java e Spring Boot: [decisão 1],
-    // [decisão 2]. Está no ar desde [data]."). Até lá, só o que o site já afirmava.
-    papel: 'Parte do servidor (back-end): o login de cada tipo de usuário e os relatórios do mês em PDF e Excel.',
-    resumo:
-      'Sistema de gestão para estacionamentos e valet: caixa de cada turno, controle de veículos, pagamento da equipe e relatórios do mês, no computador e no celular.',
-    stack: ['Java', 'Spring Boot', 'PostgreSQL', 'JWT', 'React'],
-    // Números medidos na árvore de trabalho do back-end (ParkFlash/backend), em 2026-11-30:
-    // 81 = linhas com @Get/Post/Put/Delete/PatchMapping nos 11 controllers (src/main);
-    // 16 = arquivos .sql em src/main/resources/db/migration (Flyway; o "32" inicial contava target/ também);
-    // ATENÇÃO: parte disso ainda não estava commitada (HEAD faee57b: 30 endpoints, 15 testes, 1 migration). Commitar antes de publicar.
-    // 42 = anotações @Test em src/test (JUnit 5, AssertJ, Mockito/MockMvc), em 5 classes.
-    metricas: [
-      // Legendas em português simples (para quem não é da área): 81 endpoints REST, 16 migrations Flyway,
-      // 42 testes automatizados. "Ações que ... pode fazer" é o mesmo termo usado no Sobra.
-      { valor: '81', legenda: 'ações que o sistema pode fazer' },
-      { valor: '16', legenda: 'atualizações seguras no banco de dados' },
-      { valor: '42', legenda: 'testes que conferem se tudo funciona' },
-      { valor: 'PDF e Excel', legenda: 'relatórios do mês' },
+    tela: 'parkflash',
+    etiquetas: ['Projeto Integrador', 'Em uso'],
+    cartao: 'O sistema que estacionamentos e valets usam para controlar os carros, fechar o caixa de cada turno e pagar a equipe, no computador e no celular.',
+    capa: 'O sistema que estacionamentos e valets usam para controlar os carros, fechar o caixa de cada turno e pagar a equipe.',
+    pagina: 'Estacionamentos e valets usam o sistema para controlar os carros, fechar o caixa e pagar a equipe.',
+    minhaParte: 'Entrada e relatórios',
+    fora: { rotulo: 'Produto', texto: 'Conhecer', botao: 'Conhecer o produto', href: 'https://hitmanpark.com/conheca' },
+    ver: 'Ver o Park Flash',
+    colunas: [
+      ['O que eu fiz', 'A entrada de cada tipo de usuário e os relatórios do mês em PDF e Excel.'],
+      ['Quem usa', 'Três tipos de usuário, cada um com o seu acesso.'],
+      ['Onde funciona', 'No computador do escritório e no celular de quem está no pátio.'],
+      ['Como sei que funciona', '42 testes automáticos conferem as regras do sistema.'],
     ],
-    link: 'https://hitmanpark.com/conheca',
-    linkTexto: 'Conhecer o produto',
-    // Painel "configurações" do mosaico (só fatos do projeto). "ligado" vira o interruptor.
-    configuracoes: [
-      { rotulo: 'Cada um vê só o que pode', ligado: true },
-      { rotulo: 'Tipos de usuário', valor: '3' },
-      { rotulo: 'Relatórios do mês', valor: 'PDF · Excel' },
-      { rotulo: 'Onde roda', valor: 'computador e celular' },
-    ],
+    fecho: { titulo: 'Próximo projeto: Sobra', texto: 'Um app que mostra quanto sobra da renda do mês.', botao: 'Ver o Sobra', href: '/projetos/sobra' },
   },
   {
-    nome: 'Comanda Digital',
-    selo: 'Fiz o site e o servidor',
-    resumo:
-      'Sistema para restaurantes: o garçom anota o pedido, a cozinha vê numa tela o que preparar e o caixa fecha a conta. Também controla estoque e mostra relatórios.',
-    stack: ['Spring Boot', 'PostgreSQL', 'Flyway', 'JWT', 'Angular'],
-    metricas: [
-      { valor: '4', legenda: 'tipos de usuário, cada um com seu acesso' },
-      { valor: 'Cozinha', legenda: 'tela que acompanha os pedidos' },
-    ],
-    link: 'https://github.com/LukinhasLK/Delivery---fullstack',
-    linkTexto: 'Ver código no GitHub',
-  },
-  {
+    slug: 'sobra',
     nome: 'Sobra',
-    selo: 'Faculdade · em grupo',
-    // CONFIRMAR: os testes são JUnit? quantos? As "22 ações" são 22 endpoints? Só então entra uma linha "Testes automatizados".
-    resumo:
-      'App de celular para organizar o dinheiro do mês. Fiz a parte que guarda os gastos e faz as contas, com testes que conferem se tudo continua certo.',
-    stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Docker'],
-    metricas: [
-      { valor: '22', legenda: 'ações que o app pode fazer' },
-      { valor: '10', legenda: 'tabelas que guardam os dados do app' },
+    tela: 'sobra',
+    etiquetas: ['Faculdade', 'Em grupo'],
+    cartao: 'Um app de celular que mostra quanto sobra da renda do mês e ajuda a guardar dinheiro para um objetivo.',
+    capa: 'Um app de celular que mostra quanto sobra da renda do mês.',
+    pagina: 'Um app de celular que mostra quanto sobra da renda do mês e ajuda a guardar dinheiro para um objetivo.',
+    minhaParte: 'O servidor',
+    fora: { rotulo: 'Código', texto: 'GitHub', botao: 'Ver o código', href: 'https://github.com/LukinhasLK/Sobra-back-end' },
+    ver: 'Ver o Sobra',
+    colunas: [
+      ['O que eu fiz', 'O servidor: a parte que guarda os gastos e faz as contas.'],
+      ['Com quem', 'Projeto da faculdade, feito em grupo.'],
+      ['O que ele faz', '22 ações, como registrar um gasto ou criar um objetivo.'],
+      ['Como sei que funciona', 'Testes conferem que ninguém vê os dados de outra pessoa.'],
     ],
-    link: 'https://github.com/LukinhasLK/Sobra-back-end',
-    linkTexto: 'Ver código no GitHub',
+    fecho: { titulo: 'Próximo projeto: Comanda Digital', texto: 'Do pedido na mesa à cozinha e ao caixa.', botao: 'Ver a Comanda', href: '/projetos/comanda-digital' },
+  },
+  {
+    slug: 'comanda-digital',
+    nome: 'Comanda Digital',
+    tela: 'comanda',
+    etiquetas: ['Restaurantes', 'Do pedido ao caixa'],
+    etiquetasCapa: ['Restaurantes', 'Ilustração da tela'],
+    cartao: 'O garçom anota o pedido, a cozinha vê numa tela o que preparar e o caixa fecha a conta.',
+    capa: 'Do pedido na mesa à cozinha e ao caixa.',
+    pagina: 'O garçom anota o pedido, a cozinha vê numa tela o que preparar e o caixa fecha a conta.',
+    minhaParte: 'Site e servidor',
+    fora: { rotulo: 'Código', texto: 'GitHub', botao: 'Ver o código', href: 'https://github.com/LukinhasLK/Delivery---fullstack' },
+    ver: 'Ver a Comanda Digital',
+    legenda: 'Ilustração da tela da cozinha.',
+    colunas: [
+      ['O que eu fiz', 'O site e o servidor.'],
+      ['Quem usa', 'Quatro tipos de pessoa, cada uma com o seu acesso.'],
+      ['O que ele faz', 'Leva o pedido da mesa à cozinha e fecha a conta no caixa.'],
+      ['Além disso', 'Dá baixa no estoque a cada pedido e mostra relatórios.'],
+    ],
+    fecho: { titulo: 'Gostou do que viu?', texto: 'Procuro estágio ou vaga júnior em São Paulo.', botao: 'Falar comigo', href: '/contato' },
   },
 ]
 
-// Skills com logo: só aparecem em "Uso em projeto" se estiverem na stack de algum projeto.
-// Spring Data JPA não está na stack dos cartões, mas consta no currículo (veja usoCurriculo).
-export const skills = [
-  { camada: 'Linguagens', itens: ['Java'] },
-  { camada: 'Frameworks', itens: ['Spring Boot', 'Spring Data JPA'] },
-  { camada: 'Dados', itens: ['PostgreSQL', 'Flyway'] },
-  { camada: 'Infra e ferramentas', itens: ['Docker'] },
-  { camada: 'Segurança', itens: ['JWT'] },
-]
-
-// Skills do currículo sem projeto na stack dos cartões: nome do projeto onde aparecem.
-export const usoCurriculo = {
-  'Spring Data JPA': ['API REST com Spring Boot'],
+export const paginaProjetos = {
+  titulo: 'Projetos',
+  bloco: {
+    titulo: 'Em todos, cuidei da organização',
+    texto: 'Cada informação chega, é conferida e vai para o lugar certo, como caixas numa esteira.',
+    imagem: '/midia/projetos.jpg',
+  },
 }
 
-// Currículo: "Ferramentas", "Frameworks e bibliotecas" e "Bancos de dados".
-export const tambemUso = [
-  'Spring Web', 'Hibernate', 'Bean Validation', 'Maven', 'MySQL', 'SQL', 'REST',
-  'Git', 'GitHub', 'Postman', 'Insomnia', 'IntelliJ IDEA',
+// Ilustração da tela da cozinha (Comanda Digital). `grande` só aparece na página do projeto.
+export const cozinha = [
+  { estado: 'Novo', cor: '#1F4FD1', pedidos: [['Mesa 4', '2 pratos do dia'], ['Mesa 9', '1 salada'], ['Mesa 11', '2 sucos, 1 café', 'grande']] },
+  { estado: 'Fazendo', cor: '#C08A1E', pedidos: [['Mesa 7', '1 massa, 2 sucos'], ['Mesa 3', '4 lanches', 'grande']] },
+  { estado: 'Pronto', cor: '#141413', pedidos: [['Mesa 2', '3 lanches'], ['Mesa 5', '1 prato do dia', 'grande']] },
 ]
 
-// Currículo: "Conceitos".
-export const conceitos = ['POO', 'SOLID', 'MVC', 'Arquitetura em camadas', 'Clean Code', 'Scrum']
-
-// Currículo: "Em estudo" (Kotlin, MongoDB, T-SQL) mais o que aparecia no site sem projeto nem currículo.
-// CONFIRMAR: nível em Python, Quarkus, Kafka, RabbitMQ e Argon2id (usou em projeto ou só estudou?).
-// CONFIRMAR: JUnit, Mockito, CI, Swagger e AWS só entram se ele confirmar.
-export const estudando = ['Kotlin', 'MongoDB', 'T-SQL', 'Python', 'Quarkus', 'Kafka', 'RabbitMQ', 'Argon2id']
-
-// Da mais recente para a mais antiga. Deixe "periodo" vazio para não mostrar.
-export const trajetoria = [
-  {
-    tipo: 'Formação',
-    // CONFIRMAR: semestre atual e previsão real de conclusão (currículo: 5º semestre, 2026).
-    periodo: '2024 — 2026 (previsão)',
-    titulo: 'Análise e Desenvolvimento de Sistemas',
-    lugar: 'UNASP',
-    descricao: 'Cursando o 5º semestre. Projetos de back-end e mobile, como a API do app Sobra.',
-  },
-  {
-    tipo: 'Experiência',
-    // CONFIRMAR: título, instituição e período do reforço (o site dizia "Monitor de algoritmos, 2024 a 2025";
-    // o currículo diz "Professor de Reforço, Programação Java, 2024 a 2026"). Aqui vale o currículo.
-    periodo: '2024 — 2026',
-    titulo: 'Professor de reforço, Programação Java',
-    lugar: 'Alunos de graduação',
-    descricao: 'Lógica de programação, POO, estruturas de dados e Java, com acompanhamento individual de projetos.',
-  },
-  // CONFIRMAR (consta no currículo): { tipo: 'Experiência', periodo: '2025 — 2026', titulo: 'Supervisor',
-  //   lugar: 'Hitman Park', descricao: 'Supervisão da equipe e organização das rotinas da operação.' },
+export const telasSobra = [
+  { src: '/midia/sobra-14-objetivos.jpg', alt: 'Objetivos de economia no app Sobra' },
+  { src: '/midia/sobra-10-home.jpg', alt: 'Tela inicial do app Sobra' },
+  { src: '/midia/sobra-18-simular.jpg', alt: 'Simulação de economia no app Sobra' },
 ]
 
-// Cursos e certificados. "area": backend (Java e Spring) ou outros. "icone": java, spring, kotlin ou ia.
-// "verificar" é o link público do certificado (deixe vazio se não tiver).
-// "concluido: true" marca o curso como feito mesmo sem link.
-export const cursos = [
-  {
-    nome: 'Spring Boot Expert: JPA, REST, JWT, OAuth2 com Docker e AWS',
-    curto: 'Spring Boot Expert',
-    area: 'backend',
-    onde: 'Udemy',
-    instrutor: 'Dougllas Sousa',
-    icone: 'spring',
-    // CONFIRMAR: data, horas, link de verificação e se foi concluído (não consta no currículo).
-    // Se não foi concluído, trocar concluido para false e o texto vira "Em andamento".
-    horas: null,
-    data: '',
-    verificar: '',
-    concluido: true,
+export const sobre = {
+  titulo: 'Aprendi de verdade quando comecei a ensinar',
+  texto: 'Há dois anos explico Java para outros alunos. Foi procurando os erros no código deles que aprendi os fundamentos.',
+  botao: 'Falar comigo',
+  bloco: {
+    titulo: 'Cada aluno, um projeto',
+    texto: 'No reforço, acompanho o projeto de cada um e procuro os erros no código.',
+    imagem: '/midia/sobre.jpg',
   },
-  {
-    nome: 'Java COMPLETO: Programação Orientada a Objetos + Projetos',
-    curto: 'Java COMPLETO',
-    area: 'backend',
-    onde: 'Udemy',
-    instrutor: 'Nelio Alves',
-    icone: 'java',
-    horas: 54,
-    data: 'jan 2026',
-    verificar: 'https://ude.my/UC-42440c10-0691-4e39-959d-a6b2e27783ef',
+  colunas: [
+    ['Estudo', 'Análise e Desenvolvimento de Sistemas, na UNASP, em São Paulo.'],
+    ['Ensino', 'Reforço de Java para outros alunos, desde 2024.'],
+    ['Procuro', 'Estágio ou vaga júnior em back-end.'],
+    ['Formato', 'Presencial ou híbrido, em São Paulo.'],
+  ],
+  parte: {
+    titulo: 'A parte que ninguém vê',
+    paragrafos: [
+      'Gosto do que fica por trás da tela: a parte que guarda os dados, faz as contas e responde quando alguém toca num botão.',
+      'Quando ela funciona bem, ninguém percebe. É esse o meu trabalho.',
+    ],
   },
-  {
-    nome: 'Fundamentos do Spring Boot',
-    curto: 'Fundamentos do Spring Boot',
-    area: 'backend',
-    onde: 'Rocketseat',
-    icone: 'spring',
-    horas: 2,
-    data: 'fev 2026',
-    verificar: 'https://app.rocketseat.com.br/certificates/eccd25a9-a77a-4a63-bc9e-6252a8e4bc7b',
-  },
-  {
-    nome: 'Fundamentos de Java',
-    curto: 'Fundamentos de Java',
-    area: 'backend',
-    onde: 'Rocketseat',
-    icone: 'java',
-    horas: 11,
-    data: 'jan 2026',
-    verificar: 'https://app.rocketseat.com.br/certificates/d5867dad-c9ed-45f5-bd59-0348aaf01c93',
-  },
-  {
-    nome: 'Desenvolvimento de Aplicativos Android usando Kotlin',
-    curto: 'Android com Kotlin',
-    area: 'outros',
-    onde: 'Udemy',
-    instrutor: 'Gabriel Ferrari',
-    icone: 'kotlin',
-    horas: 38.5,
-    data: 'ago 2026',
-    verificar: 'https://ude.my/UC-32dffb83-16ac-4513-915b-e7326a690dad',
-  },
-  {
-    nome: 'Engenharia de Prompt',
-    curto: 'Engenharia de Prompt',
-    area: 'outros',
-    onde: 'Rocketseat',
-    icone: 'ia',
-    horas: 2,
-    data: 'mar 2026',
-    verificar: 'https://app.rocketseat.com.br/certificates/1baa56a5-93cc-4d30-803f-0cbdba448ef9',
-  },
-]
+  fecho: { titulo: 'Quer ver como cheguei aqui?', texto: 'Três paradas, da faculdade ao primeiro sistema em uso.', botao: 'Ver a trajetória', href: '/trajetoria' },
+}
 
-// Tour do Park Flash: o celular troca de tela conforme a rolagem.
-// Cada passo pode trocar a tela do celular e, se quiser, a do computador.
-export const tourParkFlash = {
-  titulo: 'Park Flash no celular',
-  lead: 'Do turno ao fechamento do caixa, direto do celular de quem opera.',
-  url: 'hitmanpark.com',
-  passos: [
-    {
-      titulo: 'Fichas por turno',
-      texto:
-        'Cada turno vira uma ficha com tickets, cancelamentos, recebimentos e equipe. Os totais do mês ficam no topo.',
-      celular: '/telas/parkflash/celular-lista.webp',
-      celularAlt: 'Lista de fichas no celular com totais de carros e faturamento',
-      legendaCurta: 'no celular',
-      desktop: '/telas/parkflash/fichas.webp',
-      desktopAlt: 'Painel de fichas do Park Flash no computador',
-    },
-    {
-      titulo: 'Caixa conferido',
-      texto:
-        'Dinheiro, cartão, Pix, taxas e custo da equipe: o saldo final sai calculado e a ficha segue para conferência.',
-      celular: '/telas/parkflash/celular-ficha.webp',
-      celularAlt: 'Detalhe de uma ficha com caixa e saldo final',
-      legendaCurta: 'saldo final calculado',
-      desktop: '/telas/parkflash/ficha-detalhe.webp',
-      desktopAlt: 'Ficha aberta no computador com tickets, caixa e saldo final',
-    },
-    {
-      titulo: 'Eventos e escalas',
-      texto:
-        'O calendário mostra os eventos de cada dia para planejar a equipe, e tudo aparece também no Google Calendar.',
-      celular: '/telas/parkflash/celular-calendario.webp',
-      celularAlt: 'Calendário de eventos do mês no celular',
-      legendaCurta: 'no Google Calendar',
-    },
+export const trajetoria = {
+  titulo: 'Três paradas até aqui',
+  texto: 'Da primeira aula ao primeiro sistema em uso. Escolha uma parada e a estrada vai até ela.',
+  imagem: '/midia/trajetoria.jpg',
+  paradas: [
+    { ano: '2024', titulo: 'Comecei a faculdade', texto: 'Entrei em Análise e Desenvolvimento de Sistemas na UNASP, em São Paulo. Foi lá que nasceu o Sobra, um projeto em grupo.' },
+    { ano: '2024', titulo: 'Comecei a ensinar', texto: 'Passei a dar reforço de Java para outros alunos. Procurando os erros no código deles, aprendi os fundamentos de verdade.' },
+    { ano: '2026', titulo: 'Meu trabalho em uso', texto: 'O Park Flash já funciona em estacionamentos e valets, e terminei cinco cursos. Agora procuro estágio ou vaga júnior.' },
+  ],
+  fecho: { titulo: 'Cinco cursos no caminho', texto: 'Mais de 100 horas de estudo com certificado.', botao: 'Abrir as gavetas', href: '/cursos' },
+}
+
+export const cursos = {
+  titulo: 'Mais de 100 horas de estudo',
+  texto: 'Cinco cursos com certificado. Abra uma gaveta para ver o que aprendi em cada um.',
+  imagem: '/midia/cursos.jpg',
+  lista: [
+    { nome: 'Java COMPLETO', horas: '54 horas', onde: 'Udemy, com Nelio Alves, janeiro de 2026.', texto: 'A base de tudo: como escrever programas organizados, com projetos do começo ao fim.', certificado: 'https://ude.my/UC-42440c10-0691-4e39-959d-a6b2e27783ef' },
+    { nome: 'Android com Kotlin', horas: '38 horas e meia', onde: 'Udemy, com Gabriel Ferrari, agosto de 2026.', texto: 'Como fazer aplicativos de celular.', certificado: 'https://ude.my/UC-32dffb83-16ac-4513-915b-e7326a690dad' },
+    { nome: 'Fundamentos de Java', horas: '11 horas', onde: 'Rocketseat, janeiro de 2026.', texto: 'Os primeiros conceitos da linguagem que mais uso.', certificado: 'https://app.rocketseat.com.br/certificates/d5867dad-c9ed-45f5-bd59-0348aaf01c93' },
+    { nome: 'Fundamentos do Spring Boot', horas: '2 horas', onde: 'Rocketseat, fevereiro de 2026.', texto: 'Os primeiros passos para criar o servidor de um sistema.', certificado: 'https://app.rocketseat.com.br/certificates/eccd25a9-a77a-4a63-bc9e-6252a8e4bc7b' },
+    { nome: 'Engenharia de Prompt', horas: '2 horas', onde: 'Rocketseat, março de 2026.', texto: 'Como pedir bem as coisas para uma inteligência artificial.', certificado: 'https://app.rocketseat.com.br/certificates/1baa56a5-93cc-4d30-803f-0cbdba448ef9' },
+  ],
+  fecho: { titulo: 'E o que faço com isso?', texto: 'Seis coisas que sei fazer, sem palavra difícil.', botao: 'Ver as skills', href: '/skills' },
+}
+
+// `cor` é o papel da porta; `clara` troca o texto para claro nas portas escuras.
+export const skills = {
+  titulo: 'Seis portas, seis coisas que sei fazer',
+  texto: 'Sem palavra difícil. Abra uma porta para ver o que tem atrás dela.',
+  portas: [
+    { nome: 'Escrever o sistema', texto: 'É a língua em que escrevo meus programas. A que mais uso e a que ensino.', ferramenta: 'Java', cor: 'var(--argila)' },
+    { nome: 'Atender os pedidos', texto: 'Alguém toca num botão e é isso que recebe o pedido e responde.', ferramenta: 'Spring Boot', cor: 'var(--ceu)' },
+    { nome: 'Guardar os dados', texto: 'Fichas, gastos e pedidos ficam salvos, prontos para achar depois.', ferramenta: 'PostgreSQL', cor: 'var(--salvia)' },
+    { nome: 'Cuidar de quem entra', texto: 'Login com senha protegida. Cada pessoa vê só o que pode ver.', ferramenta: 'JWT', cor: 'var(--ocre)' },
+    { nome: 'Anotar cada mudança', texto: 'Tudo o que muda no lugar dos dados fica registrado, em ordem.', ferramenta: 'Flyway', cor: '#E0D4BA' },
+    { nome: 'Conferir sozinho', texto: 'Testes checam as regras antes de o sistema chegar às pessoas.', ferramenta: 'Testes automatizados', cor: 'var(--carvao)', clara: true },
+  ],
+  fecho: { titulo: 'Quer ver isso funcionando?', texto: 'Um dos meus sistemas já está em uso.', botao: 'Ver os projetos', href: '/projetos' },
+}
+
+export const contato = {
+  titulo: 'Vamos conversar?',
+  texto: 'Se você tem uma vaga de estágio ou júnior, me escreva. Moro em São Paulo.',
+  imagem: '/midia/contato.jpg',
+  perguntas: [
+    ['O que você procura?', 'Estágio ou vaga júnior em back-end.'],
+    ['Onde você mora?', 'Em São Paulo. Posso trabalhar presencial ou híbrido.'],
+    ['Onde você estuda?', 'Na UNASP, em Análise e Desenvolvimento de Sistemas.'],
   ],
 }
 
-// O que eu faço, explicado para quem não é da área.
-// "com": tecnologias usadas na prática (os projetos são cruzados com a stack no componente).
-// Kafka e RabbitMQ ficam só em "estudando" (Stack); se virarem prática, CONFIRMAR e voltar aqui com "com".
-export const especialidades = [
-  {
-    titulo: 'Faço o app conversar com o servidor',
-    texto: 'Quando alguém toca num botão, é o back-end que recebe o pedido, faz as contas e devolve a resposta.',
-    com: ['Spring Boot'],
-  },
-  {
-    titulo: 'Guardo os dados em ordem',
-    texto: 'Fichas, pedidos e pagamentos ficam salvos num banco de dados organizado, sem nada se perder.',
-    com: ['PostgreSQL', 'Flyway'],
-  },
-  {
-    titulo: 'Cuido de quem pode ver o quê',
-    texto: 'Login com senha protegida e cada pessoa vendo só o que o cargo dela permite.',
-    com: ['JWT'],
-  },
-  {
-    titulo: 'Deixo pronto para publicar',
-    texto: 'O sistema vai empacotado do mesmo jeito para qualquer servidor, sem o famoso “na minha máquina funciona”.',
-    com: ['Docker'],
-  },
-]
-
-// Outros projetos públicos do GitHub (lista abaixo dos destaques).
-export const outrosProjetos = [
-  {
-    nome: 'Mercado Financeiro',
-    papel: 'Liderei o grupo',
-    resumo:
-      'Junta dados da Bolsa (B3), do Banco Central e da CVM num só lugar para responder perguntas sobre o mercado.',
-    stack: ['SQL Server', 'ETL', 'Views', 'Stored procedures', 'Triggers'],
-    link: 'https://github.com/LukinhasLK/Mercado-Financeiro',
-  },
-  {
-    // CONFIRMAR: é o mesmo sistema da Comanda Digital em outra fase? Se sim, sai desta lista.
-    nome: 'Gestão de Restaurante',
-    papel: 'Servidor do sistema',
-    resumo: 'Controla mesas, cardápio, pedidos e pagamentos, com login separado para gerente e atendente.',
-    stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'JWT'],
-    link: 'https://github.com/LukinhasLK/Back-end-restaurant',
-  },
-  {
-    nome: 'Impressora Elgin',
-    papel: 'Sistema de caixa',
-    resumo:
-      'Faz a impressora de cupom da loja imprimir texto, QR Code e código de barras, emitir o cupom fiscal e abrir a gaveta do caixa.',
-    stack: ['Java', 'JNA'],
-    link: 'https://github.com/LukinhasLK/Impressora-',
-  },
-]
+// Menus do topo e do rodapé. `fora: true` abre em nova aba.
+export const menu = {
+  pilulas: [
+    { href: '/sobre', texto: 'Sobre mim' },
+    { href: '/trajetoria', texto: 'Trajetória' },
+    { href: '/cursos', texto: 'Cursos' },
+    { href: '/skills', texto: 'Skills' },
+  ],
+  projetos: [
+    { titulo: 'Em uso', links: [{ href: '/projetos/park-flash', texto: 'Park Flash' }] },
+    { titulo: 'Também fiz', links: [{ href: '/projetos/sobra', texto: 'Sobra' }, { href: '/projetos/comanda-digital', texto: 'Comanda Digital' }] },
+    { titulo: 'Ver tudo', links: [{ href: '/projetos', texto: 'Todos os projetos' }] },
+  ],
+  contato: [
+    { titulo: 'Falar comigo', links: [{ href: '/contato', texto: 'Enviar mensagem' }, { href: perfil.linkedin, texto: 'LinkedIn', fora: true }] },
+    { titulo: 'Conhecer', links: [{ href: perfil.curriculo, texto: 'Currículo', fora: true }, { href: perfil.github, texto: 'GitHub', fora: true }] },
+  ],
+  completo: [
+    { href: '/', texto: 'Início' },
+    { href: '/sobre', texto: 'Sobre mim' },
+    { href: '/trajetoria', texto: 'Trajetória' },
+    { href: '/projetos', texto: 'Projetos' },
+    { href: '/cursos', texto: 'Cursos' },
+    { href: '/skills', texto: 'Skills' },
+    { href: '/contato', texto: 'Contato' },
+  ],
+  rodape: [
+    { titulo: 'Projetos', links: [{ href: '/projetos/park-flash', texto: 'Park Flash' }, { href: '/projetos/sobra', texto: 'Sobra' }, { href: '/projetos/comanda-digital', texto: 'Comanda Digital' }] },
+    { titulo: 'Sobre mim', links: [{ href: '/sobre', texto: 'Quem sou' }, { href: '/trajetoria', texto: 'Trajetória' }] },
+    { titulo: 'Cursos e skills', links: [{ href: '/cursos', texto: 'Cursos' }, { href: '/skills', texto: 'Skills' }] },
+    { titulo: 'Contato', links: [{ href: '/contato', texto: 'Enviar mensagem' }, { href: perfil.curriculo, texto: 'Currículo', fora: true }] },
+  ],
+}
