@@ -1,4 +1,4 @@
-import { Arte } from '../components/Partes'
+import { Arte, Fecho } from '../components/Partes'
 import { FUNDO, Tela } from '../components/Telas'
 import { paginaProjetos, projetos } from '../data/perfil'
 import { Link } from '../lib/roteador'
@@ -39,6 +39,8 @@ export default function Projetos() {
         </div>
         <Arte src={bloco.imagem} className="larga" largura="1920" altura="1080" />
       </section>
+
+      <Fecho {...paginaProjetos.fecho} />
     </section>
   )
 }

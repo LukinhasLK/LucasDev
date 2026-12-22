@@ -22,7 +22,11 @@ trajetória, skills, perguntas e menus. Para mudar o site, edite só esse arquiv
 
 - Imagens das páginas e o filme de abertura: `public/midia/`.
 - Telas do Park Flash: `public/telas/parkflash/`.
-- Currículo: `public/curriculo-lucas-rodrigues.pdf` (versão sem telefone).
+- Currículo: `public/curriculo-lucas-rodrigues.pdf` (versão sem telefone). O
+  texto dele fica em `curriculo/curriculo.html`. Para atualizar, edite esse
+  arquivo, abra-o no Chrome, escolha Imprimir, "Salvar como PDF", desmarque
+  "Cabeçalhos e rodapés" e salve por cima do PDF em `public/`. Tem de caber em
+  uma página.
 
 ## Onde fica cada coisa
 

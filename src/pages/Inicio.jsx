@@ -45,7 +45,6 @@ export default function Inicio() {
               </ul>
               <Link className="bt areia" href={href}>
                 {projeto.ver}
-                <Icone nome="seta" />
               </Link>
             </article>
           )

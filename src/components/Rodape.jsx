@@ -2,7 +2,7 @@ import { menu, perfil } from '../data/perfil'
 import { alternarPausa, usePausado, useSistemaPermite } from '../lib/movimento'
 import { Link } from '../lib/roteador'
 import { LogoNome } from './Logo'
-import { Icone, LinkDoMenu, LinkFora, semQuebra } from './Partes'
+import { Icone, LinkDoMenu, Redes, semQuebra } from './Partes'
 
 export default function Rodape() {
   const pausado = usePausado()
@@ -32,15 +32,6 @@ export default function Rodape() {
         ))}
       </div>
 
-      <div className="base1">
-        <p>© {new Date().getFullYear()} Lucas Rodrigues</p>
-        {sistemaPermite && (
-          <button type="button" className="pausa" onClick={alternarPausa}>
-            {pausado ? 'Continuar animações' : 'Pausar animações'}
-          </button>
-        )}
-      </div>
-
       <div className="base2">
         <div>
           <h2>O que procuro</h2>
@@ -48,15 +39,18 @@ export default function Rodape() {
         </div>
         <div>
           <h2>Onde me encontrar</h2>
-          <LinkFora href={perfil.linkedin}>
-            LinkedIn
-            <Icone nome="fora" />
-          </LinkFora>
-          <LinkFora href={perfil.github}>
-            GitHub
-            <Icone nome="fora" />
-          </LinkFora>
+          <Redes />
         </div>
+      </div>
+
+      {/* O © e a pausa fecham o rodapé. No computador, o CSS os coloca na coluna da esquerda. */}
+      <div className="base1">
+        <p>© {new Date().getFullYear()} Lucas Rodrigues</p>
+        {sistemaPermite && (
+          <button type="button" className="pausa" onClick={alternarPausa}>
+            {pausado ? 'Continuar animações' : 'Pausar animações'}
+          </button>
+        )}
       </div>
     </footer>
   )

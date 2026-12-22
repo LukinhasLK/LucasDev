@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Currículo · Lucas Rodrigues Alves</title>
+<meta name="author" content="Lucas Rodrigues Alves">
+<meta name="description" content="Currículo de Lucas Rodrigues Alves, desenvolvedor back-end Java.">
+<style>
+/* Currículo em uma página A4. Para gerar o PDF, veja o README (seção "Currículo"). */
+@page {
+  size: A4;
+  margin: 10mm 15mm 9mm;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 9.3pt;
+  line-height: 1.34;
+  color: #141413;
+}
+
+a {
+  color: #8F4420;
+  text-decoration: none;
+}
+
+h1 {
+  font-size: 21pt;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+}
+
+.cargo {
+  margin-top: 2pt;
+  font-size: 10.6pt;
+  color: #8F4420;
+}
+
+.contato {
+  margin-top: 3pt;
+  color: #3D3D3A;
+}
+
+h2 {
+  margin-top: 8pt;
+  margin-bottom: 3pt;
+  padding-bottom: 1.5pt;
+  border-bottom: .75pt solid #C9A58F;
+  font-size: 9.6pt;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #8F4420;
+}
+
+h3 {
+  margin-top: 3.5pt;
+  font-size: 9.3pt;
+}
+
+h3:first-of-type {
+  margin-top: 0;
+}
+
+h3 span {
+  font-weight: 400;
+  color: #3D3D3A;
+}
+
+ul {
+  list-style: none;
+}
+
+/* A bolinha faz parte do texto, para os leitores automáticos de currículo lerem na ordem certa */
+li {
+  padding-left: 9pt;
+  text-indent: -9pt;
+}
+
+li i {
+  color: #141413;
+  display: inline-block;
+  width: 9pt;
+  text-indent: 0;
+  font-style: normal;
+}
+
+.linhas p b {
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<h1>Lucas Rodrigues Alves</h1>
+<p class="cargo">Desenvolvedor Back-End Java | Tecnólogo em Análise e Desenvolvimento de Sistemas</p>
+<p class="contato">lucasrodrigues.10@icloud.com | São Paulo, SP<br>
+<a href="https://github.com/LukinhasLK">github.com/LukinhasLK</a> | <a href="https://www.linkedin.com/in/lucas-rodrigues-alves7/">linkedin.com/in/lucas-rodrigues-alves7</a> | <a href="https://lucas-dev10.vercel.app">lucas-dev10.vercel.app</a></p>
+
+<h2>Resumo profissional</h2>
+<p>Desenvolvedor back-end em Java e Spring Boot, formado em Análise e Desenvolvimento de Sistemas pela UNASP. Participei do back-end do Park Flash, sistema de gestão de estacionamentos que já está em uso, e de outros dois sistemas com API REST, PostgreSQL e login por perfil. Por dois anos ensinei Java, POO e estruturas de dados, o que reforçou a base em fundamentos e a comunicação técnica. Busco estágio ou vaga júnior em back-end, presencial ou híbrido, em São Paulo.</p>
+
+<h2>Habilidades técnicas</h2>
+<div class="linhas">
+<p><b>Linguagens:</b> Java, SQL</p>
+<p><b>Frameworks e bibliotecas:</b> Spring Boot, Spring Web, Spring Data JPA, Hibernate, Spring Security, Bean Validation, Flyway, JUnit 5, Maven</p>
+<p><b>Bancos de dados:</b> PostgreSQL, MySQL</p>
+<p><b>Ferramentas:</b> Git, GitHub, Docker, IntelliJ IDEA, Postman, Insomnia, Claude Code</p>
+<p><b>Conceitos:</b> APIs RESTful, autenticação com JWT, POO, SOLID, MVC, arquitetura em camadas, Clean Code, testes automatizados, Scrum</p>
+<p><b>Em estudo:</b> Kotlin, Python, MongoDB, T-SQL</p>
+</div>
+
+<h2>Projetos</h2>
+<h3>Park Flash <span>| Java, Spring Boot, PostgreSQL, JWT | Projeto Integrador, em uso | <a href="https://hitmanpark.com/conheca">hitmanpark.com/conheca</a></span></h3>
+<ul>
+<li><i>•</i>Sistema de gestão para estacionamentos e valets: controle de veículos, caixa de cada turno, pagamento da equipe e relatórios, no computador e no celular.</li>
+<li><i>•</i>No back-end, fiz o login dos três tipos de usuário (JWT) e os relatórios do mês em PDF e Excel.</li>
+<li><i>•</i>O projeto tem 42 testes automatizados (JUnit 5 e MockMvc) que conferem as regras do sistema.</li>
+</ul>
+<h3>Sobra <span>| Java 21, Spring Boot, PostgreSQL, Flyway, Docker | projeto em grupo da faculdade | <a href="https://github.com/LukinhasLK/Sobra-back-end">código no GitHub</a></span></h3>
+<ul>
+<li><i>•</i>App de celular que mostra quanto sobra da renda do mês e ajuda a guardar dinheiro para um objetivo.</li>
+<li><i>•</i>Fiz o servidor (API REST): 22 operações, como registrar um gasto ou criar um objetivo, sobre 10 tabelas versionadas com Flyway.</li>
+<li><i>•</i>Testes automatizados conferem que um usuário não acessa os dados de outro.</li>
+</ul>
+<h3>Comanda Digital <span>| Spring Boot, PostgreSQL, Flyway, JWT, Angular | <a href="https://github.com/LukinhasLK/Delivery---fullstack">código no GitHub</a></span></h3>
+<ul>
+<li><i>•</i>Sistema para restaurantes: o garçom anota o pedido, a cozinha acompanha numa tela e o caixa fecha a conta.</li>
+<li><i>•</i>Fiz o site e o servidor, com quatro perfis de acesso, baixa de estoque a cada pedido e relatórios.</li>
+</ul>
+<h3>Integração com Impressora Térmica <span>| Java, XML, QR Code, MVC</span></h3>
+<ul>
+<li><i>•</i>Integração de aplicação Java com o SDK da impressora para emitir comprovantes com QR Code e dados em XML.</li>
+</ul>
+
+<h2>Experiência</h2>
+<h3>Professor de Reforço, Programação Java <span>| 2024 – 2025</span></h3>
+<ul>
+<li><i>•</i>Ensino de lógica de programação, POO, estruturas de dados e Java para alunos de graduação.</li>
+<li><i>•</i>Acompanhamento individual de projetos, com depuração de código e explicação didática de conceitos técnicos.</li>
+</ul>
+<h3>Supervisor, Hitman Park <span>| Jan/2025 – Jun/2026</span></h3>
+<ul>
+<li><i>•</i>Supervisão da equipe, organização das rotinas e distribuição de tarefas, garantindo produtividade e qualidade da operação.</li>
+<li><i>•</i>Resolução de problemas do dia a dia com agilidade; liderança, comunicação e trabalho em equipe.</li>
+</ul>
+
+<h2>Formação acadêmica</h2>
+<p><b>Tecnólogo em Análise e Desenvolvimento de Sistemas</b>, UNASP (Centro Universitário Adventista de São Paulo)<br>
+2024 – 2026 | Concluído em 2026</p>
+
+<h2>Cursos e certificações (mais de 160 horas)</h2>
+<ul>
+<li><i>•</i><a href="https://ude.my/UC-f5195ccf-7544-49c8-9901-ce39d1d4ee0a">Spring Boot Expert</a>, Udemy (Dougllas Sousa), 58 h, dez/2026</li>
+<li><i>•</i><a href="https://ude.my/UC-42440c10-0691-4e39-959d-a6b2e27783ef">Java Completo: POO + Projetos</a>, Udemy (Nelio Alves), 54 h, jan/2026</li>
+<li><i>•</i><a href="https://ude.my/UC-32dffb83-16ac-4513-915b-e7326a690dad">Android com Kotlin</a>, Udemy (Gabriel Ferrari), 38,5 h, ago/2026</li>
+<li><i>•</i><a href="https://app.rocketseat.com.br/certificates/d5867dad-c9ed-45f5-bd59-0348aaf01c93">Fundamentos de Java</a> (11 h), <a href="https://app.rocketseat.com.br/certificates/eccd25a9-a77a-4a63-bc9e-6252a8e4bc7b">Fundamentos do Spring Boot</a> (2 h) e <a href="https://app.rocketseat.com.br/certificates/1baa56a5-93cc-4d30-803f-0cbdba448ef9">Engenharia de Prompt</a> (2 h), Rocketseat, 2026</li>
+<li><i>•</i><a href="https://academy.claude.com/verify/9136fbb2d4827b0b4bda39add37a2a53">Claude Code 101</a> e <a href="https://academy.claude.com/verify/0ce4c0fac600b22b1d5e5f7afeda2ea4">Claude Code in action</a>, Claude Academy (Anthropic), dez/2026</li>
+</ul>
+
+</body>
+</html>

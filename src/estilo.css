@@ -60,6 +60,11 @@ html {
   scroll-padding-top: 100px;
 }
 
+/* O topo já está sempre à vista: com o foco nele, a página não precisa rolar para mostrá-lo */
+html:has(.topo:focus-within) {
+  scroll-padding-top: 0;
+}
+
 body {
   margin: 0;
   background: var(--fundo);
@@ -76,7 +81,6 @@ h3,
 .quadros .t,
 .parada strong,
 .gaveta b,
-.folha b,
 .tela-menu a {
   font-family: var(--titulo);
 }
@@ -143,6 +147,21 @@ button {
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Logos de marca (GitHub, LinkedIn): preenchidos, sem traço */
+.sv.cheio {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Ao lado dos logos, o envelope e o papel pareciam menores. A margem mantém o mesmo espaço */
+.redes .sv:not(.cheio),
+.abre .acoes .sv:not(.cheio),
+.painel .sv:not(.cheio) {
+  width: 20px;
+  height: 20px;
+  margin: -2px;
 }
 
 :focus-visible {
@@ -387,7 +406,9 @@ main:focus {
 }
 
 .painel a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   line-height: 32px;
   color: var(--tinta-2);
   transition: color .1s ease-out;
@@ -429,6 +450,21 @@ main:focus {
 @media (hover:hover) {
   .tela-menu a:hover {
     color: var(--noite-tx);
+  }
+}
+
+/* Tela baixa: o menu fica mais junto, para os atalhos do fim caberem sem rolar */
+@media (max-height:640px) {
+  .tela-menu {
+    padding-top: calc(var(--topo) + 12px);
+    padding-bottom: 12px;
+  }
+  .tela-menu a {
+    line-height: 1.5;
+  }
+  .tela-menu .redes {
+    margin-top: 16px;
+    padding-top: 12px;
   }
 }
 
@@ -587,9 +623,8 @@ main:focus {
   display: flex;
   flex-direction: column;
   background: var(--sup);
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 32px;
-  min-height: clamp(0px,35.800vw,516px);
 }
 
 .cartao h3 {
@@ -628,16 +663,23 @@ main:focus {
   gap: 16px;
   min-height: 50px;
   border-bottom: 1px solid var(--linha);
-  padding-inline: 2px;
+  /* O respiro em cima e embaixo só aparece quando o valor quebra em duas linhas */
+  padding: 8px 2px;
 }
 
 .cartao li:last-child {
   border-bottom: 0;
 }
 
+/* O rótulo fica numa linha só; se faltar espaço, quem quebra é o valor, alinhado à direita */
+.cartao li>span {
+  white-space: nowrap;
+}
+
 .cartao li em {
   font-style: normal;
   color: var(--tinta-3);
+  text-align: right;
 }
 
 .cartao li a {
@@ -662,15 +704,15 @@ main:focus {
 
 .regua {
   font-weight: 700;
-  font-size: var(--t13);
-  line-height: 20px;
-  letter-spacing: .01em;
-  padding-block: 16px;
-  border-block: 1px solid var(--linha);
+  font-size: var(--t26);
+  line-height: 1.2;
+  letter-spacing: -.022em;
+  padding: 32px 0 0;
+  border-top: 1px solid var(--linha);
 }
 
 .mais {
-  margin-top: 80px;
+  margin-top: clamp(56px,7vw,96px);
 }
 
 .quadros {
@@ -1132,11 +1174,20 @@ main:focus {
   background: var(--tinta);
   transform: scaleX(0);
   transform-origin: 0 50%;
+}
+
+.mov .parada::before {
   transition: transform .45s var(--curva);
 }
 
-.parada[aria-pressed=true]::before {
+/* A parada em que a estrada está */
+.parada[aria-current]::before {
   transform: none;
+}
+
+/* Ao receber o foco pelo teclado, sobra um respiro embaixo para o contorno aparecer inteiro */
+.parada {
+  scroll-margin-bottom: 16px;
 }
 
 .parada strong {
@@ -1160,82 +1211,6 @@ main:focus {
   .parada:hover strong {
     color: var(--claro);
   }
-}
-
-/* Skills: as portas */
-.portas {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 24px 14px;
-  justify-content: center;
-}
-
-@media (min-width:640px) {
-  .portas {
-    grid-template-columns: repeat(3,minmax(0,210px));
-    gap: 32px 28px;
-  }
-}
-
-@media (min-width:1240px) {
-  .portas {
-    grid-template-columns: repeat(6,minmax(0,230px));
-    gap: 16px;
-  }
-}
-
-.atras {
-  position: absolute;
-  inset: 0;
-  padding: 16px 12px 4px;
-  display: flex;
-  flex-direction: column;
-}
-
-.atras h2,
-.folha b {
-  font-weight: 700;
-  font-size: clamp(1rem,.94rem + .28vw,1.1875rem);
-  letter-spacing: -.018em;
-  line-height: 1.2;
-}
-
-.atras p {
-  margin-top: 10px;
-  font-size: var(--t15);
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-
-.atras small {
-  margin-top: auto;
-  font-size: var(--t13);
-  line-height: 1.35;
-  color: #5C4712;
-}
-
-.fecha {
-  align-self: flex-start;
-  min-height: 44px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  font-size: .875rem;
-}
-
-@media (hover:hover) {
-  .mov .folha:hover {
-    transform: rotateY(-13deg);
-  }
-}
-
-.vao.aberta .folha {
-  transform: rotateY(-104deg)!important;
-  visibility: hidden;
-}
-
-.folha:focus-visible {
-  outline-offset: -6px;
 }
 
 /* Textos corridos, perguntas e avisos */
@@ -1339,8 +1314,10 @@ details p {
   }
   .base2 {
     grid-column: 2;
+    grid-row: 2;
   }
   .base1 {
+    grid-column: 1;
     grid-row: 2;
     align-self: end;
   }
@@ -1439,13 +1416,45 @@ details p {
   line-height: 20px;
 }
 
-.base2 a {
-  margin-right: 22px;
+/* LinkedIn, GitHub e e-mail, cada um com o seu logo (rodapé e menu de tela cheia) */
+.redes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
 }
 
-.base2 .sv {
-  width: 13px;
-  height: 13px;
+.redes a,
+.redes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: #C2C0B6;
+  transition: color .15s ease;
+}
+
+@media (hover:hover) {
+  .redes a:hover,
+  .redes button:hover {
+    color: var(--noite-tx);
+  }
+}
+
+.tela-menu .redes {
+  gap: 4px 28px;
+  margin-top: 28px;
+  border-top: 1px solid var(--noite-2);
+  padding-top: 20px;
+}
+
+.tela-menu .redes a,
+.tela-menu .redes button {
+  display: inline-flex;
+  min-height: 44px;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: var(--t16);
+  line-height: 1.2;
 }
 
 .aviso {
@@ -1504,7 +1513,6 @@ details p {
   }
   .cartao {
     padding: 24px;
-    min-height: 0;
   }
   .quadros .s {
     font-size: .875rem;
@@ -1516,8 +1524,6 @@ details p {
   .palco.f-com {
     height: auto;
     aspect-ratio: 4/3.600;
-    margin-inline: calc(var(--m)*-1);
-    border-radius: 0;
   }
   .palco>img:first-child {
     width: 118%;
@@ -1533,7 +1539,13 @@ details p {
   .palco .fones img {
     width: 29%;
   }
+  /* A tela da cozinha tem no mínimo a altura de antes e cresce se o texto quebrar em mais linhas */
+  .palco.f-com {
+    aspect-ratio: auto;
+  }
   .palco .kds {
+    height: auto;
+    min-height: calc((100vw - var(--m)*2)*.9);
     gap: 8px;
     padding: 9% 5% 0;
   }
@@ -1857,22 +1869,27 @@ details p {
   max-width: none;
   height: auto;
   translate: var(--x,0%) -50%;
+}
+
+.mov .estrada img {
   transition: translate 1.2s var(--curva);
 }
 
 /* Cursos: gavetas em lista. A altura abre em .5s */
 .arquivo {
   display: grid;
-  gap: 28px 48px;
+  gap: 28px 16px;
   margin-top: clamp(36px,4.4vw,64px);
   align-items: start;
 }
 
 @media (min-width:900px) {
   .arquivo {
-    grid-template-columns: 5fr 7fr;
+    grid-template-columns: 1fr 1fr;
   }
+  /* As gavetas começam no mesmo eixo da coluna direita da abertura e dos selos */
   .arquivo .arte {
+    width: 82%;
     position: sticky;
     top: 104px;
   }
@@ -1919,6 +1936,7 @@ details p {
 
 .gaveta small {
   margin-left: auto;
+  font-family: var(--sans);
   font-size: var(--t15);
   color: var(--tinta-3);
   white-space: nowrap;
@@ -1963,7 +1981,7 @@ details p {
 
 .ficha {
   max-width: 38em;
-  padding: 0 2px 26px 54px;
+  padding: 0 2px 26px 72px;
 }
 
 .ficha p {
@@ -1992,113 +2010,414 @@ details p {
   }
 }
 
-/* Skills: seis portas de papel colorido. Cada uma gira e mostra o que tem atrás */
-.parede {
-  margin-top: clamp(32px,4.4vw,64px);
-  padding: clamp(28px,4.4vw,64px) clamp(16px,3vw,40px) 0;
+/* Cursos: os dois selos da Anthropic numa folha quadriculada, depois das gavetas */
+/* isolation: a tinta da roseta (multiply) se mistura só com o que está dentro da folha */
+.selos {
+  isolation: isolate;
+  display: grid;
+  gap: 32px;
+  margin-top: clamp(56px,7vw,96px);
+  padding: 20px;
   border-radius: 4px;
-  overflow: hidden;
-  background: var(--papel);
+  background-color: var(--papel);
+  background-image: linear-gradient(rgb(20 20 19/.08) 1px,transparent 1px),linear-gradient(90deg,rgb(20 20 19/.08) 1px,transparent 1px);
+  background-size: 24px 24px;
 }
 
-.vao {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 257/580;
-  min-height: 318px;
-  perspective: 1100px;
-  background: #FBF6EA;
-  box-shadow: inset 0 0 0 1px rgb(20 20 19/.14);
+.selos header {
+  display: grid;
+  align-content: start;
+  gap: 12px;
 }
 
-.folha {
-  position: absolute;
-  inset: 0;
-  background: var(--cor);
-  color: var(--txc,var(--tinta));
-  transform-origin: 0 50%;
-  backface-visibility: hidden;
-  transition: transform .7s var(--curva);
-}
-
-/* Aberta, a folha some só depois de girar; ao fechar, volta a aparecer na hora */
-.vao.aberta .folha {
-  transition: transform .7s var(--curva),visibility 0s .7s;
-}
-
-.folha::after {
-  content: "";
-  position: absolute;
-  right: 10%;
-  top: 52%;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: .5;
-}
-
-.folha b {
-  position: absolute;
-  inset: 11% 12% auto;
-  text-align: center;
+.selos h2 {
+  font-weight: 700;
+  font-size: var(--t32);
+  line-height: 1.2;
+  letter-spacing: -.022em;
   text-wrap: balance;
 }
 
-.vao:not(.aberta) .atras {
-  visibility: hidden;
-  transition: visibility 0s .7s;
+.selos header p {
+  max-width: 34em;
+  color: var(--noite-2);
+  font-size: var(--t16);
+  text-wrap: pretty;
 }
 
-.piso {
-  height: clamp(28px,3.6vw,54px);
-  margin-inline: calc(clamp(16px,3vw,40px)*-1);
-  background: var(--carvao);
+.selos ul {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+  gap: 48px;
 }
 
-/* Celular bem estreito: a parede vai de ponta a ponta para as portas não ficarem apertadas */
-@media (max-width:399px) {
-  .parede {
-    margin-inline: calc(var(--m)*-1);
-    padding-inline: 12px;
-    border-radius: 0;
+/* --d é o atraso da entrada; --giro é a pose final da roseta; --de é de onde ela gira */
+.selo {
+  --giro: -3deg;
+  --de: -10deg;
+  --espelho: 1;
+  width: 100%;
+  max-width: 320px;
+  margin-inline: auto;
+}
+
+/* A segunda roseta é a imagem espelhada */
+.selo:nth-child(even) {
+  --giro: 3deg;
+  --de: 10deg;
+  --espelho: -1;
+}
+
+/* A cena não pode ter transform, opacity, filter nem z-index: o branco da roseta apareceria */
+/* 100/129: o retalho mais as pontas da fita. Reserva o espaço antes de as imagens chegarem */
+.selo-cena {
+  position: relative;
+  aspect-ratio: 100/129;
+}
+
+/* Retalho de papel colorido, com a mesma borda irregular da Skills */
+.selo-cena::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--cor);
+  clip-path: polygon(3% 8%,22% 2%,47% 6%,71% 0,97% 5%,94% 31%,100% 58%,95% 96%,68% 92%,44% 100%,19% 94%,2% 98%,6% 67%,0 38%);
+}
+
+/* multiply: o branco da gravura some. O giro é em volta do centro do anel */
+/* top em % conta pela altura da cena, por isso a divisão por 129 (5% da largura) */
+.selo-roseta {
+  position: absolute;
+  top: calc(5 / 129 * 100%);
+  left: 5%;
+  width: 90%;
+  height: auto;
+  mix-blend-mode: multiply;
+  transform-origin: 50% 36.3%;
+  rotate: var(--giro);
+  scale: var(--espelho) 1;
+}
+
+/* O selo tem 65% da largura e o centro dele cai no centro do anel */
+.selo-imagem {
+  position: absolute;
+  top: calc(17.4 / 129 * 100%);
+  left: 17.5%;
+  width: 65%;
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgb(20 20 19/.22));
+}
+
+.selo h3 {
+  margin-top: 20px;
+  font-weight: 700;
+  font-size: var(--t21);
+  line-height: 1.2;
+  letter-spacing: -.018em;
+}
+
+.selo p {
+  margin-top: 6px;
+  max-width: 30em;
+  font-size: var(--t16);
+  text-wrap: pretty;
+}
+
+.selo .q {
+  margin-top: 4px;
+  font-size: var(--t15);
+  color: var(--tinta-3);
+  /* Se a data não couber numa linha, as duas linhas ficam do mesmo tamanho, sem sobrar "de 2026." sozinho */
+  text-wrap: balance;
+}
+
+.selo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 4px;
+  font-weight: 600;
+  transition: color .2s ease-out;
+}
+
+@media (min-width:700px) {
+  .selos {
+    padding: 24px;
   }
-  .portas {
-    gap: 20px 10px;
+  .selos ul {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    column-gap: 24px;
   }
-  .piso {
-    margin-inline: -12px;
+  .selo {
+    max-width: 400px;
+  }
+}
+
+@media (min-width:1100px) {
+  .selos {
+    grid-template-columns: minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);
+    column-gap: 40px;
+    padding: 40px;
+  }
+  .selos ul {
+    grid-column: span 2;
+    column-gap: 40px;
+  }
+}
+
+/* Com movimento: a roseta gira até o lugar, o selo é colado em cima e o texto vem em seguida */
+.mov .selo-roseta {
+  opacity: 0;
+  rotate: var(--de);
+  scale: calc(var(--espelho) * .92) .92;
+}
+
+/* rotate e scale são da entrada; transform é do mouse e do foco, por isso um não atrasa o outro */
+.mov .selo.ok .selo-roseta {
+  opacity: 1;
+  rotate: var(--giro);
+  scale: var(--espelho) 1;
+  transition: opacity .7s var(--curva) var(--d,0ms),rotate .7s var(--curva) var(--d,0ms),scale .7s var(--curva) var(--d,0ms),transform .4s var(--curva);
+}
+
+.mov .selo-imagem {
+  opacity: 0;
+  scale: 1.08;
+}
+
+.mov .selo.ok .selo-imagem {
+  opacity: 1;
+  scale: 1;
+  transition: opacity .5s var(--curva) calc(var(--d,0ms) + 180ms),scale .5s var(--curva) calc(var(--d,0ms) + 180ms);
+}
+
+.mov .selo>:not(.selo-cena) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.mov .selo.ok>:not(.selo-cena) {
+  opacity: 1;
+  transform: none;
+  transition: opacity .3s ease-out calc(var(--d,0ms) + 220ms),transform .3s ease-out calc(var(--d,0ms) + 220ms),color .2s ease-out;
+}
+
+/* Com o foco no link, só a roseta balança; o selo fica parado */
+.mov .selo:has(a:focus-visible) .selo-roseta {
+  transform: rotate(4deg);
+}
+
+@media (hover:hover) {
+  .selo a:hover {
+    color: var(--tinta-3);
+  }
+  .mov .selo-cena:hover .selo-roseta {
+    transform: rotate(4deg);
+  }
+}
+
+/* Skills: a bancada. Seis folhas de papel, cada uma com a gravura de uma ferramenta */
+.bancada {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(36px,4.4vw,64px);
+}
+
+/* --d é o atraso da entrada; --giro é a leve inclinação de onde a folha chega */
+.oficio {
+  --d: 0ms;
+  --giro: 1.2deg;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border-radius: 4px;
+  background: var(--cor);
+  color: var(--tinta);
+}
+
+.oficio:nth-child(even) {
+  --giro: -1.2deg;
+}
+
+/* A última folha é quadriculada */
+.oficio:nth-child(6) {
+  background-image: linear-gradient(rgb(20 20 19/.08) 1px,transparent 1px),linear-gradient(90deg,rgb(20 20 19/.08) 1px,transparent 1px);
+  background-size: 24px 24px;
+}
+
+.oficio h2 {
+  font-weight: 700;
+  font-size: var(--t26);
+  line-height: 1.2;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+
+.oficio p {
+  margin-top: 12px;
+  max-width: 30em;
+  font-size: var(--t16);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.etiqueta {
+  align-self: flex-start;
+  justify-self: start;
+  margin-block: 16px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fundo);
+  color: var(--tinta-2);
+  font-size: var(--t13);
+}
+
+/* A moldura não pode ter transform, opacity nem z-index: isso apagaria o efeito de tinta */
+.gravura {
+  position: relative;
+  height: 160px;
+  margin-top: auto;
+}
+
+/* Retalho de papel claro, com a borda irregular, atrás da figura */
+.gravura::before {
+  content: "";
+  position: absolute;
+  inset: 4% 6%;
+  background: var(--fundo);
+  clip-path: polygon(3% 8%,22% 2%,47% 6%,71% 0,97% 5%,94% 31%,100% 58%,95% 96%,68% 92%,44% 100%,19% 94%,2% 98%,6% 67%,0 38%);
+}
+
+.oficio:nth-child(6) .gravura::before {
+  background: var(--ceu);
+}
+
+/* multiply: o branco da imagem some e a tinta fica impressa no papel */
+.gravura img {
+  position: absolute;
+  /* Menor que a moldura, para a figura não sair do retalho */
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+@media (min-width:600px) {
+  .bancada {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .gravura {
+    height: clamp(180px,14.5vw,230px);
+  }
+  .oficio:nth-child(1),
+  .oficio:nth-child(6) {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: minmax(0,45fr) minmax(0,55fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 16px;
+  }
+  .oficio:nth-child(1) h2,
+  .oficio:nth-child(6) h2 {
+    font-size: var(--t32);
+  }
+  /* Nas folhas largas a etiqueta desce para o pé, como um rodapé da folha */
+  .oficio:nth-child(1)>.etiqueta,
+  .oficio:nth-child(6)>.etiqueta {
+    align-self: end;
+    margin-bottom: 0;
+  }
+  .oficio:nth-child(1)>*,
+  .oficio:nth-child(6)>* {
+    grid-column: 1;
+  }
+  .oficio:nth-child(1)>.gravura,
+  .oficio:nth-child(6)>.gravura {
+    grid-column: 2;
+    grid-row: 1/-1;
+    height: auto;
+    min-height: 260px;
+    margin: 0;
+  }
+  .oficio:nth-child(3),
+  .oficio:nth-child(5) {
+    --d: 80ms;
+  }
+}
+
+@media (min-width:1100px) {
+  .bancada {
+    grid-template-columns: repeat(12,minmax(0,1fr));
+    grid-auto-rows: minmax(clamp(360px,29vw,460px),auto);
+  }
+  .oficio {
+    grid-column: span 3;
+  }
+  .oficio:nth-child(1),
+  .oficio:nth-child(6) {
+    grid-column: span 6;
+  }
+  .oficio:nth-child(2),
+  .oficio:nth-child(5) {
+    --d: 80ms;
+  }
+  .oficio:nth-child(3),
+  .oficio:nth-child(6) {
+    --d: 160ms;
+  }
+}
+
+/* A folha chega uma vez; a figura "carimba" logo depois */
+.mov .oficio {
+  opacity: 0;
+  transform: translateY(24px) rotate(var(--giro));
+}
+
+.mov .oficio.ok {
+  opacity: 1;
+  transform: none;
+  transition: opacity .7s var(--curva) var(--d),transform .7s var(--curva) var(--d);
+}
+
+.mov .oficio img {
+  opacity: 0;
+  scale: 1.06;
+}
+
+/* scale é da entrada; translate e rotate são do mouse, por isso um não atrasa o outro */
+.mov .oficio.ok img {
+  opacity: 1;
+  scale: 1;
+  transition: opacity .5s var(--curva) calc(var(--d) + 160ms),scale .5s var(--curva) calc(var(--d) + 160ms),translate .4s var(--curva),rotate .4s var(--curva);
+}
+
+/* Com o mouse em cima, só a figura se mexe */
+@media (hover:hover) {
+  .mov .oficio:hover img {
+    translate: 0 -6px;
+    rotate: -2deg;
+  }
+  .mov .oficio:nth-child(2):hover img {
+    translate: none;
+    rotate: 4deg;
+  }
+  .mov .oficio:nth-child(6):hover img {
+    translate: 10px 0;
+    rotate: none;
   }
 }
 
 /* O anel de foco não encosta no texto vizinho */
 .gaveta button:focus-visible {
   outline-offset: 0;
-}
-
-.fecha {
-  padding-inline: 8px;
-  margin-left: -8px;
-}
-
-.fecha:focus-visible {
-  outline-offset: -2px;
-}
-
-@keyframes celula {
-  from {
-    opacity: 0;
-    scale: .86;
-  }
-}
-
-.mov .portas:not(.ok) .vao {
-  opacity: 0;
-}
-
-.mov .portas.ok .vao {
-  animation: celula .7s var(--curva) both;
-  animation-delay: calc(.12s + var(--i)*90ms);
 }
 
 /* Perguntas e rodapé: a altura abre e fecha em .5s onde o navegador já sabe fazer isso */
@@ -2134,7 +2453,7 @@ details p {
     aspect-ratio: 1;
   }
   .arquivo .arte img {
-    object-position: 50% 22%;
+    object-position: 50% 75%;
   }
 }
 
@@ -2178,6 +2497,60 @@ details p {
   .parada {
     scroll-margin-top: calc(var(--topo) + min(75vw,58svh) + 16px);
   }
+}
+
+/* Celular baixo: a imagem presa fica menor, para a parada em foco caber inteira embaixo dela */
+@media (max-width:719px) and (min-height:600px) and (max-height:699px) {
+  .estrada {
+    max-height: 36svh;
+  }
+  .parada {
+    scroll-margin-top: calc(var(--topo) + min(75vw,36svh) + 16px);
+  }
+}
+
+/* Trajetória com rolagem: a classe `rola` entra quando a própria rolagem move a estrada */
+.trilho.rola .estrada img {
+  transition: translate .25s var(--fora);
+}
+
+/* A linha de cada parada enche conforme a estrada chega nela (--p vai de 0 a 1) */
+.trilho.rola .parada::before {
+  transform: scaleX(var(--p,0));
+  transition: none;
+}
+
+/* Celular: as paradas ficam mais afastadas, para a estrada ter chão para andar entre elas */
+.trilho.rola:not(.presa) .paradas {
+  row-gap: 12svh;
+}
+
+/* Tela grande: a cena inteira fica presa enquanto a rolagem leva a estrada de parada em parada */
+.trilho.presa {
+  height: calc(240svh - var(--topo));
+  margin-top: clamp(16px,3.3vw,48px);
+}
+
+.trilho.presa .cena {
+  position: sticky;
+  top: var(--topo);
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--topo));
+  padding-bottom: 24px;
+}
+
+/* A imagem ocupa a altura que sobrar acima das paradas, sem passar da altura do próprio desenho */
+.trilho.presa .estrada {
+  flex: 1 1 0;
+  min-height: 200px;
+  max-height: calc((100vw - var(--m)*2)*.9);
+  height: auto;
+  margin-top: 16px;
+}
+
+.trilho.presa .paradas {
+  flex: none;
 }
 
 /* No toque, a área de clique dos botões pequenos cresce sem mudar o desenho */

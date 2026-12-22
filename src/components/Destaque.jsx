@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { inicio } from '../data/perfil'
 import { useMovimento } from '../lib/movimento'
 import { Link } from '../lib/roteador'
-import { LinkFora } from './Partes'
+import { Icone, LinkFora } from './Partes'
 
 // O filme toca uma vez por visita. Voltando ao Início, a cena já aparece parada.
 let jaTocou = false
@@ -84,6 +84,7 @@ export default function Destaque() {
           </Link>
           <LinkFora className="bt noite" href={fora.href}>
             {fora.texto}
+            <Icone nome="fora" />
           </LinkFora>
         </div>
       </div>

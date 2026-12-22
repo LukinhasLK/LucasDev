@@ -8,13 +8,20 @@ export default function Contato() {
       <Abertura titulo={contato.titulo} texto={contato.texto}>
         <div className="acoes">
           <button className="bt preto" type="button" onClick={enviarEmail}>
+            <Icone nome="email" />
             Enviar e-mail
           </button>
-          <LinkFora className="bt areia" href={perfil.curriculo}>
-            Currículo
-          </LinkFora>
           <LinkFora className="bt areia" href={perfil.linkedin}>
+            <Icone nome="linkedin" />
             LinkedIn
+          </LinkFora>
+          <LinkFora className="bt areia" href={perfil.github}>
+            <Icone nome="github" />
+            GitHub
+          </LinkFora>
+          <LinkFora className="bt areia" href={perfil.curriculo}>
+            <Icone nome="papel" />
+            Currículo
           </LinkFora>
         </div>
       </Abertura>

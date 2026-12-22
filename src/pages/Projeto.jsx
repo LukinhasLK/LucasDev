@@ -1,4 +1,4 @@
-import { Abertura, Colunas, Fecho, LinkFora } from '../components/Partes'
+import { Abertura, Colunas, Fecho, Icone, LinkFora } from '../components/Partes'
 import { FUNDO, Tela } from '../components/Telas'
 
 // Página de um projeto. Recebe o projeto pela rota (veja src/rotas.js).
@@ -8,6 +8,7 @@ export default function Projeto({ projeto }) {
       <Abertura titulo={projeto.nome} texto={projeto.pagina}>
         <LinkFora className="bt preto" href={projeto.fora.href}>
           {projeto.fora.botao}
+          <Icone nome="fora" />
         </LinkFora>
       </Abertura>
 

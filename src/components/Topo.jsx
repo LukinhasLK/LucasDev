@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { menu } from '../data/perfil'
 import { Link, useCaminho } from '../lib/roteador'
 import { LogoNome, LogoSimbolo } from './Logo'
-import { Icone, LinkDoMenu } from './Partes'
+import { Icone, LinkDoMenu, Redes } from './Partes'
 
 const atual = (caminho, href) => (caminho === href ? 'page' : undefined)
 
@@ -163,6 +163,7 @@ export default function Topo() {
             )
           })}
         </ul>
+        <Redes />
       </nav>
     </>
   )
